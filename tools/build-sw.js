@@ -11,7 +11,9 @@ const fs = require("fs");
 const path = require("path");
 const crypto = require("crypto");
 const ROOT = path.resolve(__dirname, "..");
-const TEXT = new Set([".html", ".js", ".css", ".json", ".svg", ".webmanifest", ".md", ".mjs"]);
+/* 二進位檔案（原樣計雜湊）。其他檔案一律當文字檔，換行統一做 \n 先計：Windows（core.autocrlf／.gitattributes text=auto）checkout 出嚟係 CRLF，
+ * Linux／Mac 係 LF，而 git 入面一律係 LF——所以唔可以靠副檔名清單判斷文字檔（以前漏咗 .cjs、LICENSE、.txt，令雜湊因平台而唔同）。 */
+const BINARY = new Set([".wasm", ".png", ".jpg", ".jpeg", ".gif", ".ico", ".webp", ".woff", ".woff2", ".ttf", ".otf", ".zst", ".gz", ".zip"]);
 
 function walk(dir) {
   const out = [];
@@ -33,7 +35,7 @@ function contentHash(list) {
   for (const f of list) {
     if (f === "./") continue;
     let buf = fs.readFileSync(path.join(ROOT, f));
-    if (TEXT.has(path.extname(f))) buf = Buffer.from(buf.toString("utf8").replace(/\r\n/g, "\n"), "utf8");
+    if (!BINARY.has(path.extname(f).toLowerCase())) buf = Buffer.from(buf.toString("utf8").replace(/\r\n/g, "\n"), "utf8");
     h.update(f + "\0"); h.update(buf); h.update("\0");
   }
   return h.digest("hex").slice(0, 8);
