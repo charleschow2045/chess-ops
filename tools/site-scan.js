@@ -25,6 +25,10 @@ const daysAgo = n => { const d = new Date(); d.setDate(d.getDate() - n); const p
 const EXTRA = [
   { name: "首頁（第一次使用：歡迎卡）", url: "index.html", fresh: true },
   { name: "首頁（備份提示）", url: "index.html", init: { backup: { since: daysAgo(10) } } },
+  { name: "技巧課（捉雙：說明卡）", url: "lessons.html", act: async p => { await p.locator("[data-lesson='fork']").click(); await p.waitForSelector("#card-points"); await p.waitForTimeout(600); } },
+  { name: "技巧課（捉雙：示範）", url: "lessons.html", act: async p => { await p.locator("[data-lesson='fork']").click(); await p.locator("#to-demo").click(); await p.locator("#demo-next").click(); await p.locator("#demo-next").click(); await p.waitForTimeout(800); } },
+  { name: "技巧課（捉雙：練習）", url: "lessons.html", act: async p => { await p.locator("[data-lesson='fork']").click(); await p.locator("#to-demo").click(); for (let i = 0; i < 5; i++) await p.locator("#demo-next").click(); await p.waitForSelector("cg-board"); await p.waitForTimeout(2500); } },
+  { name: "技巧課（不要送子：三選一）", url: "lessons.html", act: async p => { await p.locator("[data-lesson='nohang']").click(); await p.locator("#to-demo").click(); for (let i = 0; i < 6; i++) await p.locator("#demo-next").click(); await p.waitForSelector(".opt-btn"); await p.locator("#opt-0").click(); await p.waitForSelector("#fb .feedback"); await p.waitForTimeout(500); } },
   { name: "戰術謎題（練習中）", url: "puzzles.html", act: async p => { await p.locator("#go-rec").click(); await p.waitForSelector("cg-board"); await p.waitForTimeout(2500); } },
   { name: "對電腦下棋（對局中）", url: "play.html", act: async p => { await p.locator("button[data-level='1']").click(); await p.locator("button[data-color='w']").click(); await p.locator("#start").click(); await p.waitForSelector("cg-board"); await p.waitForTimeout(1500); } },
   { name: "走棋前三問（題目）", url: "three.html", act: async p => { await p.locator("#start").click(); await p.waitForSelector("cg-board"); await p.waitForTimeout(800); } },
@@ -44,7 +48,7 @@ const EXTRA = [
 const PAGES = [
   ["首頁", "index.html"], ["規則快測與小遊戲", "rules.html"], ["規則快測", "quiz.html?g=castling"], ["一步將死選級", "game-mate1.html"], ["一步將死", "game-mate1.html?level=1"],
   ["找出將軍", "game-check.html"], ["騎士迷宮選關", "game-maze.html"], ["騎士迷宮", "game-maze.html?level=1"], ["兵仗", "game-pawnwar.html"],
-  ["戰術謎題", "puzzles.html"], ["對電腦下棋", "play.html"], ["走棋前三問", "three.html"], ["開局訓練", "openings.html"], ["殘局訓練", "endgames.html"],
+  ["技巧課", "lessons.html"], ["戰術謎題", "puzzles.html"], ["對電腦下棋", "play.html"], ["走棋前三問", "three.html"], ["開局訓練", "openings.html"], ["殘局訓練", "endgames.html"],
   ["我的對局", "mygames.html"], ["家長週報", "report.html"], ["設定", "settings.html"]
 ].map(([name, url]) => ({ name, url })).concat(EXTRA);
 const CANTONESE = /[嘅咗唔佢喺俾啲嘢冇哋嚟嗰咁乜咩啱睇揀攞嘥畀係諗仲晒呢哩囉喇喎撳搵揸咀隻]|點樣|點解|邊個|而家/;

@@ -47,7 +47,7 @@ async function scenario(browser, name, init, fn, opts) {
 (async () => {
   const browser = await chromium.launch({ channel: process.env.BROWSER === "chrome" ? "chrome" : "msedge" });
 
-  await scenario(browser, "首頁：稱號卡（進度條）＋每日任務＋7 個模組全部開放", stateWith(s => {
+  await scenario(browser, "首頁：稱號卡（進度條）＋每日任務＋8 個模組全部開放", stateWith(s => {
     s.puzzles.rating = 812; s.playLevel = 5; s.rank.index = 1;
     s.daily.days[todayKey] = Object.assign(Daily.emptyDay(), { puz: 2, mini: 1 });
     s.streak = { count: 4, lastDay: keyAgo(1) };
@@ -62,7 +62,7 @@ async function scenario(browser, name, init, fn, opts) {
     ok((await page.locator("#streak").textContent()).includes("連續 4 日"), "連續日數 4（昨日完成）");
     ok(await page.locator("[data-task='puzzles'] .tick").textContent() === "○" && (await page.locator("[data-task='puzzles']").textContent()).includes("2 / 5") && await page.locator("[data-task='mini'].ok").count() === 1, "謎題 2 / 5 未完成；小練習已打勾");
     ok(await page.locator("[data-task='play']").count() === (needPlay ? 1 : 0), "今日" + (needPlay ? "要求" : "不要求") + "對電腦下棋");
-    ok(await page.locator("a.mod").count() === 7 && await page.locator(".mod.soon").count() === 0, "7 個模組全部可以進入");
+    ok(await page.locator("a.mod").count() === 8 && await page.locator(".mod.soon").count() === 0, "8 個模組全部可以進入");
     ok(await page.locator("a[href='report.html']").count() === 1, "頁底有「家長週報」");
     await shot(page, "01-home-title-daily");
   });

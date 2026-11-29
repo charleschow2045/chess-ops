@@ -99,7 +99,7 @@
   /*
    * 檢討整局。analyze(fen) → Promise<{ cp, mate, best }>（輪到走棋方角度；best 係引擎最佳步 uci）
    * opts：{ onProgress(done, total), shouldCancel() }
-   * 回傳 { cancelled, moves:[{ ply, moveNo, san, uci, fenBefore, bestUci, bestSan, drop, lossCp, evalBefore, evalAfter, cls, reason }], summary }
+   * 回傳 { cancelled, moves:[{ ply, moveNo, san, uci, fenBefore, bestUci, bestSan, drop, lossCp, evalBefore, evalAfter, mateBefore, cls, reason }], summary }
    *   moves 只包括玩家自己嘅步；evalBefore／evalAfter 都係玩家角度（cp，已換算將死）。
    */
   async function reviewGame(Chess, uciMoves, playerColor, analyze, opts) {
@@ -135,7 +135,7 @@
       if (before.best) { try { bestSan = new Chess(fenBefore).move({ from: before.best.slice(0, 2), to: before.best.slice(2, 4), promotion: before.best[4] }).san; } catch (e) { bestSan = null; } }
       out.push({ ply: i + 1, moveNo: Number(fenBefore.split(" ")[5]), san: move.san, uci: u, fenBefore: fenBefore,
         bestUci: before.best || null, bestSan: bestSan, drop: drop, lossCp: isBest ? 0 : lossCp(evalBefore, evalAfterOpp),
-        evalBefore: evalBefore, evalAfter: evalAfter, cls: cls, reason: reason });
+        evalBefore: evalBefore, evalAfter: evalAfter, mateBefore: before.mate !== null && before.mate !== undefined && before.mate > 0, cls: cls, reason: reason });
       done++;
       if (opts.onProgress) opts.onProgress(done, total);
     }

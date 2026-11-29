@@ -29,7 +29,7 @@
   /* 字體（只用系統字體，唔載入外部檔案） */
   --font-sans: -apple-system, BlinkMacSystemFont, "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", "Segoe UI", sans-serif;
   /* 模組圖示色相（HSL） */
-  --h1: 100; --h2: 205; --h3: 42; --h4: 352; --h5: 282; --h6: 168; --h7: 24;
+  --h1: 100; --h2: 205; --h3: 42; --h4: 352; --h5: 282; --h6: 168; --h7: 24; --h8: 322;
   --ic-s: 40%; --ic-bg-l: 28%; --ic-fg-l: 72%;
 }
 

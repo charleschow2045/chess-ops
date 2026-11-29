@@ -47,6 +47,10 @@
   var ENDGAME_IDS = [];
   ["kqk", "krk", "k2rk", "kpk"].forEach(function (t) { for (var i = 1; i <= 8; i++) ENDGAME_IDS.push(t + "-" + i); });
 
+  /* 技巧課 14 課 id（同 js/lessons-logic.js、config.LESSONS.PASS 一致，tests 會核對） */
+  var LESSON_IDS = ["value", "kingsafety", "develop", "nohang", "backrank", "smothered", "arabian", "hook", "fork", "pin", "skewer", "discovered", "capdefender", "deflection"];
+  var LESSON_PASS = 4;
+
   var PUZZLE_THEMES = ["hangingPiece", "mateIn1", "fork", "pin", "mateIn2", "skewer", "discoveredAttack"];
 
   /* 白名單：欄位名 → { def: 預設值（函數，每次新建）, clean: 檢查／清洗函數 } */
@@ -281,6 +285,23 @@
         return { clock: clock, coach: v.coach === true && clock === "none" };
       }
     },
+    /*
+     * 技巧課（第 9 階段）：每課紀錄（只存有紀錄嘅課；id 必須喺 LESSON_IDS 入面，其他刪走）
+     *   { best 最佳成績（0–5 題）, done 已完成（best >= 4）, plays 完成練習次數, date 最近完成日期 }
+     */
+    lessons: {
+      def: function () { return {}; },
+      clean: function (v) {
+        v = isObj(v) ? v : {};
+        var out = {};
+        LESSON_IDS.forEach(function (id) {
+          if (!isObj(v[id])) return;
+          var e = v[id], best = int(e.best, 0, 5, 0), plays = int(e.plays, 0, 1000000, 0);
+          out[id] = { best: best, done: best >= LESSON_PASS, plays: Math.max(plays, best >= LESSON_PASS ? 1 : 0), date: dateStr(e.date) };
+        });
+        return out;
+      }
+    },
     // 對電腦下棋：目前選擇嘅級別（1–8）
     playLevel: {
       def: function () { return 3; },
@@ -367,7 +388,7 @@
   }
 
   return {
-    KEYS: KEYS, SCHEMA_VERSION: SCHEMA_VERSION, STATE_FIELDS: STATE_FIELDS, RECORD_IDS: RECORD_IDS, PUZZLE_THEMES: PUZZLE_THEMES, OPENING_ROUTE_IDS: OPENING_ROUTE_IDS, ENDGAME_IDS: ENDGAME_IDS, recordResult: recordResult,
+    KEYS: KEYS, SCHEMA_VERSION: SCHEMA_VERSION, STATE_FIELDS: STATE_FIELDS, RECORD_IDS: RECORD_IDS, PUZZLE_THEMES: PUZZLE_THEMES, OPENING_ROUTE_IDS: OPENING_ROUTE_IDS, ENDGAME_IDS: ENDGAME_IDS, LESSON_IDS: LESSON_IDS, recordResult: recordResult,
     defaultState: defaultState, normalizeState: normalizeState,
     loadState: loadState, saveState: saveState, exportBackup: exportBackup, parseBackup: parseBackup, backupFileName: backupFileName, sizeBytes: sizeBytes, storedBytes: storedBytes,
     DAILY_KEEP: DAILY_KEEP, MY_PUZZLES_MAX: MY_PUZZLES_MAX, MY_RECENT_MAX: MY_RECENT_MAX

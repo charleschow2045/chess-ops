@@ -54,6 +54,12 @@
      * ATTEMPTS＝每個位置幾多次機會；ACCEPT_DROP＝試走嘅步同引擎最佳步比較，勝率跌幅 < 呢個數值就當啱（原本有將死就要走出將死）。 */
     RETRY: { ATTEMPTS: 2, ACCEPT_DROP: 0.05 },
 
+    /* ---------- 技巧課（lessons.html、js/lessons.js、js/lessons-logic.js） ----------
+     * ROUND＝每輪練習題數（練習 5 題、「再練 5 題」）；PASS＝答對幾多題以上算完成本課（⭐）。三個單元共 14 課。
+     * 原則課嘅「三選一」題：答案用 Stockfish depth 14 驗證係三個選項之中最好，而且比次好嘅勝率高至少 CHOICE_MARGIN（tools/lessons-principles.js）。
+     * 殺法、戰術課嘅題目來自 Lichess 謎題資料庫（CC0）：分數 PUZZLE_MIN–PUZZLE_MAX、RatingDeviation <= 90、Popularity >= 85、NbPlays >= 300。 */
+    LESSONS: { ROUND: 5, PASS: 4, CHOICE_DEPTH: 14, CHOICE_MARGIN: 0.05, PUZZLE_MIN: 400, PUZZLE_MAX: 1200, PRACTICE: 5, MORE: 24, MAX_BYTES: 400 * 1024 },
+
     /* ---------- 電腦出棋速度（設定頁「電腦出棋速度」：慢／中／快，預設慢；js/speed.js） ----------
      * 適用於電腦同 App 自動走嘅對手步（對電腦下棋、殘局、戰術謎題嘅對手步、開局對方步、兵仗、一步將死）。
      * pauseMin／pauseMax＝出棋前停頓（毫秒，隨機）；anim＝對手棋子移動動畫（毫秒）。玩家自己走棋嘅動畫一律 PLAYER_ANIM_MS，唔拖慢。

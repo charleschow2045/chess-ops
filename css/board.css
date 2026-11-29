@@ -60,6 +60,17 @@ cg-board square.last-move { background-color: rgba(250, 196, 20, .72); box-shado
 
 /* 棋步記錄、狀態列、計時 */
 /* 狀態行：固定高度、單行（太長用省略號），唔可以因為文字長短而推動棋盤 */
+/* 技巧課（lessons.html）：頂部標題行固定高度，所以棋盤喺說明、示範、練習各步驟嘅位置一樣 */
+.lesson-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; height: 40px; margin: 6px 2px; overflow: hidden; }
+.lesson-steps { display: flex; align-items: center; gap: 6px; flex-wrap: nowrap; }
+.lesson-steps .chip { white-space: nowrap; }
+.pts { margin: 0; padding-left: 22px; font-size: 17px; line-height: 1.6; }
+.pts li { margin: 4px 0; }
+.opt-list { display: grid; gap: 10px; margin: 10px 0; }
+.opt-btn { min-height: 56px; text-align: left; justify-content: flex-start; font-size: 17px; line-height: 1.4; border: 2px solid transparent; }
+.opt-btn.right { border-color: var(--ok); }
+.opt-btn.wrong { border-color: var(--bad); }
+.opt-notes p { font-size: 16px; line-height: 1.5; }
 .status-line { height: 28px; line-height: 28px; font-size: 18px; font-weight: 700; margin: 8px 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .moves { background: var(--surface); border-radius: var(--radius-sm); padding: 10px 14px; font-size: 16px; min-height: 48px; word-break: break-word; }
 .meta-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 6px 2px; font-size: 16px; font-weight: 700; }

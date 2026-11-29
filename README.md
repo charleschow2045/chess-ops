@@ -3,8 +3,8 @@
 俾小五學生用 iPad 直向練習嘅國際象棋學習 App（chess.com 約 470 分，主要問題：送子、睇漏戰術）。純 HTML／CSS／JavaScript，冇 build step，冇 CDN，所有紀錄喺本機（localStorage），可以加到主畫面、離線使用。
 
 - 網址：https://charleschow2045.github.io/chess-ops/
-- 版本：1.1.0（第 8 階段：棋鐘、教練模式、檢討重試）
-- 各階段報告：[0](docs/stage0-report.md)、[1](docs/stage1-report.md)、[2](docs/stage2-report.md)、[3](docs/stage3-report.md)、[4](docs/stage4-report.md)、[5](docs/stage5-report.md)、[6](docs/stage6-report.md)、[棋盤唔移位修正](docs/layout-fix-report.md)、[7](docs/stage7-report.md)、[8](docs/stage8-report.md)；題目清單：[第 1 階段](docs/stage1-content.md)、[第 2 階段](docs/stage2-content.md)、[第 4 階段](docs/stage4-content.md)、[第 5 階段](docs/stage5-content.md)
+- 版本：1.2.0（第 9 階段：技巧課）
+- 各階段報告：[0](docs/stage0-report.md)、[1](docs/stage1-report.md)、[2](docs/stage2-report.md)、[3](docs/stage3-report.md)、[4](docs/stage4-report.md)、[5](docs/stage5-report.md)、[6](docs/stage6-report.md)、[棋盤唔移位修正](docs/layout-fix-report.md)、[7](docs/stage7-report.md)、[8](docs/stage8-report.md)、[9](docs/stage9-report.md)；題目清單：[第 1 階段](docs/stage1-content.md)、[第 2 階段](docs/stage2-content.md)、[第 4 階段](docs/stage4-content.md)、[第 5 階段](docs/stage5-content.md)、[第 9 階段（技巧課）](docs/stage9-content.md)
 
 ## 模組（首頁）
 
@@ -13,6 +13,7 @@
 | 稱號卡、今日任務 | 6 個稱號（入門棋手 → 特級大師，由現有數據計出）；每日任務：謎題 5 題、1 個小練習、（星期一三五日）對電腦下一局；連續日數 |
 | 規則快測與小遊戲 | 規則快測 6 組 30 題、一步將死、找出將軍、騎士迷宮、兵仗 |
 | 走棋前三問 | 用 Lichess 真實謎題練習「對方想做甚麼？我有機會嗎？這步安全嗎？」，70 題 |
+| 技巧課 | 3 個單元 14 課（原則 4、殺法 4、戰術 6）：說明卡 → 示範 → 練習 5 題，答對 4 題完成（★），可以再練 5 題；題目來自 Lichess 謎題（殺法、戰術）同 Stockfish 驗證嘅三選一題（原則） |
 | 戰術謎題 | 約 2,450 題 Lichess 謎題、謎題分、錯題本、我的謎題 |
 | 對電腦下棋 | 8 個級別（Stockfish 19）、棋鐘（30 分鐘／15+10／10+5）、教練模式、悔棋、提示、賽後檢討（勝率分類＋原因）加「自己再想一次」重試、電腦出棋速度（慢／中／快） |
 | 開局 | 6 條路線＋10 題開局原則小測（路線同走法已用 Stockfish 驗證） |
