@@ -684,7 +684,7 @@ test("謎題儲存：done 最多 2,000（保留最近）、history 最多 50、�
   const s = State.normalizeState({ puzzles: { rating: 815, rated: 12, done: ["aaaaa", "bbbbb"], wrong: [{ id: "ccccc", r: 1000, streak: 1 }], history: [{ id: "aaaaa", ok: true, hint: true, rated: false, theme: "pin", delta: 0 }] } });
   eq(State.parseBackup(State.exportBackup(s)), s, "備份往返");
   eq(State.defaultState().puzzles, { rating: 700, rated: 0, done: [], wrong: [], history: [] });
-  eq(Object.keys(State.STATE_FIELDS).sort(), ["backup", "daily", "endgames", "mygames", "onboarding", "openings", "play", "playLevel", "puzzles", "rank", "records", "settings", "streak", "three", "version"]);
+  eq(Object.keys(State.STATE_FIELDS).sort(), ["backup", "daily", "endgames", "mygames", "onboarding", "openings", "play", "playLevel", "playSetup", "puzzles", "rank", "records", "settings", "streak", "three", "version"]);
 });
 test("首頁：「戰術謎題」入口已開放並顯示真實謎題分；puzzles.html 引用嘅檔案齊全", () => {
   const mods = require(path.join(ROOT, "js/modules.js"));
@@ -1068,13 +1068,13 @@ test("儲存（play 欄位）：白名單清洗、最近 20 局、不存分析�
   eq(Object.keys(n).sort(), ["current", "levels", "recent"]);
   eq(n.levels[3], { w: 2, d: 1, l: 4, streak: 1, lstreak: 2 });
   eq(Object.keys(n.levels).length, 8, "只有 1–8 級");
-  eq(n.current, { level: 8, color: "w", moves: ["e2e4", "e7e5"], undos: 3, hints: 0, usedUndo: false, usedHint: true });
+  eq(n.current, { level: 8, color: "w", moves: ["e2e4", "e7e5"], undos: 3, hints: 0, usedUndo: false, usedHint: true, coach: false, clock: null });
   eq(n.recent.length, 20);
-  eq(Object.keys(n.recent[0]).sort(), ["blunders", "color", "date", "level", "pgn", "plies", "reason", "result"], "recent 只有指定欄位（冇分析過程）");
+  eq(Object.keys(n.recent[0]).sort(), ["blunders", "clock", "coach", "color", "date", "level", "pgn", "plies", "reason", "result"], "recent 只有指定欄位（冇分析過程）");
   eq(n.recent[0].blunders, null); eq(n.recent[1].blunders, 2); eq(n.recent[1].reason, "draw", "不明原因會被清洗");
   const s = State.normalizeState({ playLevel: 5, play: { levels: { 5: { w: 3, d: 0, l: 1, streak: 2, lstreak: 0 } }, current: { level: 5, color: "b", moves: ["e2e4"], undos: 1, hints: 2, usedUndo: true, usedHint: true }, recent: [{ date: "2026-11-14", level: 5, color: "b", result: "loss", reason: "resign", pgn: "1. e4 *", blunders: 3, plies: 1 }] } });
   eq(State.parseBackup(State.exportBackup(s)), s, "備份往返");
-  eq(Object.keys(State.STATE_FIELDS).sort(), ["backup", "daily", "endgames", "mygames", "onboarding", "openings", "play", "playLevel", "puzzles", "rank", "records", "settings", "streak", "three", "version"]);
+  eq(Object.keys(State.STATE_FIELDS).sort(), ["backup", "daily", "endgames", "mygames", "onboarding", "openings", "play", "playLevel", "playSetup", "puzzles", "rank", "records", "settings", "streak", "three", "version"]);
 });
 test("進行中對局：保存（localStorage）→ 恢復 → 重播出同一個局面；中途離開後可以繼續", () => {
   const store = {};
@@ -1353,7 +1353,7 @@ test("儲存（three、openings 欄位）：白名單清洗、備份往返；首
   eq(o.routes["w-italian"], { streak: 2, mastered: true, runs: 5 }); eq(o.quiz, { plays: 3, best: 10 });
   const s = State.normalizeState({ three: { plays: 4, asked: 60, correct: 51 }, openings: { routes: { "b-scholar": { streak: 1, mastered: false, runs: 2 } }, quiz: { plays: 1, best: 8 } } });
   eq(State.parseBackup(State.exportBackup(s)), s, "備份往返");
-  eq(Object.keys(State.STATE_FIELDS).sort(), ["backup", "daily", "endgames", "mygames", "onboarding", "openings", "play", "playLevel", "puzzles", "rank", "records", "settings", "streak", "three", "version"]);
+  eq(Object.keys(State.STATE_FIELDS).sort(), ["backup", "daily", "endgames", "mygames", "onboarding", "openings", "play", "playLevel", "playSetup", "puzzles", "rank", "records", "settings", "streak", "three", "version"]);
   const home = fs.readFileSync(path.join(ROOT, "js/home.js"), "utf8");
   ok(home.includes("homeState.three.plays") && home.includes("homeState.openings.routes"), "首頁用儲存嘅真數字");
   const mods = require(path.join(ROOT, "js/modules.js"));
@@ -1617,7 +1617,7 @@ test("儲存（endgames 欄位）：預設、白名單清洗（未知 id、多�
   const s = State.normalizeState({ endgames: { pos: { "k2rk-3": { stars: 2, wins: 4, runs: 6, best: 5 }, "kpk-1": { stars: 3, wins: 1, runs: 1, best: 0 } } } });
   eq(State.parseBackup(State.exportBackup(s)), s, "備份往返");
   eq(State.normalizeState(s), s, "冪等");
-  eq(Object.keys(State.STATE_FIELDS).sort(), ["backup", "daily", "endgames", "mygames", "onboarding", "openings", "play", "playLevel", "puzzles", "rank", "records", "settings", "streak", "three", "version"]);
+  eq(Object.keys(State.STATE_FIELDS).sort(), ["backup", "daily", "endgames", "mygames", "onboarding", "openings", "play", "playLevel", "playSetup", "puzzles", "rank", "records", "settings", "streak", "three", "version"]);
 });
 test("殘局頁面：endgames.html 引用檔案齊全（config、logic、data 次序正確）；首頁「殘局」入口顯示真實星數；殘局資料 id 全部可儲存", () => {
   const h = fs.readFileSync(path.join(ROOT, "endgames.html"), "utf8");
@@ -1951,7 +1951,7 @@ test("儲存（mygames 欄位）：用戶名、我的謎題（最多 50、id／F
   eq(new Set(n.puzzles.map(p => p.id)).size, 50); ok(!n.puzzles.some(p => p.id === "bad"));
   eq(State.normalizeState({ mygames: { user: "a b" } }).mygames.user, "", "無效用戶名清走"); eq(State.normalizeState({ mygames: "x" }).mygames, { user: "", puzzles: [], recent: [] });
   eq(State.normalizeState(State.normalizeState(raw)), State.normalizeState(raw), "冪等"); eq(State.parseBackup(State.exportBackup(State.normalizeState(raw))), State.normalizeState(raw), "備份往返");
-  eq(Object.keys(State.STATE_FIELDS).sort(), ["backup", "daily", "endgames", "mygames", "onboarding", "openings", "play", "playLevel", "puzzles", "rank", "records", "settings", "streak", "three", "version"]);
+  eq(Object.keys(State.STATE_FIELDS).sort(), ["backup", "daily", "endgames", "mygames", "onboarding", "openings", "play", "playLevel", "playSetup", "puzzles", "rank", "records", "settings", "streak", "three", "version"]);
 });
 test("我的對局頁面：引用檔案齊全；用同一套檢討（RV.reviewGame）；只分析自己嘅步；大錯先可加入我的謎題；謎題頁有「我的謎題」；首頁入口開放", () => {
   const h = fs.readFileSync(path.join(ROOT, "mygames.html"), "utf8");
@@ -2177,6 +2177,21 @@ test("service worker 檔案清單：掃描所有頁面引用嘅檔案（script�
   ok(/^\d+\.\d+\.\d+$/.test(APP_VERSION), "App 版本號 " + APP_VERSION);
 });
 
+test("service worker 內容雜湊同平台（換行）無關：每個快取檔案，CRLF 同 LF 版本算出嘅位元組一樣；二進位檔案（.wasm、.png）原樣計；以前漏咗嘅 .cjs／LICENSE／.txt 都統一換行", () => {
+  const list = BUILD_SW.precacheList().filter(x => x !== "./");
+  let texts = 0, bins = 0;
+  for (const f2 of list) {
+    const buf = fs.readFileSync(path.join(ROOT, f2));
+    const isBin = BUILD_SW.BINARY.has(path.extname(f2).toLowerCase());
+    if (isBin) { bins++; ok(BUILD_SW.normalize(f2, buf).equals(buf), f2 + " 二進位：原樣"); continue; }
+    texts++;
+    const lf = Buffer.from(buf.toString("utf8").replace(/\r\n/g, "\n"), "utf8"), crlf = Buffer.from(lf.toString("utf8").replace(/\n/g, "\r\n"), "utf8");
+    ok(BUILD_SW.normalize(f2, crlf).equals(BUILD_SW.normalize(f2, lf)), f2 + "：CRLF／LF 一致");
+  }
+  ok(texts > 80 && bins >= 4, "文字檔 " + texts + "、二進位 " + bins);
+  for (const f2 of ["vendor/chess.js/chess.cjs", "vendor/chess.js/LICENSE", "vendor/chessground/LICENSE", "vendor/stockfish/LICENSE-Copying.txt"]) ok(!BUILD_SW.BINARY.has(path.extname(f2).toLowerCase()), f2 + " 當文字檔處理");
+  ok(BUILD_SW.BINARY.has(".wasm") && BUILD_SW.BINARY.has(".png"), "wasm／png 當二進位");
+});
 test("service worker／更新機制：新版本安裝後唔自動刷新，要用戶撳「有新版本，按此更新」；第一次安裝即刻啟用；舊快取會刪走；外部網絡（chess.com）唔經快取", () => {
   const sw = fs.readFileSync(path.join(ROOT, "sw.js"), "utf8"), pwa = fs.readFileSync(path.join(ROOT, "js/pwa.js"), "utf8");
   ok(/if \(!self\.registration\.active\) return self\.skipWaiting\(\)/.test(sw), "只有第一次安裝先自動 skipWaiting");
@@ -2204,6 +2219,152 @@ test("對比度（程式計算）：主要文字／背景顏色組合 >= 4.5:1�
   for (const [a, b] of pairs) { const r = ratio(v(a), v(b)); ok(r >= 4.5, "--" + a + " 對 --" + b + " 對比度 " + r.toFixed(2) + " >= 4.5"); }
   ok(/\.btn \{[^}]*min-height: 4[4-9]px|\.btn \{[^}]*min-height: [5-9]\d px/.test(css) || /\.btn \{[^}]*min-height:\s*(4[4-9]|[5-9]\d)px/.test(css), ".btn 觸控高度 >= 44px");
   ok(/\.btn-back \{[^}]*(min-)?(height|width):\s*(4[4-9]|[5-9]\d)px/.test(css), "返回掣 >= 44px");
+});
+
+/* ======================= 第 8 階段（棋鐘、教練模式、檢討重試） ======================= */
+const CKL = require(path.join(ROOT, "js/clock-logic.js"));
+const RTL = require(path.join(ROOT, "js/retry-logic.js"));
+const FENW = "4k3/8/8/8/8/8/8/R3K3 w - - 0 1";               // 白方有車，黑方只剩王
+
+test("棋鐘設定（config.CLOCK）：四種時間（無限時預設、30 分鐘、15+10、10+5）；數字同指令一致；同儲存白名單一致", () => {
+  const C = CFG.CLOCK;
+  eq(C.DEFAULT, "none"); eq(C.ORDER, ["none", "30m", "15+10", "10+5"]);
+  eq(C.OPTIONS["none"], { label: "無限時", base: 0, inc: 0 }); eq(C.OPTIONS["30m"], { label: "30 分鐘", base: 1800, inc: 0 });
+  eq(C.OPTIONS["15+10"], { label: "15 分鐘 + 每步加 10 秒", base: 900, inc: 10 }); eq(C.OPTIONS["10+5"], { label: "10 分鐘 + 每步加 5 秒", base: 600, inc: 5 });
+  eq([C.LOW_MS, C.TENTHS_MS], [30000, 10000], "少過 30 秒變紅、少過 10 秒顯示十分之一秒");
+  for (const id of C.ORDER) eq(State.normalizeState({ playSetup: { clock: id } }).playSetup.clock, id, id + " 喺白名單");
+  eq(State.normalizeState({ playSetup: { clock: "5m" } }).playSetup.clock, "none", "未登記時間 → 無限時");
+  eq(CFG.COACH, { EVAL_MS: 300, EVAL_DEPTH: 12, BLUNDER_DROP: 0.3, SKIP_MS: 1000 }); eq(CFG.RETRY, { ATTEMPTS: 2, ACCEPT_DROP: 0.05 });
+  eq(CKL.create("none", 0), null, "無限時冇鐘"); eq(CKL.isTimed("none"), false); eq(CKL.isTimed("10+5"), true);
+});
+test("棋鐘計時：實際經過時間雙方都計；每步走完先加秒；30 分鐘冇加秒；暫停唔計時", () => {
+  const c = CKL.create("15+10", 1000);
+  eq([c.w, c.b, c.inc, c.turn, c.running], [900000, 900000, 10000, "w", true]);
+  CKL.tick(c, 4000); eq([c.w, c.b], [897000, 900000], "輪到白方：只扣白方");
+  CKL.move(c, "w", 4000); eq([c.w, c.b, c.turn], [907000, 900000, "b"], "白方走完：先扣（已扣 3 秒）再加 10 秒，輪到黑方");
+  CKL.tick(c, 9000); eq([c.w, c.b], [907000, 895000], "黑方（電腦）思考同停頓都計時");
+  CKL.move(c, "b", 9000); eq([c.w, c.b, c.turn], [907000, 905000, "w"]);
+  const d = CKL.create("30m", 0); CKL.move(d, "w", 5000); eq(d.w, 1800000 - 5000, "30 分鐘：冇加秒");
+  // 暫停：期間唔計時；繼續之後再計
+  const p = CKL.create("10+5", 0); CKL.pause(p, 5000); eq(p.w, 595000);
+  CKL.tick(p, 60000); eq(p.w, 595000, "暫停 55 秒：唔扣"); CKL.resume(p, 60000); CKL.tick(p, 61000); eq(p.w, 594000, "繼續之後再計");
+  // 走完加秒唔會超過上限、時間 0 唔加
+  const z = CKL.create("10+5", 0); CKL.tick(z, 700000); eq([z.w, CKL.flagged(z)], [0, "w"], "用晒時間 → 超時"); CKL.move(z, "w", 700000); eq(z.w, 0, "已經超時就唔加秒");
+  eq(CKL.flagged(CKL.create("10+5", 0)), null);
+});
+test("棋鐘顯示：m:ss；少過 30 秒變紅（low）；少過 10 秒顯示十分之一秒（tenths）", () => {
+  eq(CKL.format(600000), "10:00"); eq(CKL.format(599001), "10:00", "向上取整秒"); eq(CKL.format(61000), "1:01"); eq(CKL.format(30000), "0:30"); eq(CKL.format(10000), "0:10"); eq(CKL.format(9999), "0:09.9");
+  eq(CKL.format(9400), "0:09.4"); eq(CKL.format(500), "0:00.5"); eq(CKL.format(0), "0:00.0"); eq(CKL.format(-50), "0:00.0");
+  eq(CKL.level(30000), "normal"); eq(CKL.level(29999), "low"); eq(CKL.level(10000), "low"); eq(CKL.level(9999), "tenths"); eq(CKL.level(0), "tenths");
+});
+test("超時判勝負：玩家超時判負（電腦只剩王則判和）；電腦超時判勝（玩家只剩王則判和）；其他情況照判超時方輸；原因文字書面語", () => {
+  const withRook = new Chess(FENW), bare = new Chess("4k3/8/8/8/8/8/8/4K3 w - - 0 1"), flip = new Chess("r3k3/8/8/8/8/8/8/4K3 b - - 0 1");
+  // 玩家執白，白方有車，黑方（電腦）只剩王
+  eq(CKL.timeoutResult(withRook, "w", "w"), { result: "draw", reason: "timeout", text: "你的時間用完了，但電腦只剩下王，無法將死你，判和。" }, "玩家超時 + 電腦只剩王 → 和");
+  eq(CKL.timeoutResult(withRook, "b", "w"), { result: "w", reason: "timeout", text: "電腦的時間用完了，你勝出。" }, "電腦超時，玩家有車 → 玩家勝");
+  // 電腦（黑）有車，玩家（白）只剩王
+  eq(CKL.timeoutResult(flip, "b", "w"), { result: "draw", reason: "timeout", text: "電腦的時間用完了，但你只剩下王，無法將死電腦，判和。" }, "電腦超時 + 玩家只剩王 → 和");
+  eq(CKL.timeoutResult(flip, "w", "w"), { result: "b", reason: "timeout", text: "你的時間用完了，判負。" }, "玩家超時，電腦有車 → 玩家負");
+  eq(CKL.timeoutResult(new Chess(), "w", "w").result, "b"); eq(CKL.timeoutResult(new Chess(), "b", "w").result, "w"); eq(CKL.timeoutResult(new Chess(), "b", "b").result, "w", "玩家執黑：黑方超時 → 白方（電腦）勝");
+  eq(CKL.timeoutResult(bare, "w", "w").result, "draw", "雙方只剩王：超時都係和"); eq(CKL.timeoutResult(bare, "b", "w").result, "draw");
+  ok(CKL.bareKing(withRook, "b") && !CKL.bareKing(withRook, "w"));
+  const CANTO = /[嘅咗唔佢喺俾啲嘢冇哋嚟嗰咁乜咩啱睇揀攞嘥畀係諗仲晒呢哩囉喇喎撳搵揸咀隻]/;
+  for (const r of [CKL.timeoutResult(withRook, "w", "w"), CKL.timeoutResult(flip, "w", "w"), CKL.timeoutResult(withRook, "b", "w")]) ok(!CANTO.test(r.text));
+  ok(PLG.REASON_TEXT.timeout.startsWith("超時"), "結束原因「超時」");
+});
+test("計時對局：保存／恢復剩餘時間（雙方）；恢復後先暫停；進行中對局同最近對局嘅欄位白名單；計時對局禁用悔棋、提示、教練模式", () => {
+  const c = CKL.create("10+5", 0); CKL.tick(c, 12345); CKL.move(c, "w", 12345);
+  const snap = CKL.snapshot(c); eq(snap, { id: "10+5", w: 592655, b: 600000 });
+  const r = CKL.restore(snap, "b", 99999); eq([r.w, r.b, r.turn, r.running, r.inc], [592655, 600000, "b", false, 5000], "恢復：剩餘時間一樣，輪到黑方，暫停中");
+  CKL.tick(r, 200000); eq([r.w, r.b], [592655, 600000], "暫停中：唔扣時間"); eq(CKL.restore({ id: "none", w: 1, b: 1 }, "w", 0), null); eq(CKL.restore(null, "w", 0), null);
+  const n = State.normalizeState({ play: { current: { level: 2, color: "b", moves: ["e2e4"], clock: { id: "15+10", w: 123456, b: 999999999, junk: 1 }, coach: true } } }).play.current;
+  eq(n.clock, { id: "15+10", w: 123456, b: 14400000 }, "計時對局保存雙方剩餘時間（夾範圍）"); eq(n.coach, false, "計時對局唔可以有教練模式");
+  eq(State.normalizeState({ play: { current: { level: 2, color: "b", moves: ["e2e4"], clock: { id: "xx", w: 1, b: 1 }, coach: true } } }).play.current, { level: 2, color: "b", moves: ["e2e4"], undos: 0, hints: 0, usedUndo: false, usedHint: false, coach: true, clock: null }, "無效時間 → 無限時（教練模式保留）");
+  const rec = State.normalizeState({ play: { recent: [{ date: "2026-11-20", level: 3, color: "w", result: "loss", reason: "timeout", pgn: "", blunders: null, plies: 10, clock: "10+5", coach: true, x: 1 }] } }).play.recent[0];
+  eq([rec.reason, rec.clock, rec.coach], ["timeout", "10+5", true]);
+  eq(State.parseBackup(State.exportBackup(State.normalizeState({ playSetup: { clock: "15+10" }, play: { current: { level: 1, color: "w", moves: ["e2e4"], clock: { id: "15+10", w: 5000, b: 6000 } } } }))).play.current.clock, { id: "15+10", w: 5000, b: 6000 }, "備份往返");
+  eq(State.normalizeState({ playSetup: { clock: "10+5", coach: true } }).playSetup, { clock: "10+5", coach: false }, "計時 + 教練 → 教練關閉"); eq(State.defaultState().playSetup, { clock: "none", coach: false });
+  const play = fs.readFileSync(path.join(ROOT, "js/play.js"), "utf8");
+  ok(play.includes("G.coach = !G.timed && G.coach === true") && play.includes("undoBtn.disabled = G.timed ||") && play.includes("hintBtn.disabled = G.timed ||") && play.includes("coachInput.disabled = timed"), "計時對局：悔棋、提示、教練模式全部停用");
+  ok(play.includes("計時對局：不能悔棋、不能使用提示、不能使用教練模式（和正式對局一樣）"), "設定畫面寫明");
+  ok(play.includes("visibilitychange") && play.includes("pagehide") && play.includes("已暫停") && play.includes("繼續上一局（計時對局）：顯示「已暫停」"), "離開頁面自動暫停；繼續上一局先暫停");
+  ok(/while \(G\.paused && !G\.over/.test(play), "暫停期間電腦唔出棋");
+  ok(play.includes("CK.move(G.ck, move.color, Date.now())") && play.includes("CK.timeoutResult(board.game, f, G.color)") && play.includes("CK.snapshot(G.ck)"), "走完加秒、超時結果、保存時間");
+  const css = fs.readFileSync(path.join(ROOT, "css/board.css"), "utf8");
+  ok(/\.clock \{[^}]*height: 34px/.test(css) && /\.clock\.low \{ color: var\(--danger-fg\)/.test(css) && /\.clock\.active \{/.test(css), "鐘：固定高度、紅色、高亮");
+  eq(fs.readFileSync(path.join(ROOT, "play.html"), "utf8").includes("js/clock-logic.js"), true);
+});
+test("教練模式：觸發門檻（勝率跌幅 >= 0.3）、原因文字、「再想想」唔扣悔棋次數、教練對局唔計連贏、1 秒跳過、評估時間喺 config", () => {
+  const before = { cp: 50, mate: null, best: "g1f3" };
+  eq(PLG.coachCheck(RV, before, { cp: -50, mate: null }, "g1f3"), { drop: 0, blunder: false }, "走引擎最佳步：跌幅 0");
+  // 找到剛剛過／未過 0.3 嘅分數（玩家角度由 +50 跌到 x）
+  let lo = null, hi = null;
+  for (let x = 50; x >= -1000; x--) { const c = PLG.coachCheck(RV, before, { cp: -x, mate: null }, "e2e4"); if (c.blunder) { hi = x; break; } lo = x; }
+  ok(hi !== null && lo !== null, "有門檻"); ok(RV.winChance(50) - RV.winChance(hi) >= 0.3 && RV.winChance(50) - RV.winChance(lo) < 0.3, "門檻：勝率跌幅 0.3（" + lo + " 未算、" + hi + " 算大錯）");
+  eq(PLG.coachCheck(RV, { cp: 0, mate: null, best: null }, { cp: 200, mate: null }, "a2a3").blunder, true, "平手變 −200：大錯"); eq(PLG.coachCheck(RV, { cp: 0, mate: null, best: null }, { cp: 40, mate: null }, "a2a3").blunder, false, "細跌幅：唔提醒");
+  eq(PLG.coachCheck(RV, { cp: null, mate: 2, best: "d1h5" }, { cp: 0, mate: null }, "a2a3").blunder, true, "有將死但冇走：大錯");
+  // 原因：Qxe5?? 之後 Nxe5 → 送子
+  const fb = "r1bqkbnr/pppp1ppp/2n5/4p2Q/4P3/8/PPPP1PPP/RNB1KBNR w KQkq - 2 3";
+  eq(RV.reasonFor(Chess, { fenBefore: fb, uci: "h5e5", before: { cp: 50, mate: null, best: "g1f3" }, after: { cp: 900, mate: null, best: "c6e5" }, playerColor: "w" }), "hang");
+  eq(RV.REASON_TEXT.hang, "沒有注意到對方可以吃子"); eq(RV.reasonFor(Chess, { fenBefore: fb, uci: "g1f3", before: { cp: 50, mate: null, best: "g1f3" }, after: { cp: -10, mate: null, best: "d7d6" }, playerColor: "w" }), null, "冇問題嘅步：冇原因");
+  eq(CFG.COACH.SKIP_MS, 1000);
+  const play = fs.readFileSync(path.join(ROOT, "js/play.js"), "utf8"), i0 = play.indexOf("async function coachThenComputer"), i1 = play.indexOf("/* ---------- 棋鐘", i0), body = play.slice(i0, i1);
+  ok(body.includes("Promise.race") && body.includes("CFG.COACH.SKIP_MS"), "超過 SKIP_MS 就跳過檢查");
+  ok(body.includes('title: "這步可能是大錯。"') && body.includes('label: "再想想"') && body.includes('label: "照走"') && body.includes("RV.REASON_TEXT[verdict.reason]"), "對話框：標題、原因、按鈕「再想想」「照走」");
+  ok(body.includes("board.undo()") && !/undos\+\+|usedUndo/.test(body), "「再想想」：用 board.undo 還原，唔扣悔棋次數、唔標記用過悔棋");
+  ok(!/答案|較好|正確/.test(body.slice(body.indexOf("Dialog.show"), body.indexOf("Dialog.show") + 300)), "對話框唔顯示答案");
+  ok(/const clean = !G\.usedUndo && !G\.usedHint && !G\.coach;/.test(play) && play.includes("coach: G.coach"), "教練對局：clean = false，唔計連贏；記錄 coach");
+  const lv = { 3: { w: 2, d: 0, l: 0, streak: 2, lstreak: 0 } }; const win = PLG.applyResult(Object.assign(PLG.emptyLevels(), lv), 3, "win", false);
+  eq([win.levelUp, win.levels[3].w, win.levels[3].streak], [false, 3, 2], "教練（clean=false）勝局：照計勝，唔增加連贏、唔升級");
+  eq(PLG.applyResult(Object.assign(PLG.emptyLevels(), lv), 3, "win", true).levelUp, true, "對照：clean 勝局第 3 局升級");
+  ok(play.includes("教練模式對局：勝負照常記錄，但不計入「連贏 3 局升級」。") && play.includes("教練檢查中…") && play.includes("startPre"), "結果寫明教練模式；評估時狀態行提示；預先計走之前分數");
+  ok(play.includes("教練模式") && play.includes('"coach-toggle"') && play.includes("coachOn"), "設定：教練模式開關");
+});
+test("檢討重試：判斷（勝率跌幅 < 0.05 當啱、原本有將死要走出將死）、2 次機會、跳過、成績；只重試大錯同錯著", () => {
+  const item = { evalBefore: 50, bestUci: "g1f3" };
+  eq(RTL.judgeMove(item, "g1f3", false, null), { correct: true, drop: 0, reason: "best" }, "引擎最佳步");
+  // 找剛好 <0.05／>=0.05 嘅分數
+  let ok1 = null, bad1 = null;
+  for (let x = 50; x >= -300; x--) { const j = RTL.judgeMove(item, "e2e4", false, { cp: -x, mate: null }); if (!j.correct) { bad1 = x; break; } ok1 = x; }
+  ok(RV.winChance(50) - RV.winChance(ok1) < 0.05 && RV.winChance(50) - RV.winChance(bad1) >= 0.05, "門檻 0.05：" + ok1 + " 當啱、" + bad1 + " 唔啱");
+  eq(RTL.judgeMove(item, "e2e4", false, { cp: -30, mate: null }).correct, true, "差少少：當啱"); eq(RTL.judgeMove(item, "e2e4", false, { cp: 150, mate: null }).correct, false, "差好遠：唔啱");
+  eq(RTL.judgeMove(item, "e2e4", false, null), { correct: false, drop: null, reason: "noeval" }, "引擎唔可用：只接受最佳步");
+  // 原本有將死
+  const mi = { evalBefore: CFG.REVIEW.MATE_CP, bestUci: "d8h4" };
+  eq(RTL.judgeMove(mi, "d8h4", true, null).correct, true, "走出將死：啱"); eq(RTL.judgeMove(mi, "a7a6", true, null).correct, true, "另一步將死：都啱");
+  eq(RTL.judgeMove(mi, "g8f6", false, { cp: 0, mate: null }).correct, false, "有將死但冇將死：唔啱");
+  eq(RTL.judgeMove(mi, "g8f6", false, { cp: 800, mate: null }).correct, false, "即使仍然大優，冇保持將死：唔啱（唔使用 0.05 容許）");
+  eq(RTL.judgeMove(mi, "g8f6", false, { cp: null, mate: -3 }).correct, true, "保持將死（對手被將死）：啱");
+  // 2 次機會
+  let r = RTL.newRecord(); eq(r, { tries: 0, done: false, correct: false, skipped: false, revealed: false });
+  let s1 = RTL.step(r, false); eq([s1.action, s1.rec.tries, s1.rec.done], ["retry", 1, false], "第 1 次錯：仲有機會，唔公佈答案");
+  let s2 = RTL.step(s1.rec, false); eq([s2.action, s2.rec.tries, s2.rec.done, s2.rec.revealed], ["reveal", 2, true, true], "2 次都錯：公佈答案");
+  let s3 = RTL.step(s1.rec, true); eq([s3.action, s3.rec.correct, s3.rec.tries], ["correct", true, 2], "第 2 次啱");
+  eq(RTL.step(r, true).action, "correct", "第 1 次啱"); eq(r.tries, 0, "唔改動傳入物件"); eq(CFG.RETRY.ATTEMPTS, 2);
+  const sk = RTL.skip(r); eq([sk.done, sk.skipped, sk.correct], [true, true, false]);
+  eq(RTL.score([s3.rec, s2.rec, sk, RTL.step(r, true).rec]), { correct: 2, total: 4 }); eq(RTL.scoreText([s3.rec, s2.rec, sk, RTL.step(r, true).rec]), "重試成績：2 / 4"); eq(RTL.scoreText([]), "重試成績：0 / 0");
+  // 只重試大錯同錯著（包括漏殺、漏吃、送子、被將死）
+  const mv = [{ cls: "blunder", reason: "missedMate" }, { cls: "inaccuracy" }, { cls: "mistake", reason: "missedCapture" }, { cls: null }, { cls: "blunder", reason: "hang" }];
+  eq(RTL.pickItems(mv).map(m => m.reason), ["missedMate", "missedCapture", "hang"]);
+  // 用真 reviewGame：黑方錯過 Qh4#
+  const ucis = ["f2f3", "e7e5", "g2g4", "g8f6"];
+  const analyze = async fen => fen.startsWith("rnbqkbnr/pppp1ppp/8/4p3/6P1/5P2/PPPPP2P/RNBQKBNR b") ? { cp: null, mate: 1, best: "d8h4" } : { cp: 0, mate: null, best: "a2a3" };
+  return RV.reviewGame(Chess, ucis, "b", analyze, {}).then(res => {
+    const items = RTL.pickItems(res.moves); eq(items.length, 1); eq(items[0].reason, "missedMate"); ok(items[0].evalBefore >= CFG.REVIEW.MATE_CP, "走之前有將死");
+    eq(RTL.judgeMove(items[0], "d8h4", true, null).correct, true, "走出將死（Qh4#）答對"); eq(RTL.judgeMove(items[0], "g8f6", false, { cp: 0, mate: null }).correct, false);
+  });
+});
+test("檢討重試：UI 檢查（對電腦檢討同「我的對局」共用）：先重試再完整檢討、跳過、成績、加入我的謎題（上限 50）、「正在檢查…」固定狀態行", () => {
+  const rr = fs.readFileSync(path.join(ROOT, "js/review-retry.js"), "utf8"), play = fs.readFileSync(path.join(ROOT, "js/play.js"), "utf8"), mg = fs.readFileSync(path.join(ROOT, "js/mygames.js"), "utf8");
+  ok(play.includes("RT.pickItems(res.moves)") && play.includes("runRetry({ stage, mgr, items, color: info.color") && play.includes("onDone: () => showReviewResult(info, res, back)"), "對電腦檢討：先重試，完成先去完整檢討清單");
+  ok(mg.includes("runRetry({ stage, mgr, items, color: info.color") && mg.includes("onDone: () => result(info, res)"), "「我的對局」分析：同一套重試");
+  ok(rr.includes("RT.judgeMove(m, uci, mate, afterOpp)") && rr.includes("RT.step(recs[i], j.correct)") && rr.includes("RT.skip(recs[i])") && rr.includes("RT.scoreText(recs)"), "用純邏輯判斷、機會、跳過、成績");
+  ok(rr.includes('text: "跳過"') && rr.includes("自己再想一次") && rr.includes("略過重試，直接看檢討") && rr.includes("查看完整檢討") && rr.includes("加入我的謎題"), "按鈕：跳過、略過重試、查看完整檢討、加入我的謎題");
+  ok(rr.includes("正在檢查…") && /id: "rt-status"/.test(rr) && /class: "status-line"/.test(rr.slice(rr.indexOf("rt-status") - 40, rr.indexOf("rt-status") + 60)), "「正在檢查…」放喺固定高度狀態行（唔推動棋盤）");
+  ok(rr.includes("MG.addPuzzle(s.mygames.puzzles, puz)") && rr.includes("MG.puzzleFromMove(m, color, date)") && rr.includes("CFG.MYGAMES.MAX_PUZZLES"), "加入我的謎題沿用「我的對局」做法（上限 50）");
+  ok(rr.includes("CFG.RETRY.ATTEMPTS") && rr.includes("還有一次機會，再想想。") && rr.includes("兩次機會都用完了"), "2 次機會；用晒先公佈");
+  for (const f of ["play.html", "mygames.html"]) ok(fs.readFileSync(path.join(ROOT, f), "utf8").includes("js/retry-logic.js"), f + " 載入 retry-logic.js");
+  eq(MGL.addPuzzle(Array.from({ length: 50 }, (_, i) => ({ id: "m" + String(100000 + i) })), { id: "mzzzzzz" }).status, "full", "已滿 50 題：唔再加");
 });
 
 /* ---------- 執行 ---------- */

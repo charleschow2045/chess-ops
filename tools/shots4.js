@@ -197,7 +197,7 @@ async function scenario(browser, name, init, fn) {
   await scenario(browser, "賽後檢討（勝率分類＋新原因）：漏殺、被將死", reviewState, async page => {
     await page.goto(BASE + "play.html"); await page.waitForTimeout(600);
     await page.locator(".recent-row").nth(0).locator("button:has-text('檢討')").click();
-    await page.waitForSelector("#rv-summary", { timeout: 60000 });
+    await page.waitForSelector("#rt-prog, #rv-summary", { timeout: 60000 }); if (await page.locator("#rt-prog").count()) await page.locator("#rt-exit").click(); await page.waitForSelector("#rv-summary", { timeout: 20000 });
     const sum1 = await page.locator("#rv-summary").textContent();
     ok(sum1.includes("錯過了將死的機會"), "漏殺：小結寫「錯過了將死的機會」→ " + sum1.replace(/\s+/g, " ").slice(0, 70));
     ok((await page.locator(".rev-item.blunder").count()) >= 1, "清單有大錯");
@@ -208,7 +208,7 @@ async function scenario(browser, name, init, fn) {
     await shot(page, "14-review-position");
     await page.locator("#rv-list").click(); await page.locator("#rv-back").click(); await page.waitForSelector(".recent-row");
     await page.locator(".recent-row").nth(1).locator("button:has-text('檢討')").click();
-    await page.waitForSelector("#rv-summary", { timeout: 60000 });
+    await page.waitForSelector("#rt-prog, #rv-summary", { timeout: 60000 }); if (await page.locator("#rt-prog").count()) await page.locator("#rt-exit").click(); await page.waitForSelector("#rv-summary", { timeout: 20000 });
     const sum2 = await page.locator("#rv-summary").textContent();
     ok(sum2.includes("沒有注意到對方可以將死"), "被將死：小結寫「沒有注意到對方可以將死」→ " + sum2.replace(/\s+/g, " ").slice(0, 70));
     await shot(page, "15-review-mated");

@@ -125,7 +125,7 @@ const turnMe = (page, t) => page.waitForFunction(() => { const s = document.quer
     const pgn = '[Event "x"]\n[White "Rival"]\n[Black "Kid_User"]\n[Result "1-0"]\n\n1. f3 e5 2. g4 Nf6 3. d3 d5 4. e4 dxe4 1-0';
     await p.locator("#user").fill("Kid_User"); await p.locator("#pgn-text").fill(pgn); await p.locator("#pgn-go").click();
     await p.waitForSelector("#pgn-list [data-act='analyze']"); await p.locator("#pgn-list [data-act='analyze']").click();
-    await p.waitForSelector("#rv-summary", { timeout: 90000 }); ok(true, "貼上 PGN：離線分析（引擎快取）成功");
+    await p.waitForSelector("#rt-prog, #rv-summary", { timeout: 90000 }); if (await p.locator("#rt-prog").count()) await p.locator("#rt-exit").click(); await p.waitForSelector("#rv-summary", { timeout: 20000 }); ok(true, "貼上 PGN：離線分析（引擎快取）成功");
   });
   await test("家長週報", "report.html", async p => { await p.waitForSelector("#summary"); ok(true, "週報載入"); });
   await test("設定", "settings.html", async p => {

@@ -11,7 +11,9 @@ const fs = require("fs");
 const path = require("path");
 const crypto = require("crypto");
 const ROOT = path.resolve(__dirname, "..");
-const TEXT = new Set([".html", ".js", ".css", ".json", ".svg", ".webmanifest", ".md", ".mjs"]);
+/* 二進位檔案（原樣計雜湊）。其他檔案一律當文字檔，換行統一做 \n 先計：Windows（core.autocrlf／.gitattributes text=auto）checkout 出嚟係 CRLF，
+ * Linux／Mac 係 LF，而 git 入面一律係 LF——所以唔可以靠副檔名清單判斷文字檔（以前漏咗 .cjs、LICENSE、.txt，令雜湊因平台而唔同）。 */
+const BINARY = new Set([".wasm", ".png", ".jpg", ".jpeg", ".gif", ".ico", ".webp", ".woff", ".woff2", ".ttf", ".otf", ".zst", ".gz", ".zip"]);
 
 function walk(dir) {
   const out = [];
@@ -27,13 +29,13 @@ function precacheList() {
   const list = ["./"].concat(userPages(), ["favicon.svg", "manifest.webmanifest"], walk("css"), walk("js"), walk("data"), walk("vendor"), walk("icons"));
   return Array.from(new Set(list)).sort((a, b) => (a === "./" ? -1 : b === "./" ? 1 : a < b ? -1 : 1));
 }
+function normalize(f, buf) { return BINARY.has(path.extname(f).toLowerCase()) ? buf : Buffer.from(buf.toString("utf8").replace(/\r\n/g, "\n"), "utf8"); }
 /* 內容雜湊：文字檔先將換行統一做 \n（Windows 同 GitHub 嘅換行唔同，雜湊要一致） */
 function contentHash(list) {
   const h = crypto.createHash("sha1");
   for (const f of list) {
     if (f === "./") continue;
-    let buf = fs.readFileSync(path.join(ROOT, f));
-    if (TEXT.has(path.extname(f))) buf = Buffer.from(buf.toString("utf8").replace(/\r\n/g, "\n"), "utf8");
+    const buf = normalize(f, fs.readFileSync(path.join(ROOT, f)));
     h.update(f + "\0"); h.update(buf); h.update("\0");
   }
   return h.digest("hex").slice(0, 8);
@@ -99,5 +101,5 @@ self.addEventListener("fetch", function (e) {
   console.log("sw.js：" + list.length + " 個檔案，約 " + (bytes / 1048576).toFixed(1) + " MB，雜湊 " + hash);
 }
 
-module.exports = { precacheList, contentHash, userPages };
+module.exports = { precacheList, contentHash, userPages, normalize, BINARY };
 if (require.main === module) build();

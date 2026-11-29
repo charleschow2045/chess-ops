@@ -9,6 +9,7 @@
  */
 import { createBoard } from "./board.js";
 import { Chess } from "../vendor/chess.js/chess.esm.js";
+import { runRetry } from "./review-retry.js";
 
 const CO = window.ChessOps;
 const { el } = CO.Util;
@@ -163,7 +164,9 @@ async function analyze(g) {
   }
   if (cancelled || res.cancelled) return;
   update(s => { s.mygames.recent.unshift(MG.summaryEntry(info.meta, res.summary.counts)); s.mygames.recent = s.mygames.recent.slice(0, CFG.MYGAMES.RECENT); });
-  result(info, res);
+  const items = CO.RetryLogic.pickItems(res.moves);
+  if (items.length) runRetry({ stage, mgr, items, color: info.color, date: info.meta.date, onDone: () => result(info, res) });      // 先自己再想一次，再去完整分析結果
+  else result(info, res);
 }
 
 const lossText = loss => loss >= CFG.REVIEW.MATE_CP ? "涉及將死" : "損失約 " + (loss / 100).toFixed(1) + " 兵";

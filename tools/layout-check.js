@@ -98,6 +98,8 @@ async function scenario(browser, vp, name, init, fn) {
 
 /* 揀一個合法步（優先兵步／馬步，避免送將死）用嚟「亂走」 */
 const anyMove = page => page.evaluate(() => { const g = window.__chessopsPlay.board().game; const ms = g.moves({ verbose: true }); const pick = ms.find(m => m.piece === "p") || ms[0]; return pick.from + pick.to + (pick.promotion || ""); });
+/* 第 8 階段：分析完成後先係「自己再想一次」，略過重試先去完整檢討清單 */
+const toReview = async page => { await page.waitForSelector("#rt-prog, #rv-summary", { timeout: 120000 }); if (await page.locator("#rt-prog").count()) await page.locator("#rt-exit").click(); await page.waitForSelector("#rv-summary", { timeout: 20000 }); await page.evaluate(() => window.__tpReset()); };
 const waitPlayerTurn = page => page.waitForFunction(() => document.querySelector("#status").dataset.turn === "me", null, { timeout: 30000 });
 
 (async () => {
@@ -300,7 +302,7 @@ const waitPlayerTurn = page => page.waitForFunction(() => document.querySelector
       await page.goto(BASE + "mygames.html"); await page.waitForSelector("#user");
       await page.locator("#user").fill("Kid_User"); await page.locator("#pgn-text").fill(bad); await page.locator("#pgn-go").click();
       await page.waitForSelector("#pgn-list [data-act='analyze']"); await page.locator("#pgn-list [data-act='analyze']").click();
-      await page.waitForSelector("#rv-summary", { timeout: 120000 });
+      await toReview(page);
       const n = await page.locator(".rev-item").count();
       await page.locator(".rev-item").first().click(); await page.waitForSelector("#add-puzzle");
       await run.mark("第 1 個局面");
@@ -320,10 +322,77 @@ const waitPlayerTurn = page => page.waitForFunction(() => document.querySelector
     const missPgn = PLG.buildPgn(Chess, (() => { const g = new Chess(); ["f3", "e5", "g4", "Nf6", "d3", "d5"].forEach(x => g.move(x)); return g.history({ verbose: true }).map(uciOf); })(), { playerColor: "b", level: 3, result: "w", date: "2026-11-14", reason: "resign" });
     await scenario(browser, vp, "對電腦下棋：賽後檢討（局面頁上一個／下一個）", stateWith(s => { s.play.recent = [{ date: "2026-11-14", level: 3, color: "b", result: "loss", reason: "resign", pgn: missPgn, blunders: null, plies: 6 }]; }), async (page, run) => {
       await page.goto(BASE + "play.html"); await page.waitForSelector(".recent-row");
-      await page.locator(".recent-row button:has-text('檢討')").click(); await page.waitForSelector("#rv-summary", { timeout: 120000 });
+      await page.locator(".recent-row button:has-text('檢討')").click(); await toReview(page);
       const n = await page.locator(".rev-item").count();
       await page.locator(".rev-item").first().click(); await page.waitForSelector("#rv-pos-text"); await run.mark("檢討：第 1 個局面");
       for (let i = 1; i < n; i++) { await page.locator("button:has-text('下一個')").click(); await run.mark("檢討：第 " + (i + 1) + " 個局面"); }
+    });
+
+    /* ---------- 第 8 階段：棋鐘、教練模式、檢討重試 ---------- */
+    await scenario(browser, vp, "計時對局（10+5：真走、電腦思考、暫停對話框、繼續）", null, async (page, run) => {
+      await page.goto(BASE + "play.html"); await page.waitForSelector("#start");
+      await page.locator("button[data-level='1']").click(); await page.locator("button[data-color='w']").click(); await page.locator("[data-clock='10+5']").click();
+      await page.locator("#start").click(); await page.waitForSelector("cg-board");
+      await run.mark("開局：兩個鐘（輪到你）", 200);
+      await waitPlayerTurn(page); await run.mark("輪到玩家、鐘走動");
+      await mvUci(page, await anyMove(page)); await run.mark("走完：電腦思考中、電腦鐘走動", 60);
+      await waitPlayerTurn(page); await run.mark("電腦走完（雙方加秒）");
+      await page.evaluate(() => document.dispatchEvent(new Event("visibilitychange")));
+      await page.evaluate(() => window.dispatchEvent(new Event("pagehide")));
+      await page.waitForSelector(".dlg-box", { timeout: 5000 }); await run.mark("已暫停對話框", 200);
+      await page.locator(".dlg-box button").click(); await run.mark("按「繼續」之後");
+      await page.locator("#resign").click(); await page.waitForSelector(".dlg-box"); await page.locator(".dlg-box button[data-key='yes']").click(); await page.waitForSelector("#end-box .btn-row", { timeout: 15000 });
+      await run.mark("對局結束（棋鐘停止）");
+    });
+    const lowSt = stateWith(s => { s.play.current = { level: 1, color: "w", moves: ["e2e4", "e7e5"], undos: 0, hints: 0, usedUndo: false, usedHint: false, coach: false, clock: { id: "10+5", w: 12500, b: 28000 } }; });
+    await scenario(browser, vp, "計時對局：紅色（少過 30 秒）、十分之一秒（少過 10 秒）、超時結束", lowSt, async (page, run) => {
+      await page.goto(BASE + "play.html"); await page.waitForSelector("#resume"); await page.locator("#resume").click(); await page.waitForSelector(".dlg-box");
+      await run.mark("繼續上一局：已暫停（你 0:12.5 紅色）", 200);
+      await page.locator(".dlg-box button").click(); await run.mark("按「繼續」：鐘走動", 100);
+      await page.waitForFunction(() => /^0:0\d\.\d$/.test(document.querySelector("#clock-me").textContent), null, { timeout: 8000 });
+      await run.mark("少過 10 秒：十分之一秒", 100);
+      await page.waitForSelector("#end-box .btn-row", { timeout: 20000 }); await run.mark("超時：判負結果");
+    });
+    const coachSt = stateWith(s => { s.play.current = { level: 1, color: "w", moves: ["e2e4", "e7e5", "d1h5", "b8c6"], undos: 0, hints: 0, usedUndo: false, usedHint: false, coach: true, clock: null }; });
+    await scenario(browser, vp, "教練模式：大錯對話框、再想想、照走", coachSt, async (page, run) => {
+      await page.goto(BASE + "play.html"); await page.waitForSelector("#resume"); await page.locator("#resume").click(); await page.waitForSelector("cg-board");
+      await waitPlayerTurn(page); await run.mark("教練模式：輪到玩家"); await page.waitForTimeout(800);
+      await move(page, "h5", "e5"); await page.waitForSelector(".dlg-box", { timeout: 8000 }); await run.mark("教練對話框（這步可能是大錯）", 200);
+      await page.locator(".dlg-box button[data-key='back']").click(); await waitPlayerTurn(page); await run.mark("再想想：還原");
+      await page.waitForTimeout(800);
+      await move(page, "h5", "e5"); await page.waitForSelector(".dlg-box", { timeout: 8000 });
+      await page.locator(".dlg-box button[data-key='go']").click(); await run.mark("照走：電腦思考", 60);
+      await waitPlayerTurn(page); await run.mark("電腦走完");
+    });
+    const retryPgn = PLG.buildPgn(Chess, (() => { const g = new Chess(); "f3 e5 g4 Nf6 d3 d5 e4 dxe4 dxe4 Qxd1+ Kxd1 Nxe4 fxe4 Bb4".split(" ").forEach(x => g.move(x)); return g.history({ verbose: true }).map(uciOf); })(), { playerColor: "b", level: 3, result: "w", date: "2026-11-14", reason: "resign" });
+    const retryWrong = () => window.__chessopsRetry.board.game.moves({ verbose: true }).filter(x => x.from + x.to + (x.promotion || "") !== window.__chessopsRetry.item().bestUci).map(x => x.from + x.to + (x.promotion || ""));
+    await scenario(browser, vp, "檢討重試（自己再想一次：答錯、公佈答案、答對、成績）", stateWith(s => { s.play.recent = [{ date: "2026-11-14", level: 3, color: "b", result: "loss", reason: "resign", pgn: retryPgn, blunders: null, plies: 14 }]; }), async (page, run) => {
+      await page.goto(BASE + "play.html"); await page.waitForSelector(".recent-row");
+      await page.locator(".recent-row button:has-text('檢討')").click(); await page.waitForSelector("#rt-prog", { timeout: 120000 });
+      await run.mark("重試：第 1 題（分析中、正在檢查…之後）");
+      const n = await page.evaluate(() => window.__chessopsRetry.recs().length);
+      for (let k = 0; k < 2; k++) {
+        const w = await page.evaluate(`(${retryWrong.toString()})()`); const pick = w.find(u => u.slice(0, 2) !== "e1") || w[0];
+        await mvUci(page, pick); await run.mark("第 1 題：試走，正在檢查…", 40);
+        await page.waitForFunction(() => !document.querySelector("#rt-status").textContent.includes("正在檢查"), null, { timeout: 15000 }); await run.mark("第 1 題：試走 " + (k + 1) + " 次錯／回饋");
+        if (await page.locator("#rt-next").isVisible()) break;
+      }
+      await page.locator("#rt-next").click(); await page.waitForSelector("#rt-skip");
+      await run.mark("第 2 題");
+      const best = await page.evaluate(() => window.__chessopsRetry.item().bestUci);
+      await mvUci(page, best); await page.waitForSelector("#fb .feedback.ok", { timeout: 15000 }); await run.mark("第 2 題：答對");
+      await page.locator("#rt-next").click();
+      for (let k = 2; k < n; k++) { await page.waitForSelector("#rt-skip"); await run.mark("第 " + (k + 1) + " 題"); await page.locator("#rt-skip").click(); }
+    });
+    await scenario(browser, vp, "我的對局：重試（自己再想一次）", null, async (page, run) => {
+      await page.goto(BASE + "mygames.html"); await page.waitForSelector("#user");
+      await page.locator("#user").fill("Kid_User"); await page.locator("#pgn-text").fill(bad); await page.locator("#pgn-go").click();
+      await page.waitForSelector("#pgn-list [data-act='analyze']"); await page.locator("#pgn-list [data-act='analyze']").click();
+      await page.waitForSelector("#rt-prog", { timeout: 120000 }); await run.mark("重試：第 1 題");
+      const w = await page.evaluate(`(${retryWrong.toString()})()`);
+      await mvUci(page, w[0]); await run.mark("試走", 40);
+      await page.waitForFunction(() => !document.querySelector("#rt-status").textContent.includes("正在檢查"), null, { timeout: 15000 }); await run.mark("回饋");
+      await mvUci(page, await page.evaluate(() => window.__chessopsRetry.item().bestUci)); await page.waitForTimeout(1500); await run.mark("答對或公佈答案");
     });
   }
   await browser.close();
