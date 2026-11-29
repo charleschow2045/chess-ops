@@ -203,7 +203,7 @@ const waitMyTurn = (page, t) => page.waitForFunction(() => (document.querySelect
     await page.locator(".recent-row button:has-text('檢討')").click();
     await page.waitForSelector("#rv-label");
     await shot(page, "09-review-progress");
-    await page.waitForSelector("#rv-summary", { timeout: 60000 });
+    await page.waitForSelector("#rt-prog, #rv-summary", { timeout: 60000 }); if (await page.locator("#rt-prog").count()) await page.locator("#rt-exit").click(); await page.waitForSelector("#rv-summary", { timeout: 20000 });
     const sum = await page.locator("#rv-summary").textContent();
     ok(/這局有 \d+ 步大錯/.test(sum), "小結：" + sum.replace(/\s+/g, " ").slice(0, 60));
     ok(await page.locator(".rev-item.blunder").count() >= 1, "清單有至少 1 個大錯");
@@ -218,7 +218,7 @@ const waitMyTurn = (page, t) => page.waitForFunction(() => (document.querySelect
     await page.waitForSelector(".recent-row");
     const st = await stateOf(page);
     ok(st.play.recent[0].blunders >= 1, "檢討後最近對局記錄大錯數目：" + st.play.recent[0].blunders);
-    ok(JSON.stringify(st.play).indexOf("fenBefore") < 0 && Object.keys(st.play.recent[0]).sort().join() === "blunders,color,date,level,pgn,plies,reason,result", "冇保存分析過程");
+    ok(JSON.stringify(st.play).indexOf("fenBefore") < 0 && Object.keys(st.play.recent[0]).sort().join() === "blunders,clock,coach,color,date,level,pgn,plies,reason,result", "冇保存分析過程");
     ok((await page.locator(".recent-row").textContent()).includes("大錯"), "列表顯示大錯數目");
   });
 

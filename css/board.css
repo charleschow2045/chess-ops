@@ -46,6 +46,18 @@ cg-board {
 /* 最後一步嘅起點同終點：顏色要夠深，喺淺色同深色格都睇得清楚（黃色底＋橙褐色內框） */
 cg-board square.last-move { background-color: rgba(250, 196, 20, .72); box-shadow: inset 0 0 0 4px rgba(176, 96, 0, .85); }
 
+/* 棋鐘（對電腦下棋計時對局）：喺固定高度嘅玩家列入面，唔推動棋盤；< 30 秒紅色；< 10 秒顯示十分之一秒 */
+.clock { flex: none; min-width: 96px; height: 34px; line-height: 34px; padding: 0 10px; margin-left: auto; text-align: right; border-radius: 10px; background: var(--surface2); font-size: 20px; font-weight: 800; font-variant-numeric: tabular-nums; }
+.clock.active { background: var(--accent); color: var(--accent-fg); }
+.clock.low { color: var(--danger-fg); }
+.clock.low.active { background: var(--danger); color: #1c0804; }
+.seg.two { grid-template-columns: repeat(2, 1fr); }
+.coach-row { display: flex; align-items: center; gap: 16px; min-height: 72px; padding: 12px 16px; border-radius: var(--radius); background: var(--surface); box-shadow: var(--shadow); cursor: pointer; }
+.coach-row b { display: block; font-size: 18px; }
+.coach-row .desc { display: block; font-size: 14px; color: var(--muted); margin-top: 2px; }
+.coach-row .txt { flex: 1; }
+.coach-row input { width: 64px; height: 36px; flex: none; accent-color: var(--accent); }
+
 /* 棋步記錄、狀態列、計時 */
 /* 狀態行：固定高度、單行（太長用省略號），唔可以因為文字長短而推動棋盤 */
 .status-line { height: 28px; line-height: 28px; font-size: 18px; font-weight: 700; margin: 8px 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }

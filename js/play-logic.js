@@ -24,7 +24,8 @@
     threefold: "三次重複：同一個局面出現了三次",
     fifty: "50 步規則：連續 50 步沒有吃子，也沒有走兵",
     draw: "和棋",
-    resign: "認輸"
+    resign: "認輸",
+    timeout: "超時：時間用完了"
   };
 
   function endState(game) {
@@ -64,6 +65,15 @@
   }
   function canUndo(game, playerColor, undosUsed) { return undosUsed < P.undoLimit && undoPlies(game, playerColor) > 0; }
   function canHint(game, playerColor, hintsUsed) { return hintsUsed < P.hintLimit && game.turn() === playerColor && !game.isGameOver(); }
+
+  /*
+   * 教練模式：評估玩家剛走嘅一步。rv＝ReviewLogic；before＝{ cp, mate, best }（走之前，玩家角度）；after＝{ cp, mate }（走完之後，對手角度）；uci＝玩家走嘅步。
+   * 回傳 { drop, blunder }：勝率跌幅 >= config.COACH.BLUNDER_DROP（0.3，即大錯）就 blunder = true。走嘅就係引擎最佳步 → 跌幅 0。
+   */
+  function coachCheck(rv, before, after, uci) {
+    var drop = rv.moveDrop(before, after, uci);
+    return { drop: drop, blunder: drop >= CFG.COACH.BLUNDER_DROP };
+  }
 
   /* ---------- 升級／降級 ---------- */
   function emptyRecord() { return { w: 0, d: 0, l: 0, streak: 0, lstreak: 0 }; }
@@ -122,7 +132,7 @@
   return {
     REASON_TEXT: REASON_TEXT, VALUE: VALUE,
     endState: endState, outcomeFor: outcomeFor, materialInfo: materialInfo,
-    undoPlies: undoPlies, canUndo: canUndo, canHint: canHint,
+    undoPlies: undoPlies, canUndo: canUndo, canHint: canHint, coachCheck: coachCheck,
     emptyLevels: emptyLevels, emptyRecord: emptyRecord, applyResult: applyResult, declineDrop: declineDrop,
     replay: replay, buildPgn: buildPgn, resultCode: resultCode
   };

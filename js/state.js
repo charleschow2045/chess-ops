@@ -20,6 +20,7 @@
   var SCHEMA_VERSION = 2;      // 第 6 階段：新增 daily、mygames 欄位，備份檔帶版本號
   var DAILY_KEEP = 60;         // 每日紀錄保留日數（同 config.DAILY.KEEP_DAYS 一致，tests 會核對）
   var MY_PUZZLES_MAX = 50, MY_RECENT_MAX = 5;
+  var CLOCK_IDS = ["none", "30m", "15+10", "10+5"];       // 同 config.CLOCK.ORDER 一致（tests 會核對）
 
   function isObj(v) { return v !== null && typeof v === "object" && !Array.isArray(v); }
   function int(v, min, max, dflt) {
@@ -142,14 +143,17 @@
           var mv = c.moves.filter(function (m) { return typeof m === "string" && /^[a-h][1-8][a-h][1-8][qrbn]?$/.test(m); }).slice(0, 700);
           current = {
             level: int(c.level, 1, 8, 3), color: c.color === "b" ? "b" : "w", moves: mv,
-            undos: int(c.undos, 0, 3, 0), hints: int(c.hints, 0, 3, 0), usedUndo: c.usedUndo === true, usedHint: c.usedHint === true
+            undos: int(c.undos, 0, 3, 0), hints: int(c.hints, 0, 3, 0), usedUndo: c.usedUndo === true, usedHint: c.usedHint === true,
+            coach: c.coach === true && !(isObj(c.clock) && oneOf(CLOCK_IDS, "none")(c.clock.id) !== "none"),
+            clock: isObj(c.clock) && oneOf(CLOCK_IDS, "none")(c.clock.id) !== "none" ? { id: c.clock.id, w: int(c.clock.w, 0, 14400000, 0), b: int(c.clock.b, 0, 14400000, 0) } : null
           };
         }
         var recent = (Array.isArray(v.recent) ? v.recent : []).filter(isObj).slice(0, 20).map(function (g) {
           return {
             date: dateStr(g.date), level: int(g.level, 1, 8, 3), color: g.color === "b" ? "b" : "w",
             result: oneOf(["win", "loss", "draw"], "draw")(g.result),
-            reason: oneOf(["checkmate", "stalemate", "insufficient", "threefold", "fifty", "draw", "resign"], "draw")(g.reason),
+            reason: oneOf(["checkmate", "stalemate", "insufficient", "threefold", "fifty", "draw", "resign", "timeout"], "draw")(g.reason),
+            coach: g.coach === true, clock: oneOf(CLOCK_IDS, "none")(g.clock),
             pgn: typeof g.pgn === "string" ? g.pgn.slice(0, 30000) : "",
             blunders: g.blunders === null || g.blunders === undefined ? null : int(g.blunders, 0, 500, 0),
             plies: int(g.plies, 0, 1000, 0)
@@ -265,6 +269,17 @@
     onboarding: {
       def: function () { return { welcomed: false }; },
       clean: function (v) { v = isObj(v) ? v : {}; return { welcomed: v.welcomed === true }; }
+    },
+    /*
+     * 對電腦下棋開局設定（第 8 階段，記住上次選擇）：clock＝時間（none 無限時｜30m｜15+10｜10+5）；coach＝教練模式（只限無限時）
+     */
+    playSetup: {
+      def: function () { return { clock: "none", coach: false }; },
+      clean: function (v) {
+        v = isObj(v) ? v : {};
+        var clock = oneOf(CLOCK_IDS, "none")(v.clock);
+        return { clock: clock, coach: v.coach === true && clock === "none" };
+      }
     },
     // 對電腦下棋：目前選擇嘅級別（1–8）
     playLevel: {

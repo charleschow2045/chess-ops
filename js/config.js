@@ -30,6 +30,30 @@
       }
     },
 
+    /* ---------- 棋鐘（對電腦下棋嘅「時間」；js/clock-logic.js） ----------
+     * base＝每方基本時間（秒）；inc＝每步走完加幾多秒。無限時（none）係預設。
+     * LOW_MS：剩餘少過呢個毫秒數變紅；TENTHS_MS：少過呢個毫秒數顯示十分之一秒；TICK_MS：鐘更新間隔；SAVE_MS：計時對局自動保存剩餘時間嘅間隔。 */
+    CLOCK: {
+      DEFAULT: "none",
+      ORDER: ["none", "30m", "15+10", "10+5"],
+      OPTIONS: {
+        "none":  { label: "無限時", base: 0, inc: 0 },
+        "30m":   { label: "30 分鐘", base: 1800, inc: 0 },
+        "15+10": { label: "15 分鐘 + 每步加 10 秒", base: 900, inc: 10 },
+        "10+5":  { label: "10 分鐘 + 每步加 5 秒", base: 600, inc: 5 }
+      },
+      LOW_MS: 30000, TENTHS_MS: 10000, TICK_MS: 100, SAVE_MS: 3000
+    },
+
+    /* ---------- 教練模式（對電腦下棋，只限無限時對局；js/play.js） ----------
+     * 玩家走完一步，電腦回應之前，用引擎快速評估（EVAL_MS 毫秒、最深 EVAL_DEPTH）；勝率跌幅 >= BLUNDER_DROP（大錯）就提醒「再想想」。
+     * 超過 SKIP_MS 毫秒仲未評估完就跳過檢查（唔令玩家等太耐）。 */
+    COACH: { EVAL_MS: 300, EVAL_DEPTH: 12, BLUNDER_DROP: 0.3, SKIP_MS: 1000 },
+
+    /* ---------- 賽後檢討「自己再想一次」（js/retry-logic.js、js/review-retry.js） ----------
+     * ATTEMPTS＝每個位置幾多次機會；ACCEPT_DROP＝試走嘅步同引擎最佳步比較，勝率跌幅 < 呢個數值就當啱（原本有將死就要走出將死）。 */
+    RETRY: { ATTEMPTS: 2, ACCEPT_DROP: 0.05 },
+
     /* ---------- 電腦出棋速度（設定頁「電腦出棋速度」：慢／中／快，預設慢；js/speed.js） ----------
      * 適用於電腦同 App 自動走嘅對手步（對電腦下棋、殘局、戰術謎題嘅對手步、開局對方步、兵仗、一步將死）。
      * pauseMin／pauseMax＝出棋前停頓（毫秒，隨機）；anim＝對手棋子移動動畫（毫秒）。玩家自己走棋嘅動畫一律 PLAYER_ANIM_MS，唔拖慢。

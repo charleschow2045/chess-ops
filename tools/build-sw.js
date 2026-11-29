@@ -29,13 +29,13 @@ function precacheList() {
   const list = ["./"].concat(userPages(), ["favicon.svg", "manifest.webmanifest"], walk("css"), walk("js"), walk("data"), walk("vendor"), walk("icons"));
   return Array.from(new Set(list)).sort((a, b) => (a === "./" ? -1 : b === "./" ? 1 : a < b ? -1 : 1));
 }
+function normalize(f, buf) { return BINARY.has(path.extname(f).toLowerCase()) ? buf : Buffer.from(buf.toString("utf8").replace(/\r\n/g, "\n"), "utf8"); }
 /* 內容雜湊：文字檔先將換行統一做 \n（Windows 同 GitHub 嘅換行唔同，雜湊要一致） */
 function contentHash(list) {
   const h = crypto.createHash("sha1");
   for (const f of list) {
     if (f === "./") continue;
-    let buf = fs.readFileSync(path.join(ROOT, f));
-    if (!BINARY.has(path.extname(f).toLowerCase())) buf = Buffer.from(buf.toString("utf8").replace(/\r\n/g, "\n"), "utf8");
+    const buf = normalize(f, fs.readFileSync(path.join(ROOT, f)));
     h.update(f + "\0"); h.update(buf); h.update("\0");
   }
   return h.digest("hex").slice(0, 8);
@@ -101,5 +101,5 @@ self.addEventListener("fetch", function (e) {
   console.log("sw.js：" + list.length + " 個檔案，約 " + (bytes / 1048576).toFixed(1) + " MB，雜湊 " + hash);
 }
 
-module.exports = { precacheList, contentHash, userPages };
+module.exports = { precacheList, contentHash, userPages, normalize, BINARY };
 if (require.main === module) build();

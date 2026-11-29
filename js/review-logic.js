@@ -56,6 +56,15 @@
   /* 分數差（centipawn，只用嚟顯示「損失約幾多兵」） */
   function lossCp(evalBefore, evalAfterOpp) { return Math.max(0, clamp(evalBefore) + clamp(evalAfterOpp)); }
 
+  /*
+   * 一步走完之後嘅勝率跌幅（玩家角度）：before＝走之前嘅引擎分析 { cp, mate, best }（玩家角度）；after＝走完之後嘅分析 { cp, mate }（輪到對手，對手角度）；
+   * uci＝玩家走嘅步。走嘅就係引擎最佳步 → 跌幅 0（避免搜尋雜訊）。教練模式、檢討重試都用呢個函數。
+   */
+  function moveDrop(before, after, uci) {
+    if (before.best && before.best === uci) return 0;
+    return winDrop(scoreToCp(before), -scoreToCp(after));
+  }
+
   function classify(drop) {
     var T3 = WC.THRESHOLDS;
     if (drop >= T3.blunder) return "blunder";
@@ -159,6 +168,6 @@
   return {
     CLASS_NAME: CLASS_NAME, REASON_TEXT: REASON_TEXT,
     scoreToCp: scoreToCp, terminalScore: terminalScore, winChance: winChance, winDrop: winDrop, lossCp: lossCp, classify: classify,
-    reasonFor: reasonFor, reviewGame: reviewGame, summarize: summarize
+    reasonFor: reasonFor, reviewGame: reviewGame, summarize: summarize, moveDrop: moveDrop
   };
 });

@@ -172,7 +172,7 @@ async function scenario(browser, name, init, fn, opts) {
     ok((await page.locator("#pgn-list .game-row").textContent()).includes("執黑") && (await page.locator("#pgn-msg").textContent()).includes("已讀取 1 局"), "PGN 後備：讀到 1 局，用戶名對到執黑");
     await shot(page, "09-mygames-pgn");
     await page.locator("#pgn-list [data-act='analyze']").click();
-    await page.waitForSelector("#rv-summary", { timeout: 120000 });
+    await page.waitForSelector("#rt-prog, #rv-summary", { timeout: 120000 }); if (await page.locator("#rt-prog").count()) await page.locator("#rt-exit").click(); await page.waitForSelector("#rv-summary", { timeout: 20000 });
     const sum = await page.locator("#rv-summary").textContent();
     ok(/大錯 [1-9]/.test(sum), "分析：有大錯（只計自己嘅步）→ " + sum.replace(/\s+/g, " ").slice(0, 80));
     await shot(page, "10-mygames-analysis");
