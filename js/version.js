@@ -8,5 +8,5 @@
   else root.CHESSOPS_VERSION = v;
 })(typeof self !== "undefined" ? self : this, function () {
   "use strict";
-  return "1.1.0";
+  return "1.2.0";
 });

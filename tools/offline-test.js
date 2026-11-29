@@ -78,7 +78,7 @@ const turnMe = (page, t) => page.waitForFunction(() => { const s = document.quer
     ok(mine.length === 0, name + "：離線冇 console 錯誤／失敗請求" + (mine.length ? "（" + mine.join("；").slice(0, 200) + "）" : ""));
   };
 
-  await test("首頁", "index.html", async p => { await p.waitForSelector("#title-name"); ok((await p.locator("a.mod").count()) === 7, "首頁：稱號卡同 7 個入口"); });
+  await test("首頁", "index.html", async p => { await p.waitForSelector("#title-name"); ok((await p.locator("a.mod").count()) === 8, "首頁：稱號卡同 8 個入口"); });
   await test("規則快測與小遊戲", "rules.html", async p => { await p.waitForSelector("a"); ok(await p.locator("a.tile, a.mod, a").count() > 3, "規則頁載入"); });
   await test("規則快測", "quiz.html?g=castling", async p => { await p.waitForSelector("cg-board"); await p.locator(".opt").first().click(); await p.waitForSelector(".feedback"); ok(true, "規則快測：答一題有回饋"); });
   await test("一步將死", "game-mate1.html?level=1", async p => {
@@ -90,6 +90,13 @@ const turnMe = (page, t) => page.waitForFunction(() => { const s = document.quer
   await test("兵仗", "game-pawnwar.html", async p => {
     await p.locator("button:has-text('開始對局')").click(); await p.waitForSelector("cg-board"); await turnMe(p);
     await move(p, "e2", "e4"); await turnMe(p); ok(/^電腦走了 /.test(await p.locator(".status-line").textContent()), "兵仗：電腦（引擎快取）回應：" + (await p.locator(".status-line").textContent()));
+  });
+  await test("技巧課", "lessons.html", async p => {
+    await p.locator("[data-lesson='pin']").click(); await p.waitForSelector("#card-points");
+    ok(await p.locator("cg-board").count() === 1, "技巧課：離線載入課程檔案同說明卡");
+    await p.locator("#to-demo").click(); for (let i = 0; i < 5; i++) await p.locator("#demo-next").click();
+    await p.waitForSelector("cg-board"); await turnMe(p);
+    ok(true, "技巧課：離線示範完成，進入練習");
   });
   await test("戰術謎題", "puzzles.html", async p => {
     await p.locator("#go-rec").click(); await p.waitForSelector("cg-board"); await turnMe(p);

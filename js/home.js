@@ -1,5 +1,5 @@
 /*
- * 首頁：標題、稱號卡（目前稱號＋去下一級仲差咩）、每日任務、7 個模組入口、頁底（家長週報、設定、開發者）。
+ * 首頁：標題、稱號卡（目前稱號＋去下一級仲差咩）、每日任務、8 個模組入口、頁底（家長週報、設定、開發者）。
  * 稱號由現有數據計出（js/daily.js，條件喺 config.TITLES）；升稱號嘅恭喜畫面只出一次（state.rank.index 記低最高已恭喜稱號）。
  */
 (function () {
@@ -86,7 +86,7 @@
   /* ---------- 模組入口 ---------- */
   var box = document.getElementById("modules");
   CO.Modules.forEach(function (m) {
-    var sub = m.dynamicSub === "puzzleRating" ? "謎題分 " + puzzleRating + "・捉雙 Fork、牽制 Pin 等" : m.dynamicSub === "playLevel" ? "目前第 " + playLevel + " 級・完整對局，可悔棋和提示" : m.dynamicSub === "three" ? (homeState.three.plays ? "已完成 " + homeState.three.plays + " 輪・正確率 " + Math.round(homeState.three.correct / homeState.three.asked * 100) + "%" : "走之前先停一停，避免送子") : m.dynamicSub === "openings" ? "已掌握 " + Object.keys(homeState.openings.routes).filter(function (k) { return homeState.openings.routes[k].mastered; }).length + " / " + Object.keys(homeState.openings.routes).length + " 條路線" : m.dynamicSub === "endgames" ? "已取得 " + egTotals.got + " / " + egTotals.all + " 星・基本將死、王兵對王" : m.dynamicSub === "mygames" ? (homeState.mygames.puzzles.length ? "我的謎題 " + homeState.mygames.puzzles.length + " 題・匯入 chess.com 棋譜" : m.sub) : m.sub;
+    var sub = m.dynamicSub === "lessons" ? "已完成 " + CO.LessonsLogic.doneCount(homeState.lessons) + " / " + CO.LessonsLogic.LESSONS.length + " 課・原則、殺法、戰術" : m.dynamicSub === "puzzleRating" ? "謎題分 " + puzzleRating + "・捉雙 Fork、牽制 Pin 等" : m.dynamicSub === "playLevel" ? "目前第 " + playLevel + " 級・完整對局，可悔棋和提示" : m.dynamicSub === "three" ? (homeState.three.plays ? "已完成 " + homeState.three.plays + " 輪・正確率 " + Math.round(homeState.three.correct / homeState.three.asked * 100) + "%" : "走之前先停一停，避免送子") : m.dynamicSub === "openings" ? "已掌握 " + Object.keys(homeState.openings.routes).filter(function (k) { return homeState.openings.routes[k].mastered; }).length + " / " + Object.keys(homeState.openings.routes).length + " 條路線" : m.dynamicSub === "endgames" ? "已取得 " + egTotals.got + " / " + egTotals.all + " 星・基本將死、王兵對王" : m.dynamicSub === "mygames" ? (homeState.mygames.puzzles.length ? "我的謎題 " + homeState.mygames.puzzles.length + " 題・匯入 chess.com 棋譜" : m.sub) : m.sub;
     var inner = [
       el("span", { class: "mod-ic", style: "--h:var(--h" + m.h + ")", html: I[m.icon] }),
       el("span", {}, [el("span", { class: "mod-name", text: m.name }), el("span", { class: "mod-sub", text: sub })])

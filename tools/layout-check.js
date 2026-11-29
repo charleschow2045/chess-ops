@@ -394,6 +394,70 @@ const waitPlayerTurn = page => page.waitForFunction(() => document.querySelector
       await page.waitForFunction(() => !document.querySelector("#rt-status").textContent.includes("正在檢查"), null, { timeout: 15000 }); await run.mark("回饋");
       await mvUci(page, await page.evaluate(() => window.__chessopsRetry.item().bestUci)); await page.waitForTimeout(1500); await run.mark("答對或公佈答案");
     });
+
+    /* ---------- 第 9 階段：技巧課（棋盤喺說明、示範、練習各步驟位置要一樣） ---------- */
+    const lessonPuzzle = async (page, run, label, wrong) => {                 // 做一題謎題；wrong＝走錯一步（顯示箭頭）
+      await waitPlayerTurn(page); await run.mark(label + "：輪到你");
+      if (wrong) {
+        const w = await page.evaluate(() => window.__chessopsLesson.wrongMove()); await mvUci(page, w);
+        await page.waitForSelector("#fb .feedback.bad"); await run.mark(label + "：答錯（箭頭＋回饋）"); return;
+      }
+      for (let guard = 0; guard < 6; guard++) {
+        const exp = await page.evaluate(() => window.__chessopsLesson.expected());
+        await mvUci(page, exp);
+        await page.waitForFunction(old => document.querySelector("#fb .feedback.ok") || window.__chessopsLesson.expected() !== old, exp, { timeout: 20000 });
+        if (await page.locator("#fb .feedback.ok").count()) break;
+        await waitPlayerTurn(page);
+      }
+      await run.mark(label + "：答對（回饋）");
+    };
+    await scenario(browser, vp, "技巧課：戰術課（說明卡、示範逐步、練習答對／答錯）", null, async (page, run) => {
+      await page.goto(BASE + "lessons.html"); await page.waitForSelector(".lesson-tile");
+      await page.locator("[data-lesson='fork']").click(); await page.waitForSelector("#card-points");
+      await run.mark("說明卡");
+      await page.locator("#to-demo").click(); await page.waitForSelector("#demo-next"); await run.mark("示範：開始");
+      const n = await page.evaluate(() => window.__chessopsLesson.steps());
+      for (let i = 0; i < n; i++) { await page.locator("#demo-next").click(); await run.mark("示範：第 " + (i + 1) + " / " + n + " 步（解釋長短唔同）"); }
+      await page.locator("#demo-next").click();
+      await page.waitForSelector("#lesson-prog"); await run.mark("練習：第 1 題（對手先走）", 120);
+      await lessonPuzzle(page, run, "第 1 題", false); await page.locator("#next").click();
+      await page.waitForSelector("#lesson-prog"); await lessonPuzzle(page, run, "第 2 題", true);
+      await page.locator("#retry").click(); await run.mark("第 2 題：再試一次", 120);
+      await lessonPuzzle(page, run, "第 2 題（再試）", false); await page.locator("#next").click();
+      await page.waitForSelector("#lesson-prog"); await run.mark("第 3 題", 200);
+    });
+    await scenario(browser, vp, "技巧課：殺法課（底線殺：一步殺同兩步殺）", null, async (page, run) => {
+      await page.goto(BASE + "lessons.html"); await page.waitForSelector(".lesson-tile");
+      await page.locator("[data-lesson='backrank']").click(); await page.waitForSelector("#card-points"); await run.mark("說明卡");
+      await page.locator("#to-demo").click(); await page.waitForSelector("#demo-next");
+      for (let i = 0; i < 2; i++) { await page.locator("#demo-next").click(); await run.mark("示範：第 " + (i + 1) + " 步"); }
+      await page.locator("#demo-next").click();
+      for (let k = 0; k < 5; k++) { await page.waitForSelector("#lesson-prog"); await lessonPuzzle(page, run, "第 " + (k + 1) + " 題", false); await page.locator("#next").click(); }
+    });
+    await scenario(browser, vp, "技巧課：原則課（三選一：答對、答錯、說明長短唔同）", null, async (page, run) => {
+      await page.goto(BASE + "lessons.html"); await page.waitForSelector(".lesson-tile");
+      await page.locator("[data-lesson='value']").click(); await page.waitForSelector("#card-points"); await run.mark("說明卡");
+      await page.locator("#to-demo").click(); await page.waitForSelector("#demo-next");
+      const n = await page.evaluate(() => window.__chessopsLesson.steps());
+      for (let i = 0; i < n; i++) { await page.locator("#demo-next").click(); await run.mark("示範：第 " + (i + 1) + " / " + n + " 步"); }
+      await page.locator("#demo-next").click();
+      for (let k = 0; k < 5; k++) {
+        await page.waitForSelector(".opt-btn"); await run.mark("第 " + (k + 1) + " 題：題目");
+        const ans = await page.evaluate(() => window.__chessopsLesson.answer());
+        await page.locator("#opt-" + (k % 2 === 1 ? (ans + 1) % 3 : ans)).click(); await page.waitForSelector("#fb .feedback");
+        await run.mark("第 " + (k + 1) + " 題：" + (k % 2 === 1 ? "答錯（顯示答案同三個說明）" : "答對"));
+        await page.locator("#next").click();
+      }
+    });
+    await scenario(browser, vp, "技巧課：原則課（王的安全、出動所有棋子、不要送子）", null, async (page, run) => {
+      for (const id of ["kingsafety", "develop", "nohang"]) {
+        await page.goto(BASE + "lessons.html"); await page.waitForSelector(".lesson-tile");
+        await page.locator("[data-lesson='" + id + "']").click(); await page.waitForSelector("#card-points"); await run.mark(id + "：說明卡");
+        await page.locator("#to-demo").click(); await page.waitForSelector("#demo-next");
+        await page.locator("#demo-next").click(); await run.mark(id + "：示範第 1 步");
+        await page.locator("#demo-next").click(); await run.mark(id + "：示範第 2 步");
+      }
+    });
   }
   await browser.close();
   fs.writeFileSync(process.env.OUTJSON || path.resolve(ROOT, "docs/layout-check.json"), JSON.stringify({ tolerancePx: TOL, results }, null, 1) + "\n");
