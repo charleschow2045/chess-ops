@@ -458,6 +458,53 @@ const waitPlayerTurn = page => page.waitForFunction(() => document.querySelector
         await page.locator("#demo-next").click(); await run.mark(id + "：示範第 2 步");
       }
     });
+
+    /* ---------- 第 10 階段：座標訓練、謎題連勝（棋盤位置要一樣） ---------- */
+    const coordsSet = async (page, mode, color, timing) => { await page.locator("[data-mode='" + mode + "']").click(); await page.locator("[data-color='" + color + "']").click(); await page.locator("[data-timing='" + timing + "']").click(); await page.locator("#start").click(); await page.waitForSelector("#prompt"); };
+    const wrongSq10 = t => (t === "a1" ? "h8" : "a1");
+    for (const color of ["w", "b"]) {
+      await scenario(browser, vp, "座標訓練：找格子（" + (color === "w" ? "白方" : "黑方") + "在下；答對、答錯顯示正確格）", null, async (page, run) => {
+        await page.goto(BASE + "game-coords.html"); await page.waitForSelector("#start");
+        await coordsSet(page, "find", color, "timed"); await run.mark("第 1 題（格名題目）");
+        for (let k = 0; k < 3; k++) {
+          const t = await page.evaluate(() => window.__chessopsCoords.target());
+          if (k === 1) { await clickSq(page, wrongSq10(t)); await run.mark("答錯：顯示正確格（綠圈）、你點的格（紅圈）＋回饋", 150); await page.waitForFunction(o => window.__chessopsCoords.target() !== o, t, { timeout: 3000 }); await run.mark("自動下一題", 100); }
+          else { await clickSq(page, t); await page.waitForFunction(o => window.__chessopsCoords.target() !== o, t, { timeout: 3000 }); await run.mark("答對後下一題", 100); }
+        }
+        await page.locator("#stop").click();
+      });
+      await scenario(browser, vp, "座標訓練：說格名（" + (color === "w" ? "白方" : "黑方") + "在下；4 個選項、答對、答錯）", null, async (page, run) => {
+        await page.goto(BASE + "game-coords.html"); await page.waitForSelector("#start");
+        await coordsSet(page, "name", color, "free"); await page.waitForSelector("#opts button"); await run.mark("第 1 題（高亮一格、4 個選項）");
+        for (let k = 0; k < 3; k++) {
+          const info = await page.evaluate(() => ({ t: window.__chessopsCoords.target(), o: window.__chessopsCoords.options() }));
+          if (k === 1) { await page.locator("#opts button[data-sq='" + info.o.find(x => x !== info.t) + "']").click(); await run.mark("答錯：選項標色＋回饋", 150); await page.waitForFunction(() => document.querySelectorAll("#opts button:not([disabled])").length === 4, null, { timeout: 3000 }); await run.mark("自動下一題", 100); }
+          else { await page.locator("#opts button[data-sq='" + info.t + "']").click(); await page.waitForFunction(o => window.__chessopsCoords.target() !== o, info.t, { timeout: 3000 }); await run.mark("答對後下一題", 100); }
+        }
+        await page.locator("#stop").click();
+      });
+    }
+    await scenario(browser, vp, "謎題連勝（答對、跳過、答錯結束）", stateWith(s => { s.puzzles.rating = 1000; }), async (page, run) => {
+      await page.goto(BASE + "puzzles.html"); await page.waitForSelector("#go-streak");
+      await page.locator("#go-streak").click(); await page.waitForSelector("#streak-now"); await run.mark("第 1 題：對手先走", 120);
+      const solveS = async () => {
+        await waitPlayerTurn(page); await run.mark("輪到你");
+        for (let g = 0; g < 6; g++) {
+          const exp = await page.evaluate(() => window.__chessopsDebug.expected()); await mvUci(page, exp);
+          await page.waitForFunction(old => document.querySelector("#fb .feedback.ok") || window.__chessopsDebug.expected() !== old, exp, { timeout: 20000 });
+          if (await page.locator("#fb .feedback.ok").count()) break;
+          await waitPlayerTurn(page);
+        }
+        await run.mark("答對（連勝回饋）", 100);
+      };
+      await solveS();
+      await page.waitForFunction(() => window.__chessopsDebug.streak().wins === 1, null, { timeout: 5000 }); await run.mark("第 2 題", 150);
+      await waitPlayerTurn(page); await page.locator("#skip").click();
+      await page.waitForFunction(() => window.__chessopsDebug.streak().skips === 0, null, { timeout: 5000 }); await run.mark("跳過之後（新一題）", 150);
+      await waitPlayerTurn(page); await run.mark("跳過用完（掣停用）");
+      const w = await page.evaluate(() => window.__chessopsDebug.wrongMove()); await mvUci(page, w);
+      await page.waitForSelector("#fb .feedback.bad"); await run.mark("答錯：連勝結束（正確走法箭頭）");
+    });
   }
   await browser.close();
   fs.writeFileSync(process.env.OUTJSON || path.resolve(ROOT, "docs/layout-check.json"), JSON.stringify({ tolerancePx: TOL, results }, null, 1) + "\n");

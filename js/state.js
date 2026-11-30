@@ -41,6 +41,11 @@
    */
   var RECORD_IDS = ["quiz-castling", "quiz-enpassant", "quiz-promotion", "quiz-mate", "quiz-draw", "quiz-check",
     "mate1-1", "mate1-2", "mate1-3", "mate1-4", "check-find", "maze", "pawnwar"];
+  /*
+   * 座標訓練（第 10 階段）：coords-<find 找格子｜name 說格名>-<w 白方在下｜b 黑方在下>-<timed 30 秒｜free 不計時 20 題>，best＝答啱題數
+   * （計時輪：30 秒內答啱幾多題；不計時輪：20 題答啱幾多題，正確率 = best / 20）。同 js/coords-logic.js 一致（tests 會核對）。
+   */
+  ["find", "name"].forEach(function (m) { ["w", "b"].forEach(function (c) { ["timed", "free"].forEach(function (t) { RECORD_IDS.push("coords-" + m + "-" + c + "-" + t); }); }); });
 
   var OPENING_ROUTE_IDS = ["w-italian", "w-two-knights", "w-philidor", "b-italian", "b-scholar", "b-bishop"];
   /* 殘局局面 id：課題 id + "-" + 序號（1–8）。課題：后殺王 kqk、車殺王 krk、雙車 k2rk、王兵對王 kpk */
@@ -108,9 +113,10 @@
      *   done     做過嘅題目 id（最多保留最近 2000 個）
      *   wrong    錯題本：{ id, r（題目分，用嚟搵檔案）, streak（連續答啱次數，到 2 就移出） }
      *   history  最近 50 題紀錄：{ id, ok, hint, rated, theme, delta }
+     *   bestStreak 謎題連勝最高紀錄（第 10 階段；連勝唔影響謎題分）
      */
     puzzles: {
-      def: function () { return { rating: 700, rated: 0, done: [], wrong: [], history: [] }; },
+      def: function () { return { rating: 700, rated: 0, done: [], wrong: [], history: [], bestStreak: 0 }; },
       clean: function (v) {
         v = isObj(v) ? v : {};
         var seen = {};
@@ -123,7 +129,7 @@
           return { id: h.id, ok: h.ok === true, hint: h.hint === true, rated: h.rated === true,
             theme: PUZZLE_THEMES.indexOf(h.theme) >= 0 ? h.theme : "", delta: int(h.delta, -200, 200, 0) };
         });
-        return { rating: int(v.rating, 100, 3000, 700), rated: int(v.rated, 0, 1000000, 0), done: done, wrong: wrong, history: history };
+        return { rating: int(v.rating, 100, 3000, 700), rated: int(v.rated, 0, 1000000, 0), done: done, wrong: wrong, history: history, bestStreak: int(v.bestStreak, 0, 100000, 0) };
       }
     },
     /*

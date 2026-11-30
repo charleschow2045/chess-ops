@@ -71,6 +71,10 @@ function home() {
       recent.length ? el("div", { class: "found-list", style: "justify-content:center" }, recent) : el("p", { class: "muted", id: "puz-empty", text: "還沒有答題紀錄。按下面的「推薦練習」開始第一輪。" })].filter(Boolean)),
     el("div", { class: "btn-row" }, [el("button", { class: "btn primary", type: "button", id: "go-rec", text: "推薦練習（5 題）", onclick: () => round({ mode: "recommended" }) })]),
     el("p", { class: "muted", text: "推薦練習會輪流出送子、一步殺、捉雙、牽制四種題目。" }),
+    el("h2", { class: "section-title", text: "謎題連勝" }),
+    el("button", { class: "tile", type: "button", id: "go-streak", style: "width:100%;text-align:left;color:inherit;font:inherit;cursor:pointer", onclick: streakRun }, [
+      el("b", { id: "streak-best-tile", text: "謎題連勝（最高 " + s.bestStreak + " 題）" }),
+      el("span", { text: "由 " + PL.streakStart(s.rating) + " 分開始，答對一題就難一點，答錯就結束，每輪有 " + CFG.STREAK.SKIPS + " 次跳過。不影響謎題分。" })]),
     el("h2", { class: "section-title", text: "按主題練習" }),
     el("div", { class: "tile-grid" }, PL.ALL_THEMES.map(t => el("button", { class: "tile", type: "button", "data-theme": t, style: "text-align:left;color:inherit;font:inherit;cursor:pointer", onclick: () => round({ mode: "theme", theme: t }) }, [
       el("b", { text: themeName(t) }), el("span", { text: "5 題" })]))),
@@ -222,6 +226,152 @@ function runPuzzle(p, ctx) {
     nextBtn.addEventListener("click", () => { window.scrollTo(0, 0); resolve({ id: p.id, ok: mistakes === 0, hint: usedHint, rated: outcome.rated, delta: outcome.delta, theme: shownTheme, themes: p.themes, rating: p.rating }); });
     start();
   });
+}
+
+/* ---------- 謎題連勝（第 10 階段，參考 Lichess Puzzle Streak） ----------
+ * 由易開始：起始分數 = 目前謎題分 − 300（最低 400）；每答啱一題，目標分數 +40，喺全部題目入面揀最接近、未做過嘅題目（主題唔限）；
+ * 答錯一題就結束（顯示連勝題數同最後嗰題嘅正確答案）；每輪 1 次「跳過」（唔計答錯，用完就冇）；冇提示；連勝唔影響謎題分；
+ * 最高連勝入 state.puzzles.bestStreak；每答啱一題計入每日任務「謎題 5 題」；答錯嘅題目照入錯題本。 */
+async function pickStreak(target, used) {
+  const s = ST.loadState().puzzles;
+  for (const allowDone of [false, true]) {
+    for (const w of [150, 300, 600, 1200]) {
+      const pool = await poolFor(target, w);
+      const r = PL.nearestPuzzle(pool, target, { done: s.done, exclude: used, allowDone });
+      if (r && (r.distance <= w || w === 1200)) return r.puzzle;                 // 距離喺已載入範圍之內 → 一定係全部題目之中最接近嗰題
+    }
+  }
+  return null;
+}
+
+async function streakRun() {
+  const st0 = ST.loadState().puzzles;
+  const startRating = st0.rating, prevBest = st0.bestStreak;
+  const start = PL.streakStart(startRating);
+  let wins = 0, skips = CFG.STREAK.SKIPS;
+  const used = [], solved = [];
+  stage.textContent = "";
+  stage.append(el("p", { class: "muted", text: "載入題目中…" }));
+  for (;;) {
+    const target = PL.streakTarget(start, wins);
+    let p;
+    try { p = await pickStreak(target, used); } catch (e) { stage.textContent = "載入失敗：" + e.message; return; }
+    if (!p) return streakSummary({ wins, start, solved, last: null, startRating, prevBest, exhausted: true });
+    used.push(p.id);
+    const res = await runStreakPuzzle(p, { wins, skips, start, target });
+    if (res.outcome === "skip") { skips--; continue; }
+    if (res.outcome === "win") { wins++; solved.push({ id: p.id, rating: p.rating }); continue; }
+    return streakSummary({ wins, start, solved, last: { p, fen: res.fen, expected: res.expected }, startRating, prevBest, exhausted: false });
+  }
+}
+
+function runStreakPuzzle(p, ctx) {
+  return new Promise(resolve => {
+    stage.textContent = "";
+    const moves = p.moves;
+    const playerColor = new Chess(p.fen).turn() === "w" ? "black" : "white";
+    const best0 = ST.loadState().puzzles.bestStreak;
+    let idx = 0, auto = true, finished = false;
+    const head = el("div", { class: "lesson-head" }, [el("span", { class: "q-prog", text: "謎題連勝" }), el("span", { class: "lesson-steps" }, [
+      el("span", { class: "chip accent", id: "streak-now", text: "連勝 " + ctx.wins }),
+      el("span", { class: "chip gold", id: "streak-best", text: "最高 " + Math.max(best0, ctx.wins) })])]);
+    const status = el("div", { class: "status-line", id: "status", "data-turn": "opp", text: "對手先走一步…" });
+    const wrap = el("div"), fb = el("div", { id: "fb", "aria-live": "polite" });
+    const skipBtn = el("button", { class: "btn", type: "button", id: "skip", text: ctx.skips > 0 ? "跳過（還有 " + ctx.skips + " 次）" : "跳過（已用完）", disabled: ctx.skips <= 0 });
+    const nextBtn = el("button", { class: "btn primary hidden", type: "button", id: "next", text: "看結果" });
+    stage.append(head, status, wrap, fb, el("div", { class: "btn-row" }, [skipBtn, nextBtn]));
+
+    const board = createBoard(wrap, {
+      fen: p.fen, orientation: playerColor, interactive: false, promotion: "ask",
+      onMove(move) {
+        if (auto || finished) return;
+        const uci = move.from + move.to + (move.promotion || "");
+        const mate = board.game.isCheckmate();
+        if (uci === moves[idx] || mate) {                                 // 最後一步其他將死都算啱
+          idx++; board.clearShapes();
+          if (mate || idx >= moves.length) return won();
+          board.setInteractive(false);
+          const spd = CO.Speed.current();
+          status.textContent = "對手回應中…"; status.dataset.turn = "opp";
+          setTimeout(() => {
+            if (finished) return;
+            auto = true; const om = board.play(parse(moves[idx]), { duration: spd.anim }); idx++; auto = false;
+            board.setInteractive(playerColor);
+            status.textContent = CO.Speed.describeMove(om, "對手"); status.dataset.turn = "me";
+          }, CO.Speed.pauseMs(spd));
+        } else lost();
+      }
+    });
+    function begin() {
+      const spd = CO.Speed.current();
+      setTimeout(() => {
+        if (finished) return;
+        const om = board.play(parse(moves[0]), { duration: spd.anim }); idx = 1; auto = false;
+        board.setInteractive(playerColor);
+        status.textContent = CO.Speed.describeMove(om, "對手"); status.dataset.turn = "me";
+      }, CO.Speed.pauseMs(spd));
+    }
+    function recordCommon(ok) {
+      const s = ST.loadState(), pz = s.puzzles;
+      pz.done = PL.markDone(pz.done, p.id);
+      pz.history = PL.pushHistory(pz.history, { id: p.id, ok, hint: false, rated: false, theme: PL.mainTheme(p, ""), delta: 0 });
+      return { s, pz };
+    }
+    function won() {
+      finished = true; board.setInteractive(false); skipBtn.disabled = true; board.feedback(true);
+      const { s, pz } = recordCommon(true);
+      const wins = ctx.wins + 1;
+      pz.bestStreak = Math.max(pz.bestStreak, wins);                       // 即時更新最高連勝（中途離開都唔會失去）
+      ST.saveState(s);
+      CO.Activity.log("puzzle", { ok: true, delta: 0 });                    // 每答啱一題計入每日任務「謎題 5 題」；連勝唔改謎題分
+      CO.Feedback.show(fb, { ok: true, title: "答對了！連勝 " + wins + " 題", text: "下一題的目標分數是 " + PL.streakTarget(ctx.start, wins) + "。" });
+      status.textContent = "完成"; status.dataset.turn = "over";
+      document.getElementById("streak-now").textContent = "連勝 " + wins;
+      setTimeout(() => { window.scrollTo(0, 0); resolve({ outcome: "win" }); }, 700);
+    }
+    function lost() {
+      finished = true;
+      const exp = moves[idx];
+      board.undo(); board.setInteractive(false); skipBtn.disabled = true; board.feedback(false);
+      board.setShapes([{ orig: exp.slice(0, 2), dest: exp.slice(2, 4), brush: "green" }]);
+      const { s, pz } = recordCommon(false);
+      pz.wrong = PL.updateWrongBook(pz.wrong, p.id, p.rating, false);       // 答錯嘅題目照入錯題本
+      ST.saveState(s);
+      CO.Feedback.show(fb, { ok: false, title: "答錯了，連勝結束", text: "綠色箭頭是正確的走法。這題已加入錯題本。" });
+      status.textContent = "連勝結束"; status.dataset.turn = "over";
+      nextBtn.classList.remove("hidden");
+      nextBtn.addEventListener("click", () => { window.scrollTo(0, 0); resolve({ outcome: "lose", fen: board.game.fen(), expected: exp }); });
+    }
+    skipBtn.addEventListener("click", () => { if (finished || skipBtn.disabled) return; finished = true; window.scrollTo(0, 0); resolve({ outcome: "skip" }); });
+    window.__chessopsDebug = {
+      puzzle: () => p, expected: () => moves[idx], streak: () => ({ wins: ctx.wins, skips: ctx.skips, start: ctx.start, target: ctx.target }),
+      wrongMove: () => { const m = board.game.moves({ verbose: true }).find(x => (x.from + x.to + (x.promotion || "")) !== moves[idx] && !/#/.test(x.san)); return m.from + m.to + (m.promotion || ""); }
+    };
+    begin();
+  });
+}
+
+function streakSummary(o) {
+  const s = ST.loadState().puzzles;
+  const isNew = PL.streakBest(o.prevBest, o.wins).isNew;
+  stage.textContent = "";
+  const wrap = el("div", { id: "board" });
+  const san = o.last ? (() => { try { return new Chess(o.last.fen).move(parse(o.last.expected)).san; } catch (e) { return ""; } })() : "";
+  stage.append(
+    el("div", { class: "card score-box", id: "streak-result" }, [
+      el("div", { class: "muted", text: "謎題連勝" }),
+      el("div", { class: "big", id: "streak-score", text: PL.streakText(o.wins) }),
+      el("p", { id: "streak-best-line", text: "最高紀錄：" + s.bestStreak + " 題" + (isNew ? "（本輪創下新紀錄！）" : "") }),
+      el("p", { class: "muted", text: "起始分數 " + o.start + "（目前謎題分 " + o.startRating + " − 300，最低 400）。連勝不會改變謎題分。" + (o.solved.length ? "答對的題目分數：" + o.solved.map(x => x.rating).join("、") + "。" : "") + (o.exhausted ? "已經沒有更多題目了。" : "") })]));
+  if (o.last) {
+    stage.append(el("p", { id: "streak-answer", text: "最後一題的正確走法是 " + san + "（綠色箭頭）。" }), wrap);
+    const orientation = new Chess(o.last.fen).turn() === "w" ? "white" : "black";
+    const b = createBoard(wrap, { fen: o.last.fen, orientation, interactive: false });
+    b.setShapes([{ orig: o.last.expected.slice(0, 2), dest: o.last.expected.slice(2, 4), brush: "green" }]);
+  }
+  stage.append(el("div", { class: "btn-row" }, [
+    el("button", { class: "btn primary", type: "button", id: "again", text: "再來一輪連勝", onclick: streakRun }),
+    el("button", { class: "btn", type: "button", id: "back-home", text: "返回謎題首頁", onclick: home })]));
 }
 
 /* ---------- 我的謎題（來自「我的對局」嘅大錯；唔計謎題分） ---------- */

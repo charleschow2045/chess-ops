@@ -677,13 +677,13 @@ test("謎題儲存：done 最多 2,000（保留最近）、history 最多 50、�
   eq(hist.length, 50); eq(hist[0].id, "h0010");
   const dirty = { puzzles: { rating: 99999, rated: -4, done: done.concat(["bad", "bad2"]), wrong: [{ id: "aaaaa", r: 800, streak: 9, extra: 1 }, { id: "aaaaa", r: 1, streak: 0 }, { id: "xx", r: 1 }], history: hist.concat([{ id: "zzzzz", ok: true, theme: "notATheme", delta: 5000, extra: 1 }]), junk: 1 } };
   const n = State.normalizeState(dirty).puzzles;
-  eq(Object.keys(n).sort(), ["done", "history", "rated", "rating", "wrong"]);
+  eq(Object.keys(n).sort(), ["bestStreak", "done", "history", "rated", "rating", "wrong"]);
   eq(n.rating, 3000); eq(n.rated, 0); eq(n.done.length, 2000); eq(n.history.length, 50);
   eq(n.wrong, [{ id: "aaaaa", r: 800, streak: 1 }]);
   eq(n.history[49].theme, ""); eq(n.history[49].delta, 200);
   const s = State.normalizeState({ puzzles: { rating: 815, rated: 12, done: ["aaaaa", "bbbbb"], wrong: [{ id: "ccccc", r: 1000, streak: 1 }], history: [{ id: "aaaaa", ok: true, hint: true, rated: false, theme: "pin", delta: 0 }] } });
   eq(State.parseBackup(State.exportBackup(s)), s, "備份往返");
-  eq(State.defaultState().puzzles, { rating: 700, rated: 0, done: [], wrong: [], history: [] });
+  eq(State.defaultState().puzzles, { rating: 700, rated: 0, done: [], wrong: [], history: [], bestStreak: 0 });
   eq(Object.keys(State.STATE_FIELDS).sort(), ["backup", "daily", "endgames", "lessons", "mygames", "onboarding", "openings", "play", "playLevel", "playSetup", "puzzles", "rank", "records", "settings", "streak", "three", "version"]);
 });
 test("首頁：「戰術謎題」入口已開放並顯示真實謎題分；puzzles.html 引用嘅檔案齊全", () => {
@@ -2615,6 +2615,202 @@ test("技巧課頁面（js/lessons.js）：先說明、再示範、後練習；�
   const dd = new Date(2026, 10, 29, 12, 0, 0);
   DAILY.apply(st, "mini", {}, dd);
   eq(DAILY.status(st, dd).items.find(i => i.id === "mini").ok, true, "完成一輪技巧課練習 → 小練習打勾");
+});
+
+/* ======================= 第 10 階段（技巧課微調、座標訓練、謎題連勝） ======================= */
+const CRD = require(path.join(ROOT, "js/coords-logic.js"));
+const noComments10 = src => src.replace(/\/\*[\s\S]*?\*\//g, "").replace(/(^|[^:"'])\/\/.*$/gm, "$1");
+const CANTO10 = /[嘅咗唔佢喺俾啲嘢冇哋嚟嗰咁乜咩啱睇揀攞畀係諗仲晒呢哩囉喇喎撳搵揸咀隻]|點樣|點解|邊個|而家/;
+const PIECE10 = { p: "兵", n: "馬", b: "象", r: "車", q: "后" };
+
+test("技巧課微調 A1：殺法、戰術課練習 5 題＝該課最易嘅 5 題（由易到難），再練 24 題＝其餘（由易到難）；示範題同原則課唔變", () => {
+  for (const meta of LLG.LESSONS.filter(l => l.kind === "puzzle")) {
+    const L = readLesson(meta.id), cmp = (a, b) => a[3] - b[3] || a[2].split(" ").length - b[2].split(" ").length || a[0].localeCompare(b[0]);
+    eq(L.practice.length, 5); eq(L.more.length, 24);
+    const all = L.practice.concat(L.more);
+    eq(new Set(all.map(r => r[0])).size, 29, meta.id + "：29 題不重複");
+    eq(all.map(r => r[0]), all.slice().sort(cmp).map(r => r[0]), meta.id + "：練習＋再練 整體由易到難（分數、步數、id）");
+    ok(Math.max(...L.practice.map(r => r[3])) <= Math.min(...L.more.map(r => r[3])), meta.id + "：練習最難（" + Math.max(...L.practice.map(r => r[3])) + "）<= 再練最易（" + Math.min(...L.more.map(r => r[3])) + "）");
+    ok(L.practice.every((r, i) => i === 0 || L.practice[i - 1][3] <= r[3]) && L.more.every((r, i) => i === 0 || L.more[i - 1][3] <= r[3]), meta.id + "：兩組各自由易到難");
+    ok(!all.some(r => r[0] === L.demo.id), "示範題唔喺練習／再練入面");
+    const idx = readLesson("index").lessons[meta.id];
+    eq(idx.practice.concat(idx.more), all.map(r => r[0]), "index 紀錄同資料一致");
+    eq(LLG.moreRound(L.more, 0).map(r => r[0]), L.more.slice(0, 5).map(r => r[0]), "「再練 5 題」第 1 輪＝再練題之中最易嘅 5 題");
+    ok(LLG.moreRound(L.more, 1)[0][3] >= LLG.moreRound(L.more, 0)[4][3], "第 2 輪比第 1 輪難");
+  }
+  for (const id of ["value", "kingsafety", "develop", "nohang"]) { const L = readLesson(id); eq([L.practice.length, L.more.length], [5, 10], id + "：原則課題數唔變"); eq(readLesson("index").lessons[id].items, 16); }
+});
+test("技巧課微調 A2：示範入面有吃子嘅步驟，文字講明吃咗咩（你嘅關鍵步、對手第一步、對方回應、你嘅最後一步）；冇吃子嘅步驟唔提吃子", () => {
+  let nCap = 0, nPlain = 0;
+  for (const meta of LLG.LESSONS.filter(l => l.kind === "puzzle")) {
+    const L = readLesson(meta.id), g = new Chess(L.demo.fen);
+    L.demo.steps.forEach((s, i) => {
+      const m = g.move(parse9(s.uci)), name = m.captured ? PIECE10[m.captured] : null;
+      if (m.captured) {
+        nCap++;
+        ok(/吃/.test(s.text) && s.text.includes(name), meta.id + " 第 " + (i + 1) + " 步 " + s.san + "：講明吃咗" + name + "（" + s.text.slice(0, 40) + "…）");
+        if (s.who === "me" && i === 1) ok(s.text.includes(m.to), meta.id + "：關鍵步講明吃喺 " + m.to);
+        if (i === 0) ok(s.text.includes("吃掉了你的" + name), meta.id + "：對手第一步吃子：「吃掉了你的" + name + "」");
+      } else { nPlain++; if (i >= 1) ok(!/吃掉 [a-h][1-8] 的/.test(s.text), meta.id + " 第 " + (i + 1) + " 步冇吃子：唔提「吃掉 x 的」"); }
+    });
+  }
+  ok(nCap >= 10 && nPlain >= 5, "有吃子步 " + nCap + " 個、冇吃子步 " + nPlain + " 個");
+  // 引離課（題目要求嘅例子）：車吃掉 d4 的象並將軍，引誘對方的王（d3）離開崗位去吃它
+  const d = readLesson("deflection").demo.steps[1].text;
+  ok(d.startsWith("你的車吃掉 d4 的象並將軍，引誘對方的王（d3）離開崗位去吃它"), "引離課：" + d);
+  // 冇吃子嘅示範步驟（捉雙課）仍然係原來嘅講法
+  ok(readLesson("fork").demo.steps[1].text.startsWith("你的馬走到 "), "捉雙課關鍵步（冇吃子）：" + readLesson("fork").demo.steps[1].text.slice(0, 20));
+  // 模板原始碼：吃子版本用「吃掉」，冇吃子版本保持原句
+  const dem = fs.readFileSync(path.join(ROOT, "tools/lessons-demo.js"), "utf8");
+  ok(dem.includes("capVerb") && dem.includes("capNote") && dem.includes("吃掉了你的"), "模板有處理吃子步");
+});
+test("座標訓練設定同紀錄：config.COORDS、8 個最佳成績項目（玩法 × 視角 × 計時）入白名單、備份往返、頁面資料", () => {
+  eq(CFG.COORDS, { SECONDS: 30, FREE_COUNT: 20, OPTIONS: 4, REVEAL_MS: 700 });
+  eq(CRD.RECORD_IDS.length, 8); eq(CRD.RECORD_IDS, State.RECORD_IDS.filter(i => i.startsWith("coords-")), "同 state.js 嘅項目一致");
+  eq(CRD.recordId("find", "w", "timed"), "coords-find-w-timed"); eq(CRD.recordId("name", "b", "free"), "coords-name-b-free");
+  let thrown = false; try { CRD.recordId("find", "x", "timed"); } catch (e) { thrown = true; } ok(thrown);
+  const s0 = State.defaultState();
+  for (const id of CRD.RECORD_IDS) eq(s0.records[id], { best: 0, plays: 0 }, id + " 預設");
+  let s = s0;
+  s = State.recordResult(s, "coords-find-b-timed", 12); s = State.recordResult(s, "coords-find-b-timed", 9); s = State.recordResult(s, "coords-find-b-timed", 15);
+  eq(s.records["coords-find-b-timed"], { best: 15, plays: 3 }, "最佳成績取最高、次數累計");
+  eq(s.records["coords-find-w-timed"], { best: 0, plays: 0 }, "其他設定唔受影響");
+  const dirty = State.normalizeState({ records: { "coords-name-w-free": { best: 18.4, plays: "3" }, "coords-find-x-free": { best: 5, plays: 1 }, "coords-find-w-free": { best: -4, plays: 2 } } });
+  eq(dirty.records["coords-name-w-free"], { best: 18, plays: 3 }); eq(dirty.records["coords-find-w-free"], { best: 0, plays: 2 }); ok(!("coords-find-x-free" in dirty.records), "未登記項目刪走");
+  eq(State.parseBackup(State.exportBackup(s)).records["coords-find-b-timed"], { best: 15, plays: 3 }, "備份往返");
+  eq(State.normalizeState(State.normalizeState(s)), State.normalizeState(s), "冪等");
+  const hub = fs.readFileSync(path.join(ROOT, "js/rules-hub.js"), "utf8"), html = fs.readFileSync(path.join(ROOT, "rules.html"), "utf8"), page = fs.readFileSync(path.join(ROOT, "game-coords.html"), "utf8");
+  ok(hub.includes("game-coords.html") && html.includes("js/coords-logic.js") && html.includes("js/config.js"), "選單有座標訓練（第 5 個小遊戲）");
+  ok(["js/coords-logic.js", "js/game-coords.js", "js/activity.js", "js/config.js", "js/state.js"].every(f => page.includes(f)), "game-coords.html 引用檔案齊全");
+});
+test("座標訓練判斷：兩種玩法（找格子、說格名）、4 個選項、白方／黑方視角座標換算（點擊位置 ↔ 格名）", () => {
+  eq(CRD.SQUARES.length, 64); eq(new Set(CRD.SQUARES).size, 64);
+  // 白方在下：左上角 a8、右上角 h8、左下角 a1、右下角 h1；黑方在下：左上角 h1、右上角 a1、左下角 h8、右下角 a8
+  eq([CRD.squareAt(0, 0, "w"), CRD.squareAt(7, 0, "w"), CRD.squareAt(0, 7, "w"), CRD.squareAt(7, 7, "w")], ["a8", "h8", "a1", "h1"], "白方視角四角");
+  eq([CRD.squareAt(0, 0, "b"), CRD.squareAt(7, 0, "b"), CRD.squareAt(0, 7, "b"), CRD.squareAt(7, 7, "b")], ["h1", "a1", "h8", "a8"], "黑方視角四角");
+  eq(CRD.squareAt(4, 4, "w"), "e4", "白方：第 5 列第 5 行 = e4"); eq(CRD.squareAt(3, 3, "b"), "e4", "黑方：第 4 列第 4 行 = e4（e4 喺黑方視角嘅位置唔同）");
+  eq(CRD.squareAt(-1, 0, "w"), null); eq(CRD.squareAt(8, 0, "b"), null); eq(CRD.squareAt(0, 8, "w"), null);
+  for (const c of ["w", "b"]) for (const sq of CRD.SQUARES) { const { col, row } = CRD.cellOf(sq, c); eq(CRD.squareAt(col, row, c), sq, c + " " + sq + " 往返"); }
+  const seenW = new Set(), seenB = new Set();
+  for (let col = 0; col < 8; col++) for (let row = 0; row < 8; row++) { seenW.add(CRD.squareAt(col, row, "w")); seenB.add(CRD.squareAt(col, row, "b")); }
+  eq([seenW.size, seenB.size], [64, 64], "兩個視角都覆蓋 64 格，唔重複");
+  // 點擊位置：棋盤 800px，每格 100px
+  eq(CRD.squareFromPoint(50, 50, 800, "w"), "a8"); eq(CRD.squareFromPoint(50, 50, 800, "b"), "h1");
+  eq(CRD.squareFromPoint(450, 450, 800, "w"), "e4"); eq(CRD.squareFromPoint(350, 350, 800, "b"), "e4");
+  eq(CRD.squareFromPoint(799, 799, 800, "w"), "h1"); eq(CRD.squareFromPoint(799, 799, 800, "b"), "a8");
+  eq(CRD.squareFromPoint(-1, 10, 800, "w"), null); eq(CRD.squareFromPoint(800, 10, 800, "w"), null); eq(CRD.squareFromPoint(10, 10, 0, "w"), null);
+  eq(CRD.squareFromPoint(155, 5, 600, "w"), "c8", "棋盤 600px（每格 75px）：x=155 → 第 3 列（c）"); eq(CRD.squareFromPoint(155, 5, 600, "b"), "f1", "黑方視角：x=155 → 第 3 列（f）、最上面一行（第 1 行）");
+  // 找格子／說格名判斷
+  eq([CRD.judgeFind("e4", "e4"), CRD.judgeFind("e4", "e5"), CRD.judgeName("g7", "g7"), CRD.judgeName("g7", "g8")], [true, false, true, false]);
+  // 出題：唔會連續同一格；選項 4 個不同、包括答案、有同一直行同橫行嘅干擾項；足夠隨機
+  let seed = 1; const rng = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
+  let prev = null;
+  for (let i = 0; i < 300; i++) { const t = CRD.pickSquare(rng, prev); ok(CRD.SQUARES.includes(t) && t !== prev); prev = t; }
+  const hit = new Set(); for (let i = 0; i < 600; i++) hit.add(CRD.pickSquare(rng)); ok(hit.size >= 60, "隨機出題覆蓋 " + hit.size + " 格");
+  for (const t of ["a1", "h8", "e4", "d5", "b7"]) for (let i = 0; i < 50; i++) {
+    const o = CRD.options(t, rng);
+    ok(o.length === 4 && new Set(o).size === 4 && o.includes(t) && o.every(x => CRD.SQUARES.includes(x)), "選項 " + o.join(","));
+    ok(o.some(x => x !== t && x[0] === t[0]) && o.some(x => x !== t && x[1] === t[1]), "有同直行、同橫行嘅干擾項");
+  }
+  eq(new Set(Array.from({ length: 200 }, () => CRD.options("e4", rng).indexOf("e4"))).size, 4, "答案位置隨機（4 個位置都出現過）");
+});
+test("座標訓練計時：30 秒一輪（剩餘時間、結束）；不計時 20 題；答對題數；放棄唔記錄；最佳成績文字；首頁／選單用嘅最佳數字", () => {
+  const t = CRD.newRound("find", "b", "timed", 1000);
+  eq(CRD.remainingMs(t, 1000), 30000); eq(CRD.remainingMs(t, 16000), 15000); eq(CRD.remainingMs(t, 30999), 1); eq(CRD.remainingMs(t, 31000), 0); eq(CRD.remainingMs(t, 99999), 0, "夾住 0"); eq(CRD.remainingMs(t, 0), 30000, "夾住 30 秒");
+  eq([CRD.isFinished(t, 30999), CRD.isFinished(t, 31000)], [false, true], "30 秒到先結束");
+  let r = t; for (let i = 0; i < 25; i++) r = CRD.answer(r, "a1", true);
+  eq(CRD.isFinished(r, 5000), false, "計時輪：答咗幾多題都要等時間到"); eq([r.asked, r.correct], [25, 25]);
+  const f = CRD.newRound("name", "w", "free", 0);
+  eq(CRD.remainingMs(f, 5), null, "不計時：冇剩餘時間");
+  let q = f; for (let i = 0; i < 19; i++) q = CRD.answer(q, "e4", i % 5 !== 0);
+  eq([q.asked, CRD.isFinished(q, 1e9)], [19, false], "不計時：答 19 題未完");
+  q = CRD.answer(q, "e4", true); eq([q.asked, CRD.isFinished(q, 0)], [20, true], "答第 20 題就完");
+  eq(q.correct, 16, "19 題之中 i = 0、5、10、15 答錯 → 15 題對；第 20 題對 → 16"); eq(CRD.scoreOf(q), 16);
+  eq(CRD.percent(q.correct, 20), 80); eq(CRD.percent(0, 0), 0); eq(CRD.percent(1, 3), 33);
+  const w = CRD.answer(CRD.answer(CRD.newRound("find", "w", "free", 0), "e4", false), "e4", false);
+  eq(w.wrong, ["e4"], "答錯嘅格唔重複"); eq(CRD.answer(w, "d5", false).wrong, ["e4", "d5"]);
+  const base = CRD.newRound("find", "w", "free", 0); CRD.answer(base, "e4", false); eq(base.asked, 0, "唔改動傳入物件");
+  eq(CRD.recText({ best: 0, plays: 0 }, "timed"), "尚未完成"); eq(CRD.recText({ best: 23, plays: 2 }, "timed"), "最佳 23 題・完成 2 次");
+  eq(CRD.recText({ best: 18, plays: 1 }, "free"), "最佳 18 / 20（正確率 90%）・完成 1 次");
+  const recs = State.defaultState().records;
+  eq([CRD.bestTimed(recs), CRD.totalPlays(recs)], [0, 0]);
+  recs["coords-find-w-timed"] = { best: 23, plays: 2 }; recs["coords-name-b-timed"] = { best: 31, plays: 1 }; recs["coords-find-b-free"] = { best: 20, plays: 4 };
+  eq([CRD.bestTimed(recs), CRD.totalPlays(recs)], [31, 7], "首頁嘅「30 秒最佳」只計計時輪；完成次數全部加埋");
+});
+test("座標訓練頁面（js/game-coords.js）：隱藏座標同格名（完成後恢復）、答錯即時顯示正確格並自動下一題、點擊按視角換算、完成計入小練習、放棄唔記錄", () => {
+  const src = fs.readFileSync(path.join(ROOT, "js/game-coords.js"), "utf8"), board = fs.readFileSync(path.join(ROOT, "js/board.js"), "utf8"), css = fs.readFileSync(path.join(ROOT, "css/board.css"), "utf8");
+  ok(src.includes("coords: false") && src.includes("createRawBoard(wrap, { fen: EMPTY, orientation: orientationOf(round.color), viewOnly: true })"), "訓練棋盤 coords:false；結果棋盤用預設（座標恢復）");
+  ok(board.includes("coords === false") && board.includes("coordinatesOnSquares: false") && board.includes('"coords-off"'), "board.js：coords:false 關閉格內格名同邊座標");
+  ok(/\.coords-off \.bf-ranks, \.coords-off \.bf-files \{ visibility: hidden; \}/.test(css), "邊座標用 visibility 隱藏（棋盤位置唔變）");
+  ok(src.includes("CL.squareFromPoint(e.clientX - r.left, e.clientY - r.top, r.width, color)"), "點擊位置按視角換算");
+  ok(src.includes("C.REVEAL_MS") && src.includes("正確的格是 ") && src.includes("setTimeout(() => { if (CL.isFinished(round, Date.now())) finish(); else ask(); }, C.REVEAL_MS)"), "答錯：顯示正確的格，REVEAL_MS 後自動下一題");
+  ok(!/id: "next"/.test(src), "遊戲進行中冇「下一題」掣（唔使停）");
+  ok(src.includes('CO.Activity.log("mini")') && src.includes("ST.recordResult(ST.loadState(), id, CL.scoreOf(round))"), "完成一輪：記錄最佳成績並計入小練習");
+  ok(/if \(round\.asked > 0\)/.test(src) && src.includes('id: "stop", text: "放棄這一輪", onclick: setup'), "放棄一輪：返回設定，唔記錄");
+  ok(src.includes("CL.remainingMs(round, Date.now())") && src.includes("setInterval") && src.includes("CL.isFinished"), "計時輪用 remainingMs；不計時用 isFinished");
+  ok(/\.coord-prompt \{[^}]*height: 64px/.test(css) && /\.lesson-head \{[^}]*height: 40px/.test(css), "題目區同標題行固定高度");
+  const sizes = (css.match(/\.(?:coord-prompt\.small|coord-opts \.btn|seg-row \.btn) ?\{[^}]*font-size: (\d+)px/g) || []).map(x => Number(/font-size: (\d+)px/.exec(x)[1]));
+  ok(sizes.every(x => x >= 13), "文字 >= 13px：" + sizes.join("/"));
+  ok(!CANTO10.test(fs.readFileSync(path.join(ROOT, "game-coords.html"), "utf8") + noComments10(src) + noComments10(fs.readFileSync(path.join(ROOT, "js/coords-logic.js"), "utf8")) + noComments10(fs.readFileSync(path.join(ROOT, "js/rules-hub.js"), "utf8"))), "座標訓練畫面文字用書面語");
+  const st = State.defaultState(), dd = new Date(2026, 10, 29, 12, 0, 0);
+  DAILY.apply(st, "mini", {}, dd); eq(DAILY.status(st, dd).items.find(i => i.id === "mini").ok, true, "完成一輪 → 小練習打勾");
+});
+test("謎題連勝（邏輯）：起始分數 = 謎題分 − 300（最低 400）；每答啱 +40；揀最接近目標而且未做過嘅題目（距離相同隨機、全部做過先容許重複）；跳過 1 次", () => {
+  eq(CFG.STREAK, { START_OFFSET: 300, MIN_START: 400, STEP: 40, SKIPS: 1 });
+  eq([PL.streakStart(1000), PL.streakStart(700), PL.streakStart(699), PL.streakStart(500), PL.streakStart(100), PL.streakStart(2000)], [700, 400, 400, 400, 400, 1700], "謎題分 − 300，最低 400");
+  eq([PL.streakTarget(700, 0), PL.streakTarget(700, 1), PL.streakTarget(700, 5), PL.streakTarget(400, 10)], [700, 740, 900, 800], "目標分數 = 起始 + 40 × 連勝");
+  const mk = (id, r) => ({ id, rating: r, fen: "", moves: [], themes: ["fork"] });
+  const pool = [mk("aaaaa", 690), mk("bbbbb", 705), mk("ccccc", 760), mk("ddddd", 745), mk("eeeee", 900)];
+  eq(PL.nearestPuzzle(pool, 740, {}).puzzle.id, "ddddd", "最接近 740 係 745"); eq(PL.nearestPuzzle(pool, 740, {}).distance, 5);
+  eq(PL.nearestPuzzle(pool, 740, { done: ["ddddd"] }).puzzle.id, "ccccc", "做過嘅唔揀（760，距離 20）");
+  eq(PL.nearestPuzzle(pool, 740, { done: ["ddddd"], exclude: ["ccccc"] }).puzzle.id, "bbbbb", "本輪已用嘅唔揀");
+  eq(PL.nearestPuzzle(pool, 740, { done: pool.map(p => p.id) }), null, "全部做過：冇（除非容許重複）");
+  eq(PL.nearestPuzzle(pool, 740, { done: pool.map(p => p.id), allowDone: true }).puzzle.id, "ddddd", "容許重複：揀最接近");
+  eq(PL.nearestPuzzle(pool, 9999, {}).puzzle.id, "eeeee", "目標超出範圍：揀最難嘅");
+  eq(PL.nearestPuzzle([], 700, {}), null);
+  const tie = [mk("t1111", 700), mk("t2222", 700), mk("t3333", 700)];
+  eq(new Set([0, 0.4, 0.9].map(x => PL.nearestPuzzle(tie, 700, { rng: () => x }).puzzle.id)).size, 3, "距離相同：隨機揀");
+  eq(PL.streakText(7), "連勝 7 題"); eq(PL.streakBest(5, 7), { best: 7, isNew: true }); eq(PL.streakBest(5, 3), { best: 5, isNew: false }); eq(PL.streakBest(5, 5), { best: 5, isNew: false }, "打平唔算新紀錄");
+  // 用真實題庫（全部 2,450 題）：每個目標分數都揀到接近嘅題目
+  const all = [].concat(...fs.readdirSync(path.join(ROOT, "data/puzzles")).filter(f => /^r\d{4}\.json$/.test(f)).map(f => JSON.parse(fs.readFileSync(path.join(ROOT, "data/puzzles", f), "utf8")).map(PL.fromRow)));
+  ok(all.length > 2400, "題庫 " + all.length + " 題");
+  for (const target of [400, 520, 700, 880, 1000, 1200, 1300]) { const r = PL.nearestPuzzle(all, target, {}); ok(r && r.distance <= 10, "目標 " + target + "：揀到 " + r.puzzle.rating + "（距離 " + r.distance + "）"); }
+  // 模擬一輪連勝：每次都揀未用過嘅最接近題目，目標按 +40 上升，題目不重複
+  const used = []; let target = PL.streakStart(1000);
+  for (let w = 0; w < 12; w++) { const r = PL.nearestPuzzle(all, PL.streakTarget(PL.streakStart(1000), w), { exclude: used }); ok(r.distance <= 12, "第 " + (w + 1) + " 題分數 " + r.puzzle.rating); used.push(r.puzzle.id); }
+  eq(new Set(used).size, 12, "12 題不重複");
+});
+test("謎題連勝（頁面規則）：跳過 1 次（唔計答錯）、冇提示、答錯結束並顯示正確答案、連勝唔改謎題分、每答啱計入「謎題 5 題」、答錯入錯題本、最高連勝入白名單同備份、首頁卡顯示真數字", () => {
+  const src = fs.readFileSync(path.join(ROOT, "js/puzzles.js"), "utf8");
+  const a = src.indexOf("async function pickStreak"), b = src.indexOf("/* ---------- 我的謎題"), code = src.slice(a, b);
+  ok(code.includes("CFG.STREAK.SKIPS") && code.includes("if (res.outcome === \"skip\") { skips--; continue; }"), "跳過：用一次就少一次，連勝同目標分數唔變");
+  ok(code.includes('disabled: ctx.skips <= 0') && code.includes("已用完"), "跳過用完：掣停用");
+  ok(!/id: "hint"/.test(code) && !/提示/.test(noComments10(code)), "連勝冇提示掣");
+  ok(code.includes("uci === moves[idx] || mate"), "最後一步其他將死都算啱");
+  ok(code.includes("答錯了，連勝結束") && code.includes("resolve({ outcome: \"lose\"") && code.includes("最後一題的正確走法是") && code.includes('brush: "green"'), "答錯：結束，顯示連勝題數同最後一題正確答案（箭頭）");
+  ok(!/applyResult|pz\.rating|\.rated/.test(code), "連勝唔改謎題分、唔計已評分題數");
+  ok(code.includes('CO.Activity.log("puzzle", { ok: true, delta: 0 })') && (code.match(/CO\.Activity\.log/g) || []).length === 1, "只喺答啱嗰一題計入每日任務「謎題 5 題」");
+  ok(code.includes("PL.updateWrongBook(pz.wrong, p.id, p.rating, false)") && code.includes("PL.markDone(pz.done, p.id)"), "答錯嘅題目入錯題本；做過嘅題目記入 done");
+  ok(code.includes("pz.bestStreak = Math.max(pz.bestStreak, wins)"), "最高連勝即時更新");
+  ok(code.includes("PL.streakStart(startRating)") && code.includes("PL.streakTarget(start, wins)") && code.includes("PL.nearestPuzzle(pool, target"), "起始分數、目標分數、最接近題目");
+  ok(src.includes('id: "go-streak"') && src.includes('"謎題連勝（最高 " + s.bestStreak + " 題）"'), "謎題首頁有連勝入口，顯示最高連勝");
+  ok(!CANTO10.test(noComments10(code)), "連勝畫面文字用書面語");
+  // 儲存：puzzles.bestStreak 白名單
+  eq(State.defaultState().puzzles.bestStreak, 0);
+  const n = State.normalizeState({ puzzles: { rating: 800, bestStreak: 12.6 } }).puzzles; eq([n.rating, n.bestStreak], [800, 13], "取整");
+  eq(State.normalizeState({ puzzles: { bestStreak: -5 } }).puzzles.bestStreak, 0, "夾 0"); eq(State.normalizeState({ puzzles: { bestStreak: "x" } }).puzzles.bestStreak, 0);
+  const s = State.normalizeState({ puzzles: { rating: 900, bestStreak: 9 } });
+  eq(State.parseBackup(State.exportBackup(s)).puzzles.bestStreak, 9, "備份往返");
+  eq(State.normalizeState(s), s, "冪等");
+  // 每答啱一題計入每日任務「謎題 5 題」：模擬連勝 5 題
+  const st = State.defaultState(), dd = new Date(2026, 10, 29, 12, 0, 0);
+  for (let i = 0; i < 5; i++) DAILY.apply(st, "puzzle", { ok: true, delta: 0 }, dd);
+  const task = DAILY.status(st, dd).items.find(i => i.id === "puzzles");
+  eq([task.have, task.need, task.ok], [5, 5, true], "連勝答啱 5 題 → 「謎題 5 題」完成"); eq(st.daily.days["2026-11-29"].pdelta, 0, "唔影響謎題分變動");
+  // 首頁卡
+  const home = fs.readFileSync(path.join(ROOT, "js/home.js"), "utf8"), mods = require(path.join(ROOT, "js/modules.js"));
+  ok(home.includes('"・最高連勝 " + homeState.puzzles.bestStreak + " 題"') && home.includes("CO.CoordsLogic.bestTimed(homeState.records)"), "首頁卡：最高連勝、座標最佳成績（真數字）");
+  ok(mods.find(m => m.href === "rules.html").dynamicSub === "rules" && fs.readFileSync(path.join(ROOT, "index.html"), "utf8").includes("js/coords-logic.js"), "「規則快測與小遊戲」卡用動態文字");
 });
 
 /* ---------- 執行 ---------- */
