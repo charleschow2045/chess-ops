@@ -60,6 +60,17 @@ cg-board square.last-move { background-color: rgba(250, 196, 20, .72); box-shado
 
 /* 棋步記錄、狀態列、計時 */
 /* 狀態行：固定高度、單行（太長用省略號），唔可以因為文字長短而推動棋盤 */
+/* 座標訓練（game-coords.html）：訓練時隱藏棋盤邊座標（visibility，位置保留，棋盤唔移位）；題目區固定高度 */
+.coords-off .bf-ranks, .coords-off .bf-files { visibility: hidden; }
+.coord-prompt { height: 64px; display: flex; align-items: center; justify-content: center; margin: 6px 2px; font-size: 44px; font-weight: 900; line-height: 1; color: var(--gold); }
+.coord-prompt.small { font-size: 22px; color: var(--text); }
+.coord-opts { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 10px 0; }
+.coord-opts .btn { min-height: 64px; font-size: 28px; font-weight: 800; border: 2px solid transparent; }
+.coord-opts .btn.right { border-color: var(--ok); }
+.coord-opts .btn.wrong { border-color: var(--bad); }
+.seg-row { display: flex; flex-wrap: wrap; gap: 10px; margin: 8px 0 14px; }
+.seg-row .btn { flex: 1 1 140px; min-height: 48px; border: 2px solid transparent; }
+.seg-row .btn[aria-pressed="true"] { border-color: var(--accent); background: var(--accent); color: var(--accent-fg); }
 /* 技巧課（lessons.html）：頂部標題行固定高度，所以棋盤喺說明、示範、練習各步驟嘅位置一樣 */
 .lesson-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; height: 40px; margin: 6px 2px; overflow: hidden; }
 .lesson-steps { display: flex; align-items: center; gap: 6px; flex-wrap: nowrap; }

@@ -91,6 +91,14 @@ const turnMe = (page, t) => page.waitForFunction(() => { const s = document.quer
     await p.locator("button:has-text('開始對局')").click(); await p.waitForSelector("cg-board"); await turnMe(p);
     await move(p, "e2", "e4"); await turnMe(p); ok(/^電腦走了 /.test(await p.locator(".status-line").textContent()), "兵仗：電腦（引擎快取）回應：" + (await p.locator(".status-line").textContent()));
   });
+  await test("座標訓練", "game-coords.html", async p => {
+    await p.locator("#start").click(); await p.waitForSelector("#prompt");
+    ok(!!(await p.evaluate(() => window.__chessopsCoords.target())), "座標訓練：離線可以開始（找格子）");
+  });
+  await test("謎題連勝", "puzzles.html", async p => {
+    await p.locator("#go-streak").click(); await p.waitForSelector("cg-board"); await turnMe(p);
+    ok(true, "謎題連勝：離線載入題目庫，第 1 題輪到你");
+  });
   await test("技巧課", "lessons.html", async p => {
     await p.locator("[data-lesson='pin']").click(); await p.waitForSelector("#card-points");
     ok(await p.locator("cg-board").count() === 1, "技巧課：離線載入課程檔案同說明卡");

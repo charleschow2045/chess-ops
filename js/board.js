@@ -62,6 +62,9 @@ function edgeLabels(ranksEl, filesEl, orientation) {
 
 export function createRawBoard(el, extra = {}) {
   el.classList.add("board-wrap");
+  // 座標訓練：coords:false＝隱藏棋盤邊座標（保留位置，棋盤唔會移位）同格內格名；完成後（restore 畫面）用預設，恢復成「顯示格名」設定
+  if (extra.coords === false) { el.classList.add("coords-off"); extra = Object.assign({}, extra, { coordinates: false, coordinatesOnSquares: false }); }
+  delete extra.coords;
   const ranks = document.createElement("div"); ranks.className = "bf-ranks";
   const holder = document.createElement("div"); holder.className = "bf-board";
   const files = document.createElement("div"); files.className = "bf-files";

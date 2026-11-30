@@ -17,6 +17,9 @@ const SQS = []; for (const f of "abcdefgh") for (const r of "12345678") SQS.push
 const other = c => (c === "w" ? "b" : "w");
 const pn = p => NAME[p.type];                                                   // 棋子名
 const desc = (p, sq) => pn(p) + "（" + sq + "）";
+/* 你嘅關鍵步有吃子：講明吃咗咩（第 10 階段）。capNote＝「（吃掉 d4 的車）」附加喺 SAN 後面；capVerb＝「吃掉 d4 的車」 */
+const capVerb = mv => "吃掉 " + mv.to + " 的" + NAME[mv.captured];
+const capNote = mv => (mv.captured ? "（" + capVerb(mv) + "）" : "");
 
 const attacksFrom = (g, from) => { const p = g.get(from); return p ? SQS.filter(sq => g.attackers(sq, p.color).includes(from)) : []; };
 
@@ -53,7 +56,7 @@ const detect = {
     });
     if (targets.length < 2) return null;
     const names = targets.slice(0, 3).map(sq => desc(after.get(sq), sq));
-    return { targets, text: "你的" + pn(M) + "走到 " + mv.to + "，同時攻擊對方的" + names.join("和") + "。對方一步只能保護其中一個。",
+    return { targets, text: "你的" + pn(M) + (mv.captured ? capVerb(mv) : "走到 " + mv.to) + "，同時攻擊對方的" + names.join("和") + "。對方一步只能保護其中一個。",
       shapes: [{ orig: mv.from, dest: mv.to, brush: "green" }].concat(targets.map(sq => ({ orig: mv.to, dest: sq, brush: "red" }))) };
   },
   pin(before, mv, after) {
@@ -86,7 +89,7 @@ const detect = {
     if (!found.length) return null;
     const f = found.find(x => x.T.type === "k") || found.sort((a, b) => VAL[b.T.type] - VAL[a.T.type])[0];
     const M = after.get(mv.to);
-    return { targets: [f.t], text: "你的" + pn(M) + "走開之後，後面的" + desc(f.R, f.s) + "攻擊到對方的" + (f.T.type === "k" ? "王（將軍）" : desc(f.T, f.t)) + "。這就是閃擊：先移開擋路的棋子，讓後面的棋子發揮作用。",
+    return { targets: [f.t], text: "你的" + pn(M) + (mv.captured ? capVerb(mv) + "，離開原位之後" : "走開之後") + "，後面的" + desc(f.R, f.s) + "攻擊到對方的" + (f.T.type === "k" ? "王（將軍）" : desc(f.T, f.t)) + "。這就是閃擊：先移開擋路的棋子，讓後面的棋子發揮作用。",
       shapes: [{ orig: mv.from, dest: mv.to, brush: "green" }, { orig: f.s, dest: f.t, brush: "red" }] };
   },
   capdefender(before, mv, after, ctx) {
@@ -108,7 +111,7 @@ const detect = {
     if (!ctx.reply.captured || ctx.reply.to !== mv.to) return null;                 // 對手吃咗你剛走嘅棋子
     if (!before.attackers(ctx.finalDest, enemy).includes(ctx.reply.from)) return null;   // 吃子嘅棋子原本保護目標
     const D = { type: ctx.reply.piece };
-    return { targets: [ctx.reply.from, ctx.finalDest], text: "你把" + pn(after.get(mv.to)) + "送到 " + mv.to + "，引誘對方的" + pn(D) + "（" + ctx.reply.from + "）離開崗位去吃它。" + pn(D) + "原本保護著對方的" + desc(T, ctx.finalDest) + "，離開之後，那枚棋子就沒有保護了。",
+    return { targets: [ctx.reply.from, ctx.finalDest], text: (mv.captured ? "你的" + pn(after.get(mv.to)) + capVerb(mv) + (/[+#]/.test(mv.san) ? "並將軍" : "") : "你把" + pn(after.get(mv.to)) + "送到 " + mv.to) + "，引誘對方的" + pn(D) + "（" + ctx.reply.from + "）離開崗位去吃它。" + pn(D) + "原本保護著對方的" + desc(T, ctx.finalDest) + "，離開之後，那枚棋子就沒有保護了。",
       shapes: [{ orig: mv.from, dest: mv.to, brush: "green" }, { orig: ctx.reply.from, dest: ctx.finalDest, brush: "red" }] };
   }
 };
@@ -124,7 +127,7 @@ const mateDetect = {
     const nbr = [-1, 0, 1].map(d => files + d).filter(f => f >= 0 && f < 8).map(f => "abcdefgh"[f] + (rank === "1" ? "2" : "7"));
     const blockers = nbr.filter(sq => { const p = after.get(sq); return p && p.color === enemy; });
     if (blockers.length < 2) return null;
-    return { targets: [ks], text: "你走 " + mv.san + "，" + pn(after.get(mv.to)) + "沿底線將軍。對方的王被自己的兵（" + blockers.join("、") + "）擋住，無處可逃，這就是底線殺。",
+    return { targets: [ks], text: "你走 " + mv.san + capNote(mv) + "，" + pn(after.get(mv.to)) + "沿底線將軍。對方的王被自己的兵（" + blockers.join("、") + "）擋住，無處可逃，這就是底線殺。",
       shapes: [{ orig: mv.from, dest: mv.to, brush: "green" }, { orig: ks, brush: "red" }].concat(blockers.map(sq => ({ orig: sq, brush: "yellow" }))) };
   },
   smothered(before, mv, after) {
@@ -133,7 +136,7 @@ const mateDetect = {
     if (mv.piece !== "n") return null;
     const adj = SQS.filter(s => Math.abs(s.charCodeAt(0) - ks.charCodeAt(0)) <= 1 && Math.abs(Number(s[1]) - Number(ks[1])) <= 1 && s !== ks);
     if (!adj.every(s => { const p = after.get(s); return p && p.color === enemy; })) return null;
-    return { targets: [ks], text: "你走 " + mv.san + "，馬將軍。對方的王四周全部被自己的棋子擋住，沒有逃路，也沒有棋子可以吃掉這枚馬，這就是悶殺。",
+    return { targets: [ks], text: "你走 " + mv.san + capNote(mv) + "，馬將軍。對方的王四周全部被自己的棋子擋住，沒有逃路，也沒有棋子可以吃掉這枚馬，這就是悶殺。",
       shapes: [{ orig: mv.from, dest: mv.to, brush: "green" }, { orig: ks, brush: "red" }].concat(adj.map(sq => ({ orig: sq, brush: "yellow" }))) };
   },
   arabian(before, mv, after) {
@@ -142,7 +145,7 @@ const mateDetect = {
     if (mv.piece !== "r" || !["a1", "h1", "a8", "h8"].includes(ks)) return null;
     const N = SQS.find(s => { const p = after.get(s); return p && p.type === "n" && p.color === mv.color && after.attackers(mv.to, mv.color).includes(s); });
     if (!N) return null;
-    return { targets: [ks], text: "你走 " + mv.san + "，車在王旁邊將軍，而馬（" + N + "）保護著車，王不能吃車。王在角落，其他逃路都被封住，這就是阿拉伯殺。",
+    return { targets: [ks], text: "你走 " + mv.san + capNote(mv) + "，車在王旁邊將軍，而馬（" + N + "）保護著車，王不能吃車。王在角落，其他逃路都被封住，這就是阿拉伯殺。",
       shapes: [{ orig: mv.from, dest: mv.to, brush: "green" }, { orig: N, dest: mv.to, brush: "yellow" }, { orig: ks, brush: "red" }] };
   },
   hook(before, mv, after) {
@@ -153,7 +156,7 @@ const mateDetect = {
     if (!N) return null;
     const P = SQS.find(s => { const p = after.get(s); return p && p.type === "p" && p.color === mv.color && after.attackers(N, mv.color).includes(s); });
     if (!P) return null;
-    return { targets: [ks], text: "你走 " + mv.san + "，車將軍。馬（" + N + "）保護著車，而兵（" + P + "）又保護著馬，三枚棋子連成一條「鉤」，王無法吃掉車，也逃不掉，這就是鉤殺。",
+    return { targets: [ks], text: "你走 " + mv.san + capNote(mv) + "，車將軍。馬（" + N + "）保護著車，而兵（" + P + "）又保護著馬，三枚棋子連成一條「鉤」，王無法吃掉車，也逃不掉，這就是鉤殺。",
       shapes: [{ orig: mv.from, dest: mv.to, brush: "green" }, { orig: N, dest: mv.to, brush: "yellow" }, { orig: P, dest: N, brush: "yellow" }, { orig: ks, brush: "red" }] };
   }
 };
@@ -183,7 +186,7 @@ function buildDemo(row, lessonId, isMate) {
     if (!m3p.captured) return null;                                              // 最後一步要吃子，贏得子力
   }
   if (!det) return null;
-  const steps = [{ uci: ucis[0], san: m0.san, who: "opp", text: "對手先走 " + m0.san + "。現在輪到你（" + SIDE[m1.color] + "方）。" }];
+  const steps = [{ uci: ucis[0], san: m0.san, who: "opp", text: "對手先走 " + m0.san + (m0.captured ? "，吃掉了你的" + NAME[m0.captured] : "") + "。現在輪到你（" + SIDE[m1.color] + "方）。" }];
   steps.push({ uci: ucis[1], san: m1.san, who: "me", text: det.text });
   if (!isMate) {
     const m2 = g.move(parse(ucis[2])), m3 = g.move(parse(ucis[3]));

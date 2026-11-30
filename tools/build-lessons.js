@@ -51,6 +51,9 @@ for (const lesson of LL.LESSONS.filter(l => l.kind === "puzzle")) {
   const sets = buildSets(pool, spec, demoRow, used);
   if (sets.practice.length !== 5 || sets.more.length < 24) throw new Error(lesson.id + "：題目不足（練習 " + sets.practice.length + "、再練 " + sets.more.length + "）");
   sets.more = sets.more.slice(0, 24);
+  // 第 10 階段：練習 5 題＝呢 29 題（練習＋再練）之中最易嘅 5 題（分數低者先，同分就答案步數少者先，再按 id），由易到難；再練＝其餘 24 題，同樣由易到難。示範題唔變。
+  { const all29 = sets.practice.concat(sets.more).sort((a, b) => a.rating - b.rating || a.moves.split(" ").length - b.moves.split(" ").length || a.id.localeCompare(b.id));
+    sets.practice = all29.slice(0, 5); sets.more = all29.slice(5); }
   [demoRow].concat(sets.practice, sets.more).forEach(r => { used.add(r.id); usedFen.add(r.fen); });
   const all = [demoRow].concat(sets.practice, sets.more);
   all.forEach(r => { const v = validate(r, spec.mate); if (!v.ok) throw new Error(lesson.id + " " + r.id + "：" + v.why); });

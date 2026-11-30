@@ -1,4 +1,7 @@
 /*
+ * 謎題連勝（第 10 階段，參考 Lichess Puzzle Streak）：由易開始，每答啱一題，下一題目標分數 +STEP（40）；答錯一題就結束；
+ *   起始分數 = 目前謎題分 − 300（最低 400）；每輪 1 次跳過（唔計答錯，用完就冇），冇提示；連勝唔影響謎題分；最高連勝記入 state.puzzles.bestStreak；
+ *   目標分數喺全部題目（約 2,450 題）入面揀最接近、未做過（state.puzzles.done）嘅題目，主題唔限；全部做過就容許重複。
  * 戰術謎題的純邏輯（唔使 DOM、唔使 chess.js；tests/run-all.js 會測試）
  *  - 謎題分：Elo。預期 = 1 / (1 + 10^((題目分 − 謎題分) / 400))；第一次就答啱當贏，答錯當輸；
  *    頭 30 題計分嘅 K = 40，之後 K = 24；用咗提示嘅題目唔計分（分數不變）。
@@ -6,9 +9,9 @@
  *  - 錯題本：答錯加入；連續答啱 2 次就移出。
  */
 (function (root, factory) {
-  if (typeof module === "object" && module.exports) module.exports = factory();
-  else { root.ChessOps = root.ChessOps || {}; root.ChessOps.PuzzleLogic = factory(); }
-})(typeof self !== "undefined" ? self : this, function () {
+  if (typeof module === "object" && module.exports) module.exports = factory(require("./config.js"));
+  else { root.ChessOps = root.ChessOps || {}; root.ChessOps.PuzzleLogic = factory(root.ChessOps.Config); }
+})(typeof self !== "undefined" ? self : this, function (CFG) {
   "use strict";
 
   var THEME_NAMES = {
@@ -103,6 +106,33 @@
   /* 錯題本用：用咗提示嘅題目，無論最後答啱定答錯，都當「未掌握」入錯題本（唔計連勝） */
   function countsAsCorrect(won, usedHint) { return won && !usedHint; }
 
+  /* ---------- 謎題連勝 ---------- */
+  function streakStart(rating) { return Math.max(CFG.STREAK.MIN_START, Math.round(rating) - CFG.STREAK.START_OFFSET); }
+  /* 已經連勝 wins 題之後，下一題嘅目標分數 */
+  function streakTarget(start, wins) { return start + CFG.STREAK.STEP * wins; }
+  /*
+   * 喺 pool 揀最接近 target 嘅一題：opts { done（做過嘅 id）, exclude（本輪已用 id）, allowDone（容許揀做過嘅）, rng }。
+   * 距離相同嘅就隨機揀一題。回傳 { puzzle, distance } 或 null。
+   */
+  function nearestPuzzle(pool, target, opts) {
+    opts = opts || {};
+    var rng = opts.rng || Math.random;
+    var done = {}; (opts.done || []).forEach(function (id) { done[id] = 1; });
+    var excl = {}; (opts.exclude || []).forEach(function (id) { excl[id] = 1; });
+    var best = [], bestD = Infinity;
+    pool.forEach(function (p) {
+      if (excl[p.id] || (!opts.allowDone && done[p.id])) return;
+      var d = Math.abs(p.rating - target);
+      if (d < bestD) { bestD = d; best = [p]; } else if (d === bestD) best.push(p);
+    });
+    if (!best.length) return null;
+    return { puzzle: best[Math.min(best.length - 1, Math.floor(rng() * best.length))], distance: bestD };
+  }
+  /* 一輪連勝嘅結果文字 */
+  function streakText(wins) { return "連勝 " + wins + " 題"; }
+  /* 最高連勝：回傳新嘅最高值同今輪係咪新紀錄 */
+  function streakBest(best, wins) { return { best: Math.max(best, wins), isNew: wins > best }; }
+
   function markDone(done, id) {
     var list = done.filter(function (x) { return x !== id; });
     list.push(id);
@@ -120,6 +150,6 @@
     THEME_NAMES: THEME_NAMES, ALL_THEMES: ALL_THEMES, RECOMMENDED: RECOMMENDED, START_RATING: START_RATING, WINDOW: WINDOW,
     expectedScore: expectedScore, kFactor: kFactor, applyResult: applyResult, fromRow: fromRow,
     bandStart: bandStart, bandFile: bandFile, bandsFor: bandsFor, selectPuzzle: selectPuzzle, planThemes: planThemes,
-    updateWrongBook: updateWrongBook, countsAsCorrect: countsAsCorrect, markDone: markDone, pushHistory: pushHistory, mainTheme: mainTheme
+    streakStart: streakStart, streakTarget: streakTarget, nearestPuzzle: nearestPuzzle, streakText: streakText, streakBest: streakBest, updateWrongBook: updateWrongBook, countsAsCorrect: countsAsCorrect, markDone: markDone, pushHistory: pushHistory, mainTheme: mainTheme
   };
 });

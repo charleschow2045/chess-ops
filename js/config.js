@@ -54,6 +54,15 @@
      * ATTEMPTS＝每個位置幾多次機會；ACCEPT_DROP＝試走嘅步同引擎最佳步比較，勝率跌幅 < 呢個數值就當啱（原本有將死就要走出將死）。 */
     RETRY: { ATTEMPTS: 2, ACCEPT_DROP: 0.05 },
 
+    /* ---------- 座標訓練（game-coords.html、js/game-coords.js、js/coords-logic.js；「規則快測與小遊戲」第 5 個小遊戲） ----------
+     * SECONDS＝計時輪秒數；FREE_COUNT＝不計時輪題數；OPTIONS＝「說格名」選項數；REVEAL_MS＝答錯之後顯示正確格嘅時間（毫秒，之後自動下一題）。 */
+    COORDS: { SECONDS: 30, FREE_COUNT: 20, OPTIONS: 4, REVEAL_MS: 700 },
+
+    /* ---------- 謎題連勝（戰術謎題嘅新模式，js/puzzles.js、js/puzzle-logic.js） ----------
+     * START_OFFSET＝起始分數 = 目前謎題分 − 呢個數；MIN_START＝起始分數下限；STEP＝每答啱一題，目標分數加幾多；SKIPS＝每輪跳過次數。
+     * 連勝唔影響謎題分（同 Lichess 一樣）；答錯嘅題目照入錯題本；每答啱一題計入每日任務「謎題 5 題」。 */
+    STREAK: { START_OFFSET: 300, MIN_START: 400, STEP: 40, SKIPS: 1 },
+
     /* ---------- 技巧課（lessons.html、js/lessons.js、js/lessons-logic.js） ----------
      * ROUND＝每輪練習題數（練習 5 題、「再練 5 題」）；PASS＝答對幾多題以上算完成本課（⭐）。三個單元共 14 課。
      * 原則課嘅「三選一」題：答案用 Stockfish depth 14 驗證係三個選項之中最好，而且比次好嘅勝率高至少 CHOICE_MARGIN（tools/lessons-principles.js）。
