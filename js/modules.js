@@ -1,4 +1,4 @@
-/* 8 個模組入口（首頁用）。href 有值 = 已開放；冇 href = 即將推出。 */
+/* 9 個模組入口（首頁用）。href 有值 = 已開放；冇 href = 即將推出。 */
 (function (root, factory) {
   if (typeof module === "object" && module.exports) module.exports = factory();
   else { root.ChessOps = root.ChessOps || {}; root.ChessOps.Modules = factory(); }
@@ -12,6 +12,7 @@
     { h: 4, icon: "robot",  name: "對電腦下棋",       sub: "選擇級別，練習完整對局", href: "play.html", dynamicSub: "playLevel" },
     { h: 5, icon: "book",   name: "開局 Openings",    sub: "常見開局的走法和想法", href: "openings.html", dynamicSub: "openings" },
     { h: 6, icon: "flag",   name: "殘局 Endgames",    sub: "王兵殘局、基本將死", href: "endgames.html", dynamicSub: "endgames" },
+    { h: 9, icon: "trophy",  name: "比賽準備 Tournament", sub: "比賽規則、讀譜、記譜：準備學界實體比賽", href: "tournament.html", dynamicSub: "tournament", wide: true },
     { h: 7, icon: "log",    name: "我的對局 My Games", sub: "匯入 chess.com 棋譜，找出送子的位置", href: "mygames.html", dynamicSub: "mygames", wide: true }
   ];
 });

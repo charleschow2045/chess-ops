@@ -48,8 +48,8 @@ async function fresh(ctx, url) {
 
   console.log("首頁");
   let page = await fresh(ctx, "index.html");
-  ok(await page.locator(".mod.soon").count() === 0, "沒有模組顯示「即將推出」（8 個全部開放）");
-  ok(await page.locator("a.mod").count() === 8, "有 8 個模組可以進入");
+  ok(await page.locator(".mod.soon").count() === 0, "沒有模組顯示「即將推出」（9 個全部開放）");
+  ok(await page.locator("a.mod").count() === 9, "有 9 個模組可以進入");
   await shot(page, "01-home");
   await page.close();
 

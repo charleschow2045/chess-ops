@@ -6,7 +6,7 @@
  */
 importScripts("js/version.js");
 var VERSION = self.CHESSOPS_VERSION;
-var HASH = "6f8bead2";
+var HASH = "7ad12e99";
 var CACHE = "chessops-v" + VERSION + "-" + HASH;
 var PRECACHE = [
   "./",
@@ -32,6 +32,7 @@ var PRECACHE = [
   "data/lessons/smothered.json",
   "data/lessons/value.json",
   "data/mate1.js",
+  "data/notation.js",
   "data/openings.js",
   "data/puzzles/index.json",
   "data/puzzles/r0400.json",
@@ -46,6 +47,7 @@ var PRECACHE = [
   "data/puzzles/r1300.json",
   "data/rules-quiz.js",
   "data/three.js",
+  "data/tournament-rules.js",
   "endgames.html",
   "favicon.svg",
   "game-check.html",
@@ -83,6 +85,7 @@ var PRECACHE = [
   "js/modules.js",
   "js/mygames-logic.js",
   "js/mygames.js",
+  "js/notation-logic.js",
   "js/openings-logic.js",
   "js/openings.js",
   "js/pawnwar.js",
@@ -107,6 +110,7 @@ var PRECACHE = [
   "js/tactics.js",
   "js/three-logic.js",
   "js/three.js",
+  "js/tournament.js",
   "js/ui-common.js",
   "js/util.js",
   "js/version.js",
@@ -121,6 +125,7 @@ var PRECACHE = [
   "rules.html",
   "settings.html",
   "three.html",
+  "tournament.html",
   "vendor/chess.js/LICENSE",
   "vendor/chess.js/chess.cjs",
   "vendor/chess.js/chess.esm.js",

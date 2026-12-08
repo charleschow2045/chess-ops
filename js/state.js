@@ -45,6 +45,10 @@
    * 座標訓練（第 10 階段）：coords-<find 找格子｜name 說格名>-<w 白方在下｜b 黑方在下>-<timed 30 秒｜free 不計時 20 題>，best＝答啱題數
    * （計時輪：30 秒內答啱幾多題；不計時輪：20 題答啱幾多題，正確率 = best / 20）。同 js/coords-logic.js 一致（tests 會核對）。
    */
+  /* 比賽準備（第 11 階段）：rules-<組>＝規則小測各組最佳答對題數（0–5）；read-<級>＝讀譜每輪第一次就走啱嘅步數（0–10）；
+   * write-<choice 選擇｜keys 鍵盤>-<級>＝記譜每輪答啱題數（0–10）。同 data/tournament-rules.js、js/notation-logic.js 一致（tests 會核對）。 */
+  ["touch", "clock", "illegal", "score", "draw"].forEach(function (g) { RECORD_IDS.push("rules-" + g); });
+  ["read-1", "read-2", "read-3", "write-choice-1", "write-choice-2", "write-choice-3", "write-keys-1", "write-keys-2", "write-keys-3"].forEach(function (id) { RECORD_IDS.push(id); });
   ["find", "name"].forEach(function (m) { ["w", "b"].forEach(function (c) { ["timed", "free"].forEach(function (t) { RECORD_IDS.push("coords-" + m + "-" + c + "-" + t); }); }); });
 
   var OPENING_ROUTE_IDS = ["w-italian", "w-two-knights", "w-philidor", "b-italian", "b-scholar", "b-bishop"];

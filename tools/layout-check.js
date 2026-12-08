@@ -505,6 +505,48 @@ const waitPlayerTurn = page => page.waitForFunction(() => document.querySelector
       const w = await page.evaluate(() => window.__chessopsDebug.wrongMove()); await mvUci(page, w);
       await page.waitForSelector("#fb .feedback.bad"); await run.mark("答錯：連勝結束（正確走法箭頭）");
     });
+
+    /* ---------- 第 11 階段：比賽準備（讀譜走錯、記譜選擇、記譜鍵盤） ---------- */
+    for (const lv of ["1", "3"]) {
+      await scenario(browser, vp, "比賽準備：讀譜（" + (lv === "1" ? "初級" : "高級") + "：走啱、走錯提示、換局面）", null, async (page, run) => {
+        await page.goto(BASE + "tournament.html"); await page.locator("#go-read").click(); await page.locator("[data-level='" + lv + "']").click(); await page.waitForSelector("#nota");
+        await run.mark("第 1 步（記譜喺棋盤下面）");
+        for (let k = 0; k < 10; k++) {
+          const want = await page.evaluate(() => window.__chessopsNotation.expected());
+          if (k === 1) {
+            const wrong = await page.evaluate(w => { const g = window.__chessopsNotation.board.game; const m = g.moves({ verbose: true }).find(x => x.from + x.to + (x.promotion || "") !== w && !x.promotion); return m.from + m.to; }, want);
+            await mvUci(page, wrong); await page.waitForSelector("#fb .feedback.bad"); await run.mark("走錯：提示＋綠色箭頭", 150);
+          }
+          await mvUci(page, want);
+          if (k === 9) break;
+          await page.waitForFunction(o => window.__chessopsNotation.expected() !== o || document.querySelector("#fb .feedback.ok"), want, { timeout: 5000 }).catch(() => {});
+          await run.mark("第 " + (k + 2) + " 步", 120);
+        }
+      });
+    }
+    for (const mode of ["choice", "keys"]) {
+      await scenario(browser, vp, "比賽準備：記譜（" + (mode === "choice" ? "選擇" : "鍵盤") + "：動畫、答對、答錯）", null, async (page, run) => {
+        await page.goto(BASE + "tournament.html"); await page.locator("#go-write").click(); await page.locator("[data-mode='" + mode + "']").click(); await page.locator("[data-level='3']").click();
+        await page.waitForSelector("#answer-box button"); await run.mark("第 1 題：走之前", 50); await page.waitForTimeout(1300); await run.mark("走完（動畫之後）", 50);
+        for (let k = 0; k < 4; k++) {
+          await page.waitForSelector("#answer-box button");
+          const ans = await page.evaluate(() => window.__chessopsWrite.answer());
+          const wrong = k % 2 === 1;
+          if (mode === "choice") {
+            const o = await page.evaluate(() => window.__chessopsWrite.options());
+            await page.locator("#answer-box button[data-san='" + (wrong ? o.find(x => x !== ans) : ans) + "']").click();
+          } else {
+            const text = wrong ? "Kh9".slice(0, 2) + "1" : ans;
+            const keys = /^(O-O-O|O-O)/.test(text) ? [text.match(/^(O-O-O|O-O)/)[1]].concat(text.replace(/^(O-O-O|O-O)/, "").split("")) : text.split("");
+            for (const key of keys) await page.locator(".kbd-key[data-key='" + key + "']").click();
+            await run.mark("鍵盤輸入中", 50);
+            await page.locator("#kbd-ok").click();
+          }
+          await page.waitForSelector("#fb .feedback"); await run.mark("第 " + (k + 1) + " 題：" + (wrong ? "答錯（原因＋標準寫法）" : "答對"), 100);
+          await page.locator("#next").click(); await page.waitForTimeout(1300); await run.mark("下一題（動畫之後）", 50);
+        }
+      });
+    }
   }
   await browser.close();
   fs.writeFileSync(process.env.OUTJSON || path.resolve(ROOT, "docs/layout-check.json"), JSON.stringify({ tolerancePx: TOL, results }, null, 1) + "\n");
