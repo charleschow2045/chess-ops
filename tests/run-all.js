@@ -488,11 +488,11 @@ test("已刪除「自己寫」棋盤；Stockfish 已升級到 19（18 檔案不�
     ok(!/board-custom|CustomBoard|stockfish-18/.test(src), path.relative(ROOT, f) + " 仍有舊引用");
   }
 });
-test("首頁：8 個模組，全部有連結（規則快測、走棋前三問、技巧課、戰術謎題、對電腦下棋、開局、殘局、我的對局）；首頁沒有假數字（稱號／任務／連續日數）", () => {
+test("首頁：9 個模組，全部有連結（規則快測、走棋前三問、技巧課、戰術謎題、對電腦下棋、開局、殘局、比賽準備、我的對局）；首頁沒有假數字（稱號／任務／連續日數）", () => {
   const mods = require(path.join(ROOT, "js/modules.js"));
-  eq(mods.length, 8);
-  eq(mods.filter(m => m.href).map(m => m.name), ["規則快測與小遊戲", "走棋前三問", "技巧課 Lessons", "戰術謎題 Tactics", "對電腦下棋", "開局 Openings", "殘局 Endgames", "我的對局 My Games"]);
-  eq(new Set(mods.map(m => m.icon)).size, 8, "8 個模組要用 8 個不同圖示");
+  eq(mods.length, 9);
+  eq(mods.filter(m => m.href).map(m => m.name), ["規則快測與小遊戲", "走棋前三問", "技巧課 Lessons", "戰術謎題 Tactics", "對電腦下棋", "開局 Openings", "殘局 Endgames", "比賽準備 Tournament", "我的對局 My Games"]);
+  eq(new Set(mods.map(m => m.icon)).size, 9, "9 個模組要用 9 個不同圖示");
   const html = fs.readFileSync(path.join(ROOT, "index.html"), "utf8") + fs.readFileSync(path.join(ROOT, "js/home.js"), "utf8");
   ok(!/經驗/.test(html) && html.includes("Daily.titleInfo") && html.includes("Daily.status"), "首頁嘅稱號、任務、連續日數全部由 js/daily.js 用真實數據計出（第 6 階段起）；冇「經驗值」");
 });
@@ -688,7 +688,7 @@ test("謎題儲存：done 最多 2,000（保留最近）、history 最多 50、�
 });
 test("首頁：「戰術謎題」入口已開放並顯示真實謎題分；puzzles.html 引用嘅檔案齊全", () => {
   const mods = require(path.join(ROOT, "js/modules.js"));
-  eq(mods.filter(m => m.href).map(m => m.href), ["rules.html", "three.html", "lessons.html", "puzzles.html", "play.html", "openings.html", "endgames.html", "mygames.html"]);
+  eq(mods.filter(m => m.href).map(m => m.href), ["rules.html", "three.html", "lessons.html", "puzzles.html", "play.html", "openings.html", "endgames.html", "tournament.html", "mygames.html"]);
   const home = fs.readFileSync(path.join(ROOT, "js/home.js"), "utf8");
   ok(home.includes("homeState.puzzles.rating"), "首頁要用儲存嘅謎題分");
   ok(!/經驗/.test(home) && home.includes("Daily.titleInfo"));
@@ -1170,7 +1170,7 @@ test("對電腦下棋：用 App 內對話框（唔用 alert／confirm／prompt�
 });
 test("首頁：「對電腦下棋」已開放，顯示目前級別（真實數字）；play.html 引用檔案齊全", () => {
   const mods = require(path.join(ROOT, "js/modules.js"));
-  eq(mods.filter(m => m.href).map(m => m.href), ["rules.html", "three.html", "lessons.html", "puzzles.html", "play.html", "openings.html", "endgames.html", "mygames.html"]);
+  eq(mods.filter(m => m.href).map(m => m.href), ["rules.html", "three.html", "lessons.html", "puzzles.html", "play.html", "openings.html", "endgames.html", "tournament.html", "mygames.html"]);
   const home = fs.readFileSync(path.join(ROOT, "js/home.js"), "utf8");
   ok(home.includes("homeState.playLevel") && home.includes("目前第 "));
   const html = fs.readFileSync(path.join(ROOT, "play.html"), "utf8");
@@ -1357,7 +1357,7 @@ test("儲存（three、openings 欄位）：白名單清洗、備份往返；首
   const home = fs.readFileSync(path.join(ROOT, "js/home.js"), "utf8");
   ok(home.includes("homeState.three.plays") && home.includes("homeState.openings.routes"), "首頁用儲存嘅真數字");
   const mods = require(path.join(ROOT, "js/modules.js"));
-  eq(mods.filter(m => m.href).map(m => m.href), ["rules.html", "three.html", "lessons.html", "puzzles.html", "play.html", "openings.html", "endgames.html", "mygames.html"]);
+  eq(mods.filter(m => m.href).map(m => m.href), ["rules.html", "three.html", "lessons.html", "puzzles.html", "play.html", "openings.html", "endgames.html", "tournament.html", "mygames.html"]);
 });
 test("頁面：three.html／openings.html 引用嘅檔案齊全；play.html 有載入 tactics.js", () => {
   const th = fs.readFileSync(path.join(ROOT, "three.html"), "utf8"), oh = fs.readFileSync(path.join(ROOT, "openings.html"), "utf8");
@@ -1964,7 +1964,7 @@ test("我的對局頁面：引用檔案齊全；用同一套檢討（RV.reviewGa
   const pz = fs.readFileSync(path.join(ROOT, "js/puzzles.js"), "utf8") + fs.readFileSync(path.join(ROOT, "puzzles.html"), "utf8");
   ok(pz.includes("我的謎題") && pz.includes("MG.isAcceptable") && pz.includes('mode: "mine"') && pz.includes("js/mygames-logic.js") && pz.includes("不計謎題分"));
   const mods = require(path.join(ROOT, "js/modules.js"));
-  eq(mods.find(m => m.name.startsWith("我的對局")).href, "mygames.html"); eq(mods.filter(m => !m.href).length, 0, "8 個模組全部開放");
+  eq(mods.find(m => m.name.startsWith("我的對局")).href, "mygames.html"); eq(mods.filter(m => !m.href).length, 0, "9 個模組全部開放");
 });
 test("頁面引用：所有練習頁面載入 config → daily → activity；對話框樣式喺 theme.css（首頁、設定頁都用到）", () => {
   for (const p of ["quiz", "game-check", "game-mate1", "game-maze", "game-pawnwar", "puzzles", "play", "three", "openings", "endgames", "mygames"]) {
@@ -2811,6 +2811,199 @@ test("謎題連勝（頁面規則）：跳過 1 次（唔計答錯）、冇提�
   const home = fs.readFileSync(path.join(ROOT, "js/home.js"), "utf8"), mods = require(path.join(ROOT, "js/modules.js"));
   ok(home.includes('"・最高連勝 " + homeState.puzzles.bestStreak + " 題"') && home.includes("CO.CoordsLogic.bestTimed(homeState.records)"), "首頁卡：最高連勝、座標最佳成績（真數字）");
   ok(mods.find(m => m.href === "rules.html").dynamicSub === "rules" && fs.readFileSync(path.join(ROOT, "index.html"), "utf8").includes("js/coords-logic.js"), "「規則快測與小遊戲」卡用動態文字");
+});
+
+/* ======================= 第 11 階段（比賽準備：比賽規則、讀譜、記譜） ======================= */
+const TRU = require(path.join(ROOT, "data/tournament-rules.js"));
+const NTL = require(path.join(ROOT, "js/notation-logic.js"));
+const NTD = require(path.join(ROOT, "data/notation.js"));
+const noComments11 = src => src.replace(/\/\*[\s\S]*?\*\//g, "").replace(/(^|[^:"'])\/\/.*$/gm, "$1");
+const CANTO11 = /[嘅咗唔佢喺俾啲嘢冇哋嚟嗰咁乜咩啱睇揀攞畀係諗仲晒呢哩囉喇喎撳搵揸咀隻]|點樣|點解|邊個|而家/;
+/* 喺 fen 走 san，回傳判斷用嘅資料 */
+const desc11 = (fen, san) => { const g = new Chess(fen), legal = g.moves({ verbose: true }), m = g.move(san); return NTL.describe(m, legal); };
+
+test("比賽規則題資料：5 組 × 5 題＝25 題；題型、選項、答案、解釋齊全；每題有條文編號同原文摘錄；涵蓋指定條文；說明卡 3–5 點；書面語", () => {
+  eq(TRU.GROUPS.map(g => g.id), ["touch", "clock", "illegal", "score", "draw"]);
+  const all = [].concat(...TRU.GROUPS.map(g => g.questions));
+  eq(all.length, 25); TRU.GROUPS.forEach(g => eq(g.questions.length, 5, g.id + "：5 題一組"));
+  for (const q of all) {
+    ok(["tf", "mc3", "scene"].includes(q.type), "題型 " + q.type);
+    if (q.type === "tf") eq(q.options, ["是", "不是"], "是非題選項"); else eq(q.options.length, 3, "三選一／情境題 3 個選項：" + q.q.slice(0, 20));
+    ok(new Set(q.options).size === q.options.length && Number.isInteger(q.answer) && q.answer >= 0 && q.answer < q.options.length, "答案 index 有效");
+    ok(q.q.length >= 10 && q.explain.length >= 10 && /。$/.test(q.explain), "題目同一句解釋：" + q.q.slice(0, 20));
+    ok(/^((\d+\.)+\d+|[A-C]\.\d+)(、(\d+\.)+\d+)*$/.test(q.law) && q.quote.length >= 30, "條文編號 " + q.law + " 同原文摘錄");
+    ok(!CANTO11.test(q.q + q.options.join("") + q.explain), "書面語：" + q.q.slice(0, 20));
+  }
+  const laws = new Set([].concat(...all.map(q => q.law.split("、"))));
+  for (const l of ["4.2.1", "4.3.1", "4.3.2", "4.4.1", "4.4.2", "4.7", "6.2.3", "7.5.2", "7.5.3", "7.5.4", "7.5.5", "A.3", "8.1.1", "8.1.2", "A.2", "9.2", "9.3", "9.6.1", "9.6.2", "6.9", "A.1"]) ok(laws.has(l), "涵蓋條文 " + l);
+  eq(new Set(all.filter(q => q.type !== "tf").map(q => q.answer)).size, 3, "答案位置有分散（唔會全部係第一個）");
+  ok(all.some(q => q.type === "tf") && all.some(q => q.type === "scene") && all.some(q => q.type === "mc3"), "三種題型都有");
+  // 指定內容：摸馬改走象唔得；三次重複要申請；五次自動；快棋 1 分鐘；15+5 係快棋
+  const find = re => all.find(q => re.test(q.q));
+  eq(find(/摸了自己的馬/).options[find(/摸了自己的馬/).answer], "不可以，必須走這匹馬");
+  ok(find(/第三次出現/).options[find(/第三次出現/).answer].includes("申請"), "三次重複：要申請");
+  eq(find(/第五次/).options[find(/第五次/).answer], "自動和棋");
+  eq(find(/快棋比賽中，你第一次完成違例走法/).options[find(/快棋比賽中，你第一次完成違例走法/).answer], "1 分鐘");
+  eq(find(/15 分鐘，每步加 5 秒/).options[find(/15 分鐘，每步加 5 秒/).answer], "快棋");
+  ok(find(/chess\.com/) && find(/chess\.com/).answer === 1, "講明 App／chess.com 自動判和同實體比賽唔同");
+  for (const g of TRU.GROUPS) { ok(g.card.length >= 3 && g.card.length <= 5 && !CANTO11.test(g.card.join("") + g.title + g.desc), g.id + "：說明卡 " + g.card.length + " 點、書面語"); }
+  ok(TRU.GROUPS.find(g => g.id === "draw").card.some(p => p.includes("chess.com")), "和棋說明卡講明同 chess.com 唔同");
+  // 快棋定義計算（附錄 A.1）：時間 + 60 × 每步加秒，多於 10 分鐘而少於 60 分鐘
+  const rapid = (min, inc) => { const t = min + inc; return t > 10 && t < 60; };
+  eq([rapid(15, 5), rapid(50, 10), rapid(10, 0), rapid(25, 10)], [true, false, false, true], "15+5＝20 分鐘（快棋）；50+10＝60 分鐘（唔係快棋）");
+});
+test("讀譜／記譜資料：三級棋步全部係開局路線或 Lichess 謎題嘅真實棋步，chess.js 驗證合法；各級包含應有符號（高級真係有消除歧義、升變、吃過路兵）", () => {
+  const OPN = require(path.join(ROOT, "data/openings.js")).ROUTES.map(r => r.id);
+  const cnt = { 1: {}, 2: {}, 3: {} };
+  for (const lv of [1, 2, 3]) {
+    ok(NTD[lv].length >= (lv === 1 ? 20 : 40), "第 " + lv + " 級 " + NTD[lv].length + " 段");
+    for (const row of NTD[lv]) {
+      const s = NTL.parseSeg(row);
+      ok(s.src.kind === "opening" ? OPN.includes(s.src.id) : /^[A-Za-z0-9]{5}$/.test(s.src.id), "來源 " + s.src.kind + " " + s.src.id);
+      const g = new Chess(s.fen);
+      eq([s.ucis.length, s.sans.length, s.feats.length].every(n => n === s.ucis.length), true);
+      s.ucis.forEach((u, i) => {
+        const m = g.move(parse9(u));
+        eq(m.san, s.sans[i], "SAN 同 chess.js 一致");
+        const f = s.feats[i];
+        ["x", "+", "#", "O", "D", "P", "E"].forEach(ch => { if (f.includes(ch)) cnt[lv][ch] = (cnt[lv][ch] || 0) + 1; });
+        eq(f.includes("x"), !!m.captured); eq(f.includes("P"), !!m.promotion); eq(f.includes("E"), m.flags.includes("e"));
+        eq(f.includes("D"), /^[KQRBN][a-h1-8]{1,2}x?[a-h][1-8]/.test(m.san));
+        if (lv === 1) ok(!/[x+#=]|O-O/.test(m.san) && !f, "初級：普通走法 " + m.san);
+        if (lv === 2) ok(!/[DPE]/.test(f), "中級：冇消除歧義、升變、吃過路兵");
+      });
+      if (lv === 2) ok(s.feats.some(f => /[x+#O]/.test(f)), "中級每段都有吃子、將軍或易位");
+      if (lv === 3) ok(s.feats.some(f => /[DPE]/.test(f)), "高級每段都有消除歧義、升變或吃過路兵");
+    }
+  }
+  ok(cnt[2].x >= 50 && cnt[2]["+"] >= 30 && cnt[2].O >= 3, "中級：吃子 " + cnt[2].x + "、將軍 " + cnt[2]["+"] + "、易位 " + cnt[2].O);
+  ok(cnt[3].D >= 30 && cnt[3].P >= 30 && cnt[3].E >= 5, "高級：消除歧義 " + cnt[3].D + "、升變 " + cnt[3].P + "、吃過路兵 " + cnt[3].E + " 步");
+  ok(NTD[1].some(r => r[0] === "o") && NTD[2].some(r => r[0] === "o"), "初級、中級有開局路線");
+  // 每輪 10 步：中級一定有吃子同將軍；高級一定有消除歧義、升變、吃過路兵
+  let seed = 7; const rng = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
+  for (const lv of [1, 2, 3]) for (let t = 0; t < 60; t++) {
+    const parts = NTL.buildRound(NTD[lv].map(NTL.parseSeg), lv, rng), mv = NTL.roundMoves(parts), fs_ = mv.map(m => m.feat).join("");
+    eq(mv.length, 10, "每輪 10 步");
+    if (lv === 2) ok(fs_.includes("x") && fs_.includes("+"), "中級一輪有吃子同將軍");
+    if (lv === 3) ok(fs_.includes("D") && fs_.includes("P") && fs_.includes("E"), "高級一輪有消除歧義、升變、吃過路兵");
+    if (lv === 1) ok(!fs_, "初級一輪全部普通走法");
+  }
+  eq(NTL.numberedText("rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1", ["e4", "e5", "Nf3"]), "1.e4 e5 2.Nf3");
+  eq(NTL.numberedText("8/8/8/8/8/8/8/K6k b - - 0 23", ["Kg1", "Kb1", "Kh1"]), "23...Kg1 24.Kb1 Kh1", "黑方先走：23...");
+});
+test("記譜判斷（根據附錄 C）：一定要寫：棋子字母、到達格、兵吃子出發直行、消除歧義、升變棋子、易位；可以省略：x、+、#、e.p.、升變嘅「=」；寫咗嘅符號要啱", () => {
+  const S = "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1";
+  const nf3 = desc11(S, "Nf3");
+  eq(NTL.judge("Nf3", nf3).ok, true); eq(NTL.judge("Ng1f3", nf3).ok, true, "長寫法（C.8）"); eq(NTL.judge("Bf3", nf3).ok, false, "棋子字母錯");
+  eq(NTL.judge("Nf6", nf3).ok, false, "到達格錯"); eq(NTL.judge("Nxf3", nf3).ok, false, "冇吃子寫 x"); eq(NTL.judge("Nf3+", nf3).ok, false, "冇將軍寫 +"); eq(NTL.judge("Ngf3", nf3).ok, false, "唔需要嘅消除歧義");
+  const e4 = desc11(S, "e4");
+  eq([NTL.judge("e4", e4).ok, NTL.judge("e2e4", e4).ok, NTL.judge("Pe4", e4).ok, NTL.judge("e3", e4).ok], [true, true, false, false], "兵：e4、e2e4 啱；Pe4、e3 錯");
+  ok(NTL.judge("Pe4", e4).reason.includes("不用寫字母 P"));
+  // 兵吃子（C.9.3）：要寫出發直行；x 可以省略
+  const px = desc11("rnbqkbnr/ppp1pppp/8/3p4/4P3/8/PPPP1PPP/RNBQKBNR w KQkq d6 0 2", "exd5");
+  eq([NTL.judge("exd5", px).ok, NTL.judge("ed5", px).ok, NTL.judge("e4xd5", px).ok, NTL.judge("xd5", px).ok, NTL.judge("d5", px).ok], [true, true, true, false, false], "exd5／ed5／e4xd5 啱；xd5、d5 錯");
+  // 將軍、將死（C.13.4、C.13.5 可以省略）
+  const chk = desc11("4k3/8/8/8/8/8/8/R3K3 w Q - 0 1", "Ra8+");
+  eq([NTL.judge("Ra8+", chk).ok, NTL.judge("Ra8", chk).ok, NTL.judge("Ra8#", chk).ok], [true, true, false], "Ra8+、Ra8 啱；只係將軍寫 # 錯");
+  ok(NTL.judge("Ra8", chk).notes.some(n => n.includes("+ 可寫可不寫")), "省略 + 有說明");
+  const mate = desc11("6k1/5ppp/8/8/8/8/8/R5K1 w - - 0 1", "Ra8#");
+  eq([NTL.judge("Ra8#", mate).ok, NTL.judge("Ra8", mate).ok, NTL.judge("Ra8++", mate).ok, NTL.judge("Ra8+", mate).ok], [true, true, true, true], "將死：#、++、+、唔寫都接受");
+  // 吃子 x（C.9、C.13.3 可以省略）
+  const cap = desc11("4k3/8/8/3p4/8/8/8/3QK3 w - - 0 1", "Qxd5");
+  eq([NTL.judge("Qxd5", cap).ok, NTL.judge("Qd5", cap).ok, NTL.judge("Qd1xd5", cap).ok, NTL.judge("Qd1d5", cap).ok], [true, true, true, true]);
+  ok(NTL.judge("Qd5", cap).notes.some(n => n.includes("x 可寫可不寫")));
+  // 易位（C.13.1、C.13.2）：0-0 或 O-O
+  const oo = desc11("r3k2r/8/8/8/8/8/8/R3K2R w KQkq - 0 1", "O-O");
+  eq([NTL.judge("O-O", oo).ok, NTL.judge("0-0", oo).ok, NTL.judge("O-O-O", oo).ok, NTL.judge("Kg1", oo).ok, NTL.judge("Ke1g1", oo).ok], [true, true, false, false, false]);
+  const ooo = desc11("r3k2r/8/8/8/8/8/8/R3K2R b KQkq - 0 1", "O-O-O");
+  eq([NTL.judge("O-O-O", ooo).ok, NTL.judge("0-0-0", ooo).ok, NTL.judge("O-O", ooo).ok], [true, true, false]);
+  // 升變（C.11：d8Q；chess.js 寫 d8=Q）：要寫新棋子，「=」可寫可不寫
+  const pro = desc11("8/3P4/8/8/8/8/k7/4K3 w - - 0 1", "d8=Q");
+  eq([NTL.judge("d8=Q", pro).ok, NTL.judge("d8Q", pro).ok, NTL.judge("d8", pro).ok, NTL.judge("d8=N", pro).ok, NTL.judge("d7d8Q", pro).ok], [true, true, false, false, true]);
+  const proC = desc11("2r5/3P4/8/8/8/8/k7/4K3 w - - 0 1", "dxc8=Q");
+  eq([NTL.judge("dxc8=Q", proC).ok, NTL.judge("dc8Q", proC).ok, NTL.judge("xc8=Q", proC).ok], [true, true, false]);
+  // 吃過路兵（e.p. 可以省略）
+  const ep = desc11("4k3/8/8/3pP3/8/8/8/4K3 w - d6 0 1", "exd6");
+  eq([NTL.judge("exd6", ep).ok, NTL.judge("exd6e.p.", ep).ok, NTL.judge("ed6", ep).ok, ep.ep], [true, true, true, true]);
+  // 消除歧義（C.10，用附錄 C 嘅例子）
+  const k1 = desc11("4k3/8/8/8/8/8/8/4N1NK w - - 0 1", "Ngf3");          // 馬喺 g1、e1：同一橫行 → 寫出發直行
+  eq([NTL.judge("Ngf3", k1).ok, NTL.judge("Nf3", k1).ok, NTL.judge("Nef3", k1).ok, NTL.judge("N1f3", k1).ok, NTL.judge("Ng1f3", k1).ok], [true, false, false, false, true], "g1、e1：Ngf3 啱；Nf3 漏寫；Nef3 錯馬；N1f3 分辨唔到");
+  ok(NTL.judge("Nf3", k1).reason.includes("消除歧義"));
+  const k2 = desc11("4k3/8/8/6N1/8/8/8/6NK w - - 0 1", "N5f3");          // 馬喺 g5、g1：同一直行 → 寫出發橫行
+  eq([NTL.judge("N5f3", k2).ok, NTL.judge("Ngf3", k2).ok, NTL.judge("Nf3", k2).ok, NTL.judge("N1f3", k2).ok], [true, false, false, false]);
+  const k3 = desc11("4k3/8/8/8/3N4/8/7N/7K w - - 0 1", "Nhf3");          // 馬喺 h2、d4：直行、橫行都唔同 → 首選直行（C.10.3），寫橫行亦接受
+  eq([NTL.judge("Nhf3", k3).ok, NTL.judge("N2f3", k3).ok, NTL.judge("Ndf3", k3).ok, NTL.judge("Nf3", k3).ok, NTL.judge("Nhxf3", k3).ok], [true, true, false, false, false], "Nhf3（首選）、N2f3 都啱；Ndf3 錯馬；冇吃子寫 x 錯");
+  const k4 = desc11("4k3/8/8/8/8/5p2/8/4N1NK w - - 0 1", "Ngxf3");       // 吃子時：Ngxf3 或 Ngf3（x 可以省略）
+  eq([NTL.judge("Ngxf3", k4).ok, NTL.judge("Ngf3", k4).ok, NTL.judge("Nxf3", k4).ok], [true, true, false]);
+  eq(NTL.judge("", nf3).ok, false); eq(NTL.judge("Zz9", nf3).ok, false);
+  eq(NTL.judge("Nf3", nf3).standard, "Nf3", "答完顯示標準寫法");
+  // 原始碼寫明根據附錄 C 嘅判斷規則
+  const src = fs.readFileSync(path.join(ROOT, "js/notation-logic.js"), "utf8");
+  ok(src.includes("C.13.3–C.13.6") && src.includes("C.10") && src.includes("C.11") && src.includes("C.9.3"), "判斷規則註明附錄 C 條文");
+});
+test("記譜：全部題目嘅標準寫法同可省略寫法都判啱；選擇題 4 個選項、3 個錯誤選項（常見錯誤）一定判錯而且唔同", () => {
+  let n = 0;
+  const kinds = {};
+  for (const lv of [1, 2, 3]) for (const row of NTD[lv]) {
+    const s = NTL.parseSeg(row), g = new Chess(s.fen);
+    for (const u of s.ucis) {
+      const legal = g.moves({ verbose: true }), m = g.move(parse9(u)), d = NTL.describe(m, legal);
+      n++;
+      eq(NTL.judge(d.san, d).ok, true, "標準寫法 " + d.san);
+      eq(NTL.judge(d.san.replace(/[+#]$/, "").replace("x", "").replace("=", ""), d).ok, true, "省略 x、+、#、= 都啱：" + d.san);
+      const ds = NTL.distractors(d, Math.random, 3);
+      eq(ds.length, 3, d.san + "：3 個錯誤選項");
+      ds.forEach(x => { ok(!NTL.judge(x.text, d).ok && x.text !== d.san, "錯誤選項確實錯：" + x.text + "（標準 " + d.san + "）"); kinds[x.kind] = (kinds[x.kind] || 0) + 1; });
+      eq(new Set(ds.map(x => x.text)).size, 3);
+      const c = NTL.choiceOptions(d, Math.random);
+      ok(c.options.length === 4 && c.options[c.answer] === d.san && new Set(c.options).size === 4, "4 個選項，答案係標準寫法");
+    }
+  }
+  ok(n > 1000, "驗證咗 " + n + " 步");
+  for (const k of ["棋子字母錯", "漏寫消除歧義", "兵寫了字母 P", "兵吃子漏寫出發直行", "升變漏寫新棋子", "沒有吃子卻寫了 x", "沒有將軍卻寫了 +"]) ok(kinds[k] > 0, "有「" + k + "」類錯誤選項（" + kinds[k] + "）");
+  ok(!kinds["漏寫 x"] && !kinds["漏寫 +"], "唔用「漏寫 x／+」做錯誤選項（附錄 C 話可以省略）");
+});
+test("記譜鍵盤、成績、白名單同備份、小練習計數、首頁入口（真數字）、頁面規則同書面語", () => {
+  const flat = [].concat(...NTL.KEY_ROWS);
+  for (const k of ["K", "Q", "R", "B", "N", "a", "b", "c", "d", "e", "f", "g", "h", "1", "2", "3", "4", "5", "6", "7", "8", "x", "+", "#", "=", "O-O", "O-O-O", "⌫"]) ok(flat.includes(k), "鍵盤有 " + k);
+  eq(flat.length, 28);
+  let t = [];
+  for (const k of ["N", "b", "d", "2"]) t = NTL.pressKey(t, k);
+  eq(NTL.keyText(t), "Nbd2");
+  const t2 = NTL.pressKey(t, "⌫"); eq([NTL.keyText(t2), NTL.keyText(t)], ["Nbd", "Nbd2"], "刪除最後一個鍵，唔改動原本");
+  eq(NTL.keyText(NTL.pressKey(NTL.pressKey([], "O-O-O"), "+")), "O-O-O+"); eq(NTL.pressKey(["O-O"], "⌫"), [], "易位鍵一次刪除");
+  let long = []; for (let i = 0; i < 20; i++) long = NTL.pressKey(long, "a"); ok(NTL.keyText(long).length <= 13, "輸入長度有上限");
+  // 成績
+  const ids = ["rules-touch", "rules-clock", "rules-illegal", "rules-score", "rules-draw"].concat(NTL.RECORD_IDS);
+  eq(TRU.GROUPS.map(g => "rules-" + g.id), ids.slice(0, 5));
+  for (const id of ids) { ok(State.RECORD_IDS.includes(id), id + " 喺白名單"); eq(State.defaultState().records[id], { best: 0, plays: 0 }); }
+  eq([NTL.readRecordId(3), NTL.writeRecordId("keys", 2)], ["read-3", "write-keys-2"]);
+  let st = State.defaultState();
+  st = State.recordResult(st, "rules-draw", 3); st = State.recordResult(st, "rules-draw", 5); st = State.recordResult(st, "rules-draw", 4);
+  st = State.recordResult(st, "read-2", 8); st = State.recordResult(st, "write-keys-3", 9);
+  eq([st.records["rules-draw"], st.records["read-2"], st.records["write-keys-3"]], [{ best: 5, plays: 3 }, { best: 8, plays: 1 }, { best: 9, plays: 1 }], "最佳成績取最高");
+  const back = State.parseBackup(State.exportBackup(st));
+  for (const id of ids) eq(back.records[id], st.records[id], id + " 備份往返");
+  const dirty = State.normalizeState({ records: { "read-1": { best: 7.6, plays: "2" }, "read-9": { best: 3, plays: 1 } } });
+  eq(dirty.records["read-1"], { best: 8, plays: 2 }); ok(!("read-9" in dirty.records), "未登記項目刪走");
+  // 頁面
+  const src = fs.readFileSync(path.join(ROOT, "js/tournament.js"), "utf8"), html = fs.readFileSync(path.join(ROOT, "tournament.html"), "utf8");
+  eq((src.match(/CO\.Activity\.log\("mini"\)/g) || []).length, 3, "完成一組規則小測、一輪讀譜、一輪記譜：三處都計入小練習");
+  ok(src.includes('"應該走 " + p.seg.sans[idx] + "（綠色箭頭）') && src.includes("board.undo()") && src.includes('brush: "green"'), "讀譜走錯：即時提示、撤回、綠色箭頭");
+  ok(src.includes("NL.choiceOptions(d, Math.random)") && src.includes("NL.judge(text, d)") && src.includes("標準寫法："), "記譜：選擇同鍵盤都用同一套判斷，答完顯示標準寫法");
+  ok(src.includes("board.play(parse(mv.uci)") && src.includes("再看一次"), "記譜：App 喺棋盤上走一步（有動畫），可以再看一次");
+  ok(["data/tournament-rules.js", "data/notation.js", "js/notation-logic.js", "js/tournament.js", "js/activity.js", "js/speed.js"].every(f => html.includes(f)), "tournament.html 引用檔案齊全");
+  ok(!CANTO11.test(noComments11(src) + html + noComments11(fs.readFileSync(path.join(ROOT, "js/notation-logic.js"), "utf8"))), "比賽準備畫面文字用書面語");
+  ok(!/law|quote|條文/.test(noComments11(src)), "App 畫面唔顯示條文編號");
+  const css = fs.readFileSync(path.join(ROOT, "css/board.css"), "utf8");
+  ok(/\.kbd-row \.kbd-key \{[^}]*min-height: 52px/.test(css), "鍵盤按鍵觸控範圍 >= 44px");
+  // 首頁入口
+  const mods = require(path.join(ROOT, "js/modules.js")), home = fs.readFileSync(path.join(ROOT, "js/home.js"), "utf8");
+  const m = mods.find(x => x.href === "tournament.html");
+  ok(m && m.name.startsWith("比賽準備") && m.dynamicSub === "tournament", "首頁有「比賽準備」入口");
+  ok(home.includes('"規則小測最佳 " + sumRec("rules-", "best") + " / 25・讀譜 " + sumRec("read-", "plays") + " 次・記譜 " + sumRec("write-", "plays") + " 次"'), "入口顯示規則小測最佳成績、讀譜同記譜完成次數（由紀錄計出）");
+  const st2 = State.defaultState(), dd = new Date(2026, 11, 5, 12, 0, 0);
+  DAILY.apply(st2, "mini", {}, dd); eq(DAILY.status(st2, dd).items.find(i => i.id === "mini").ok, true, "小練習打勾");
 });
 
 /* ---------- 執行 ---------- */

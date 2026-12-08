@@ -25,6 +25,7 @@
     log: svg('<rect x="9" y="5" width="30" height="38" rx="5"/><path d="M16 15h16M16 23h16M16 31h9"/><path d="M33 31v10l3-2.5 3 2.5V31" />'),
     check: svg('<path d="M10 25l9 9 19-20" stroke-width="5"/>'),
     spark: svg('<path d="M24 4c2 9 4 12 12 14-8 2-10 5-12 14-2-9-4-12-12-14 8-2 10-5 12-14z"/><path d="M36 30c1 4 2 6 6 7-4 1-5 3-6 7-1-4-2-6-6-7 4-1 5-3 6-7z" stroke-width="2.6"/>'),
+    trophy: svg('<path d="M15 7h18v9a9 9 0 0 1-18 0z"/><path d="M15 10H8c0 7 3 10 8 10M33 10h7c0 7-3 10-8 10"/><path d="M24 25v8M17 41h14M19 33h10v8H19z"/>'),
     pawn: svg('<circle cx="24" cy="12" r="6"/><path d="M18 21h12M20 21c0 6-2 9-6 12h20c-4-3-6-6-6-12M12 40h24" />'),
     undo: svg('<path d="M14 18H30a9 9 0 0 1 0 18H18"/><path d="M20 10l-8 8 8 8"/>'),
     bulb: svg('<path d="M17 33c0-3-5-6-5-12a12 12 0 0 1 24 0c0 6-5 9-5 12z"/><path d="M18 39h12"/>'),

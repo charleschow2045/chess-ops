@@ -59,6 +59,7 @@ async function bookPuzzles() {
 
 /* ---------- 首頁 ---------- */
 function home() {
+  dropStreakBoard();
   const s = ST.loadState().puzzles;
   const mine = ST.loadState().mygames.puzzles;
   stage.textContent = "";
@@ -265,8 +266,13 @@ async function streakRun() {
   }
 }
 
+/* 連勝：離開一題之前先銷毀棋盤（棋盤元素被移走之後，Chessground 再畫箭頭會喺 console 出 NaN 錯誤） */
+let streakBoard = null;
+function dropStreakBoard() { if (streakBoard) { try { streakBoard.destroy(); } catch (e) { /* 忽略 */ } streakBoard = null; } }
+
 function runStreakPuzzle(p, ctx) {
   return new Promise(resolve => {
+    dropStreakBoard();
     stage.textContent = "";
     const moves = p.moves;
     const playerColor = new Chess(p.fen).turn() === "w" ? "black" : "white";
@@ -281,7 +287,7 @@ function runStreakPuzzle(p, ctx) {
     const nextBtn = el("button", { class: "btn primary hidden", type: "button", id: "next", text: "看結果" });
     stage.append(head, status, wrap, fb, el("div", { class: "btn-row" }, [skipBtn, nextBtn]));
 
-    const board = createBoard(wrap, {
+    const board = streakBoard = createBoard(wrap, {
       fen: p.fen, orientation: playerColor, interactive: false, promotion: "ask",
       onMove(move) {
         if (auto || finished) return;
@@ -352,6 +358,7 @@ function runStreakPuzzle(p, ctx) {
 }
 
 function streakSummary(o) {
+  dropStreakBoard();
   const s = ST.loadState().puzzles;
   const isNew = PL.streakBest(o.prevBest, o.wins).isNew;
   stage.textContent = "";
@@ -366,7 +373,7 @@ function streakSummary(o) {
   if (o.last) {
     stage.append(el("p", { id: "streak-answer", text: "最後一題的正確走法是 " + san + "（綠色箭頭）。" }), wrap);
     const orientation = new Chess(o.last.fen).turn() === "w" ? "white" : "black";
-    const b = createBoard(wrap, { fen: o.last.fen, orientation, interactive: false });
+    const b = streakBoard = createBoard(wrap, { fen: o.last.fen, orientation, interactive: false });
     b.setShapes([{ orig: o.last.expected.slice(0, 2), dest: o.last.expected.slice(2, 4), brush: "green" }]);
   }
   stage.append(el("div", { class: "btn-row" }, [
