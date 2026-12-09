@@ -70,12 +70,13 @@
       ]
     },
     {
-      id: "illegal", title: "違例走法和超時", desc: "第一次違例對方加時間、第二次判負；快棋加 1 分鐘；超時判負，但對方無法將死就判和",
+      id: "illegal", title: "違例走法和超時", desc: "第一次違例對方加時間、第二次判負；快棋加 1 分鐘，而且要在自己走下一步之前提出；超時判負，但對方無法將死就判和",
       card: [
         "違例走法（已經按鐘）：先恢復到違例之前的局面。",
         "同一盤棋第一次違例，對方加 2 分鐘；第二次違例就判負。",
         "快棋比賽中，這類處罰的加時是 1 分鐘，不是 2 分鐘。",
-        "時間用完就判負；但如果對方無論怎樣走都不可能將死你，就判和。"
+        "時間用完就判負；但如果對方無論怎樣走都不可能將死你，就判和。",
+        "在大部分學界快棋賽，如果裁判沒有看到對手走了違例步，你要在自己走下一步之前舉手告訴裁判；你走了下一步，違例步就算數。"
       ],
       questions: [
         { type: "mc3", q: "一般（慢棋）比賽中，你第一次完成違例走法（已經按鐘），裁判會怎樣處理？",
@@ -88,7 +89,7 @@
           law: "7.5.5", quote: "for the second completed illegal move by the same player the arbiter shall declare the game lost by this player. However, the game is drawn if the position is such that the opponent cannot checkmate the player’s king by any possible series of legal moves." },
         { type: "mc3", q: "快棋比賽中，你第一次完成違例走法，對方會加多少時間？",
           options: ["不會加時間", "2 分鐘", "1 分鐘"], answer: 2,
-          explain: "快棋比賽中，第 7 條和第 9 條提到的處罰改為 1 分鐘，不是 2 分鐘。",
+          explain: "快棋比賽中，違例走法的處罰改為 1 分鐘，不是 2 分鐘。",
           law: "A.3", quote: "The penalties mentioned in Articles 7 and 9 of the Competitive Rules of Play shall be one minute instead of two minutes." },
         { type: "scene", q: "你的時間用完了，對方只剩下王。結果會怎樣？",
           options: ["你判負", "和棋", "你勝出"], answer: 1,
@@ -96,7 +97,15 @@
           law: "6.9", quote: "if a player does not complete the prescribed number of moves in the allotted time, the game is lost by that player. However, the game is drawn if the position is such that the opponent cannot checkmate the player’s king by any possible series of legal moves." },
         { type: "tf", q: "你的時間用完了，對方還有王、車和幾枚兵。你會判負。", options: TF, answer: 0,
           explain: "時間用完就判負；對方有車，有可能將死你，所以不會判和。",
-          law: "6.9", quote: "if a player does not complete the prescribed number of moves in the allotted time, the game is lost by that player." }
+          law: "6.9", quote: "if a player does not complete the prescribed number of moves in the allotted time, the game is lost by that player." },
+        { type: "scene", q: "快棋賽中，對手走了違例步，裁判沒有看到。你已經走了下一步，還可以提出嗎？",
+          options: ["可以，隨時都可以提出", "不可以，違例步已經算數，比賽繼續", "可以，但只限比賽結束之前"], answer: 1,
+          explain: "對手走了違例步之後，你要在自己走下一步之前提出；你走了下一步，違例步就算數，比賽繼續。",
+          law: "A.5.2", quote: "If the opponent does not claim and the arbiter does not intervene, the illegal move shall stand and the game shall continue. Once the opponent has made his/her next move, an illegal move cannot be corrected unless this is agreed by the players without intervention of the arbiter." },
+        { type: "scene", q: "快棋賽中，一名裁判要看很多盤棋。對手走了違例步，裁判沒有看到，而你還沒有走下一步。你應該怎樣做？",
+          options: ["先走下一步，再告訴裁判", "舉手告訴裁判，要在自己走下一步之前提出", "不用理會，裁判一定會發現"], answer: 1,
+          explain: "裁判沒有介入時，你有權提出，但只限在自己走下一步之前。",
+          law: "A.5.2", quote: "If the arbiter does not intervene, the opponent is entitled to claim, provided the opponent has not made his/her next move." }
       ]
     },
     {

@@ -1,5 +1,7 @@
 /*
  * 對電腦下棋（play.html）
+ *  - 模擬比賽（第 12 階段，play.html?tn=1；設定喺 tournament.html）：每輪一局計時對局，對手級別／顏色由 js/tournament-sim.js 決定；
+ *    唔可以悔棋、提示、教練模式；三次重複同 50 步要自己「申請和棋」，五次重複同 75 步自動和棋；完咗記入 state.tournament，返去積分表。
  *  - 開局設定 → 對局（悔棋、提示、認輸、自動保存／繼續上一局）→ 結束（原因）→ 升級／降級提示 → 賽後檢討
  *  - 電腦出棋：js/pickmove.js（級別 1–8），經 js/engine-manager.js（自動重新載入、失敗退回隨機步）
  *  - 規則數字（悔棋／提示次數、升降級條件）同引擎設定喺 js/config.js
@@ -10,6 +12,7 @@ import { runRetry } from "./review-retry.js";
 
 const CO = window.ChessOps;
 const { el } = CO.Util;
+const TS = CO.TournamentSim;
 const PLG = CO.PlayLogic, RV = CO.ReviewLogic, CFG = CO.Config, ST = CO.State, Dialog = CO.Dialog, CK = CO.ClockLogic, RT = CO.RetryLogic;
 const $ = id => document.getElementById(id);
 const stage = $("stage"), engineBox = $("engine-box"), backLink = $("back");
@@ -84,8 +87,8 @@ function showSetup() {
   const cur = s.play.current;
   if (cur && cur.moves.length) {
     stage.append(el("div", { class: "card", id: "resume-card", style: "margin-bottom:14px" }, [
-      el("b", { text: "有一局未完成" }),
-      el("p", { class: "muted", text: "第 " + cur.level + " 級・你執" + (cur.color === "w" ? "白" : "黑") + "・已走 " + cur.moves.length + " 個半步" + (cur.clock ? "・" + CK.optionOf(cur.clock.id).label : "") + (cur.coach ? "・教練模式" : "") }),
+      el("b", { text: cur.tn ? "模擬比賽有一局未完成" : "有一局未完成" }),
+      el("p", { class: "muted", text: (cur.tn ? "模擬比賽第 " + (getS().tournament.current ? getS().tournament.current.results.length + 1 : "?") + " 輪・" : "") + "第 " + cur.level + " 級・你執" + (cur.color === "w" ? "白" : "黑") + "・已走 " + cur.moves.length + " 個半步" + (cur.clock ? "・" + CK.optionOf(cur.clock.id).label : "") + (cur.coach ? "・教練模式" : "") }),
       el("div", { class: "btn-row" }, [
         el("button", { class: "btn primary", id: "resume", type: "button", text: "繼續上一局", onclick: () => startGame(Object.assign({}, cur, { resume: true })) }),
         el("button", { class: "btn", type: "button", text: "放棄這局", async onclick() {
@@ -138,8 +141,11 @@ function startGame(init) {
   G.coach = !G.timed && G.coach === true;                                       // 教練模式只限無限時對局
   G.ck = null; G.paused = false; G.coaching = false; G.pre = null; G.lastSave = 0;
   G.over = false; G.thinking = false; G.busy = false; G.token = 0; G.lastText = null;   // lastText＝電腦上一步嘅文字（「電腦走了 Nf6（g8 → f6）」），玩家走下一步先清走
-  update(s => { s.playLevel = G.level; });
-  backLink.href = "play.html"; backLink.textContent = "‹ 離開";
+  G.tn = init.tn === true;                                                     // 模擬比賽嘅一局
+  if (!G.tn) update(s => { s.playLevel = G.level; });                           // 模擬比賽對手級別唔會改動玩家目前級別
+  const tnEv = G.tn ? getS().tournament.current : null, tnRound = tnEv ? TS.nextRound(tnEv) : null;
+  if (G.tn && !tnRound) { location.replace("tournament.html#sim"); return; }
+  backLink.href = G.tn ? "tournament.html#sim" : "play.html"; backLink.textContent = G.tn ? "‹ 離開（稍後可以繼續）" : "‹ 離開";
   stage.textContent = "";
   mgr.ensure().catch(() => {});
 
@@ -160,9 +166,10 @@ function startGame(init) {
   const useReminder = getS().settings.threeReminder;
   const reminder = el("div", { class: "reminder dim", id: "reminder" }, [remText, remBtn]);
   const resignBtn = el("button", { class: "btn danger", id: "resign", type: "button", text: "認輸", onclick: doResign });
-  btnRow.append(undoBtn, hintBtn, resignBtn);
+  const claimBtn = el("button", { class: "btn primary hidden", id: "claim-draw", type: "button", text: "申請和棋", onclick: doClaim });
+  if (G.tn) btnRow.append(claimBtn, resignBtn); else btnRow.append(undoBtn, hintBtn, resignBtn);
   stage.append(
-    el("div", { class: "player-row" }, [el("span", { class: "who", text: "電腦" }), el("span", { class: "lvl-badge", text: "第 " + G.level + " 級" }), oppCaps, ...(G.timed ? [clockOpp] : [])]),
+    el("div", { class: "player-row" }, [el("span", { class: "who", text: G.tn ? tnRound.name : "電腦" }), el("span", { class: "lvl-badge", text: (G.tn ? "第 " + tnRound.no + " / " + tnEv.rounds + " 輪・" : "") + "第 " + G.level + " 級" }), oppCaps, ...(G.timed ? [clockOpp] : [])]),
     status, ...(useReminder ? [reminder] : []), wrap,
     el("div", { class: "player-row" }, [el("span", { class: "who", text: "你（" + sideName(G.color) + "）" }), meCaps, ...(G.timed ? [clockMe] : [])]),
     fb, endBox, btnRow, movesBox);
@@ -187,7 +194,7 @@ function startGame(init) {
     update(s => {
       const moves = history().map(uciOf);
       if (G.ck && !G.over) CK.tick(G.ck, Date.now());
-      s.play.current = G.over || !moves.length ? null : { level: G.level, color: G.color, moves, undos: G.undos, hints: G.hints, usedUndo: G.usedUndo, usedHint: G.usedHint, coach: G.coach, clock: G.ck ? CK.snapshot(G.ck) : null };
+      s.play.current = G.over || !moves.length ? null : { level: G.level, color: G.color, moves, undos: G.undos, hints: G.hints, usedUndo: G.usedUndo, usedHint: G.usedHint, coach: G.coach, tn: G.tn, clock: G.ck ? CK.snapshot(G.ck) : null };
     });
   }
 
@@ -228,6 +235,14 @@ function startGame(init) {
     undoBtn.disabled = G.timed || G.over || G.thinking || G.busy || G.coaching || !PLG.canUndo(g, G.color, G.undos);
     hintBtn.disabled = G.timed || G.over || G.thinking || G.busy || G.coaching || !PLG.canHint(g, G.color, G.hints);
     resignBtn.disabled = G.over || G.coaching;
+    const co = G.tn && !G.over && !G.thinking && !G.coaching ? TS.claimOption(Chess, history().map(uciOf), g.turn(), G.color) : null;      // 三次重複／50 步：要玩家自己申請
+    claimBtn.classList.toggle("hidden", !co);
+    if (co) { claimBtn.textContent = co.label; claimBtn.dataset.reason = co.reason; }
+  }
+  function doClaim() {
+    if (G.over || !G.tn) return;
+    const co = TS.claimOption(Chess, history().map(uciOf), board.game.turn(), G.color);
+    if (co) finishGame({ over: true, result: "draw", reason: co.reason, text: co.text });
   }
 
   function afterMove(move) {
@@ -236,7 +251,7 @@ function startGame(init) {
     const prevText = G.lastText;
     G.lastText = move && move.color !== G.color ? CO.Speed.describeMove(move, "電腦") : null;
     board.clearShapes();
-    const end = PLG.endState(board.game);
+    const end = G.tn ? TS.endState(Chess, board.game, history().map(uciOf)) : PLG.endState(board.game);     // 模擬比賽：三次重複、50 步唔會自動和棋
     if (end.over) { refresh(); finishGame(end); return; }
     saveCurrent(); refresh(); paintClocks();
     if (board.game.turn() !== G.color) {
@@ -377,7 +392,7 @@ function startGame(init) {
     let t;
     if (end.reason === "checkmate") t = outcome === "win" ? "將死 Checkmate：你將死了電腦。" : "將死 Checkmate：你被電腦將死了。";
     else if (end.reason === "resign") t = "你認輸了。";
-    else if (end.reason === "timeout") t = end.text;
+    else if (end.reason === "timeout" || (G.tn && ["threefold", "fifty", "fivefold", "move75"].includes(end.reason))) t = end.text + "。";
     else t = PLG.REASON_TEXT[end.reason] + "。";
     if (G.coach) t += "（教練模式對局，不計入「連贏」。）";
     else if (outcome === "win" && !clean) t += "（這局用過悔棋或提示，不計入「連贏」。）";
@@ -401,13 +416,20 @@ function startGame(init) {
       s.play.recent.unshift({ date: todayStr(), level: G.level, color: G.color, result: outcome, reason: end.reason, pgn, blunders: null, plies: ucis.length, coach: G.coach, clock: G.timed ? G.ck.id : "none" });
       s.play.recent = s.play.recent.slice(0, CFG.PLAY.recentGames);
       if (prog.levelUp) s.playLevel = prog.newLevel;
+      if (G.tn && s.tournament.current && !TS.isFinished(s.tournament.current)) s.tournament.current = TS.addResult(s.tournament.current, { result: outcome, reason: end.reason, pgn, plies: ucis.length });     // 記入模擬比賽（唔影響其他紀錄）
     });
     CO.Activity.log("play", { result: outcome });
     refresh(); board.feedback(outcome === "win");
     CO.Feedback.show(fb, { ok: outcome === "win", title: outcome === "win" ? "你贏了！" : outcome === "loss" ? "你輸了" : "和棋", text: endDetail(end, outcome, clean) });
     endBox.textContent = "";
     if (G.coach) endBox.append(el("p", { class: "muted", id: "coach-note", text: "教練模式對局：勝負照常記錄，但不計入「連贏 3 局升級」。" }));
-    endBox.append(el("div", { class: "btn-row" }, [
+    const tnBack = () => { location.href = "tournament.html#sim"; };
+    const tnDone = G.tn ? getS().tournament.current : null, tnIdx = tnDone ? tnDone.results.length - 1 : -1;
+    if (G.tn) endBox.append(el("div", { class: "btn-row" }, [
+      el("a", { class: "btn primary", id: "to-standings", href: "tournament.html#sim", text: tnDone && tnDone.results.length >= tnDone.rounds ? "查看總結" : "積分表（下一輪）" }),
+      el("button", { class: "btn", id: "review", type: "button", text: "檢討（不影響比賽進度）", onclick: () => startReview({ ucis, color: G.color, level: G.level, idx: 0, back: tnBack, tnRound: tnIdx }) }),
+      el("button", { class: "btn", type: "button", text: "複製 PGN", onclick: () => copyPgn(pgn) })]));
+    else endBox.append(el("div", { class: "btn-row" }, [
       el("button", { class: "btn primary", id: "review", type: "button", text: "檢討", onclick: () => startReview({ ucis, color: G.color, level: G.level, idx: 0, back: showSetup }) }),
       el("button", { class: "btn", id: "again", type: "button", text: "再玩一局", onclick: () => startGame({ level: getS().playLevel, color: G.color, moves: [], clockId: G.timed ? G.ck.id : "none", coach: G.coach }) }),
       el("button", { class: "btn", type: "button", text: "複製 PGN", onclick: () => copyPgn(pgn) }),
@@ -460,7 +482,10 @@ async function startReview(info) {
     return;
   }
   if (cancelled || res.cancelled) return;
-  update(s => { if (s.play.recent[info.idx]) s.play.recent[info.idx].blunders = res.summary.counts.blunder; });
+  update(s => {
+    if (s.play.recent[info.idx]) s.play.recent[info.idx].blunders = res.summary.counts.blunder;
+    if (info.tnRound !== undefined && s.tournament.current && s.tournament.current.results[info.tnRound]) s.tournament.current.results[info.tnRound].blunders = res.summary.counts.blunder;     // 模擬比賽：記低呢局嘅大錯數目
+  });
   const items = RT.pickItems(res.moves);
   if (items.length) runRetry({ stage, mgr, items, color: info.color, date: todayStr(), onDone: () => showReviewResult(info, res, back) });      // 先自己再想一次，再去完整檢討
   else showReviewResult(info, res, back);
@@ -504,4 +529,12 @@ function showReviewPosition(info, res, items, i, back) {
   window.__chessopsReview = { board };
 }
 
-showSetup();
+/* 模擬比賽（play.html?tn=1）：由 tournament.html 嘅「開始第 N 輪」進入；有未完成嘅一局就恢復（先暫停），否則開始新一輪 */
+function startTournamentRound() {
+  const s = getS(), ev = s.tournament.current;
+  if (!ev || TS.isFinished(ev)) { location.replace("tournament.html#sim"); return; }
+  if (s.play.current && s.play.current.tn) { startGame(Object.assign({}, s.play.current, { resume: true })); return; }
+  const nr = TS.nextRound(ev);
+  startGame({ level: nr.level, color: nr.color, moves: [], clockId: ev.clock, coach: false, tn: true });
+}
+if (new URLSearchParams(location.search).get("tn") === "1") startTournamentRound(); else showSetup();

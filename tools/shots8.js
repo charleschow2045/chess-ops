@@ -52,8 +52,8 @@ const startGame = async (page, level) => { await page.locator("button[data-level
 
   await scenario(browser, "開局設定：時間、教練模式、記住上次選擇", stateWith(() => {}), async page => {
     await page.goto(BASE + "play.html"); await page.waitForSelector("#start");
-    ok(await page.locator("[data-clock]").count() === 4, "時間有 4 個選項");
-    ok((await page.locator("[data-clock]").allTextContents()).join("|") === "無限時|30 分鐘|15 分鐘 + 每步加 10 秒|10 分鐘 + 每步加 5 秒", "選項文字：" + (await page.locator("[data-clock]").allTextContents()).join("｜"));
+    ok(await page.locator("[data-clock]").count() === 6, "時間有 6 個選項（第 12 階段新增 15+5、50+10）");
+    ok((await page.locator("[data-clock]").allTextContents()).join("|") === "無限時|30 分鐘|15 分鐘 + 每步加 10 秒|10 分鐘 + 每步加 5 秒|15 分鐘 + 每步加 5 秒（全港校際快棋賽）|50 分鐘 + 每步加 10 秒（香港青少年錦標賽）", "選項文字：" + (await page.locator("[data-clock]").allTextContents()).join("｜"));
     ok((await page.locator("[data-clock='none']").getAttribute("aria-pressed")) === "true", "預設：無限時");
     ok(!(await page.locator("#coach-toggle").isChecked()) && !(await page.locator("#coach-toggle").isDisabled()), "教練模式預設關閉（無限時可以選）");
     await shot(page, "01-setup-default");

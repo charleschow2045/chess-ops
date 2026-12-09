@@ -71,6 +71,15 @@ cg-board square.last-move { background-color: rgba(250, 196, 20, .72); box-shado
 .seg-row { display: flex; flex-wrap: wrap; gap: 10px; margin: 8px 0 14px; }
 .seg-row .btn { flex: 1 1 140px; min-height: 48px; border: 2px solid transparent; }
 .seg-row .btn[aria-pressed="true"] { border-color: var(--accent); background: var(--accent); color: var(--accent-fg); }
+/* 模擬比賽積分表 */
+.st-table { display: grid; gap: 6px; margin: 8px 0; }
+.st-row { display: grid; grid-template-columns: 44px 1.3fr 1fr 0.9fr 0.9fr 1fr; gap: 6px; align-items: center; padding: 8px 10px; border-radius: var(--radius-sm); background: var(--surface); font-size: 16px; line-height: 1.3; }
+.st-row.st-head { background: transparent; color: var(--muted); font-size: 14px; font-weight: 700; padding-top: 0; padding-bottom: 0; }
+.st-row.next { border: 2px dashed var(--line); background: transparent; }
+.st-res { font-weight: 800; }
+.st-res.win { color: var(--ok); }
+.st-res.loss { color: var(--danger-fg); }
+.st-res.draw { color: var(--gold); }
 /* 比賽準備（tournament.html）：記譜行、記譜鍵盤 */
 .nota { display: flex; flex-wrap: wrap; gap: 6px 10px; font-size: 20px; font-weight: 700; line-height: 1.5; }
 .nota-mv { padding: 2px 8px; border-radius: 8px; border: 2px solid transparent; }

@@ -91,6 +91,11 @@ const turnMe = (page, t) => page.waitForFunction(() => { const s = document.quer
     await p.locator("button:has-text('開始對局')").click(); await p.waitForSelector("cg-board"); await turnMe(p);
     await move(p, "e2", "e4"); await turnMe(p); ok(/^電腦走了 /.test(await p.locator(".status-line").textContent()), "兵仗：電腦（引擎快取）回應：" + (await p.locator(".status-line").textContent()));
   });
+  await test("模擬比賽", "tournament.html#sim", async p => {
+    await p.waitForSelector("#sim-new"); await p.locator("#sim-new").click(); await p.waitForSelector("#sim-start");
+    await p.locator("#sim-start").click(); await p.waitForSelector("cg-board");
+    ok(await p.locator("#resign").count() === 1, "模擬比賽：離線可以開始第 1 輪（頁面、引擎快取）");
+  });
   await test("比賽準備", "tournament.html", async p => {
     await p.locator("#go-read").click(); await p.locator("[data-level='3']").click(); await p.waitForSelector("#nota");
     ok((await p.locator("#nota .nota-mv").count()) > 0, "比賽準備：離線可以開始讀譜（題目資料已快取）");

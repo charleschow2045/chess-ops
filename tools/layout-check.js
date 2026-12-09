@@ -547,6 +547,29 @@ const waitPlayerTurn = page => page.waitForFunction(() => document.querySelector
         }
       });
     }
+
+    /* ---------- 第 12 階段：模擬比賽（申請和棋掣出現、離開、結束；棋盤位置要一樣） ---------- */
+    const TSIM = require(path.join(ROOT, "js/tournament-sim.js"));
+    const tnShuffle = n => { const b = ["g1f3", "g8f6", "f3g1", "f6g8"], o = []; for (let i = 0; i < n; i++) o.push(b[i % 4]); return o; };
+    const tnState = (moves, color) => stateWith(s => {
+      const ev = TSIM.newEvent({ clock: "15+5", rounds: 5, startLevel: 1, rng: () => (color === "w" ? 0 : 0.9), date: "2026-12-09" });
+      s.tournament.current = ev;
+      s.play.current = { level: 1, color, moves, undos: 0, hints: 0, usedUndo: false, usedHint: false, coach: false, tn: true, clock: { id: "15+5", w: 900000, b: 900000 } };
+    });
+    await scenario(browser, vp, "模擬比賽：對局（三次重複出現「申請和棋」、走棋後消失、結束出現積分表掣）", tnState(tnShuffle(8), "w"), async (page, run) => {
+      await page.goto(BASE + "play.html?tn=1"); await page.waitForSelector(".dlg-box"); await run.mark("繼續：已暫停對話框", 200);
+      await page.locator(".dlg-box button").click(); await waitPlayerTurn(page); await run.mark("輪到你，「申請和棋（三次重複）」出現");
+      ok(await page.locator("#claim-draw").isVisible() ? await page.locator("#claim-draw").textContent() : "（沒有出現）", /申請和棋（三次重複）/);
+      await mvUci(page, "e2e4"); await run.mark("走棋後：電腦思考中（申請掣消失）", 60);
+      await waitPlayerTurn(page); await run.mark("電腦走完：輪到你（冇申請掣）");
+      await page.locator("#resign").click(); await page.waitForSelector(".dlg-box"); await run.mark("認輸確認", 200);
+      await page.locator(".dlg-box button[data-key='yes']").click(); await page.waitForSelector("#to-standings", { timeout: 15000 }); await run.mark("對局結束（積分表掣、檢討掣）");
+    });
+    await scenario(browser, vp, "模擬比賽：執黑嘅一局（棋盤翻轉、計時、結束）", tnState(["e2e4"], "b"), async (page, run) => {
+      await page.goto(BASE + "play.html?tn=1"); await page.waitForSelector(".dlg-box"); await page.locator(".dlg-box button").click(); await waitPlayerTurn(page); await run.mark("執黑：輪到你");
+      await mvUci(page, "e7e5"); await run.mark("走棋後", 60); await waitPlayerTurn(page); await run.mark("電腦走完");
+      await page.locator("#resign").click(); await page.waitForSelector(".dlg-box"); await page.locator(".dlg-box button[data-key='yes']").click(); await page.waitForSelector("#to-standings", { timeout: 15000 }); await run.mark("結束");
+    });
   }
   await browser.close();
   fs.writeFileSync(process.env.OUTJSON || path.resolve(ROOT, "docs/layout-check.json"), JSON.stringify({ tolerancePx: TOL, results }, null, 1) + "\n");

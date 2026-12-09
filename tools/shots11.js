@@ -75,7 +75,7 @@ async function playRead(page, wrongAt) {
     await shot(page, "01-home");
     await page.locator("#modules a[href='tournament.html']").click(); await page.waitForSelector("#go-rules");
     ok(await page.locator("#go-rules").count() + await page.locator("#go-read").count() + await page.locator("#go-write").count() === 3, "三部分：比賽規則、讀譜、記譜");
-    ok((await page.locator("#go-rules").textContent()).includes("小測最佳 0 / 25"), "比賽規則：小測最佳 0 / 25");
+    ok((await page.locator("#go-rules").textContent()).includes("小測最佳 0 / 27"), "比賽規則：小測最佳 0 / 27");
     await shot(page, "02-tournament-home");
   });
 

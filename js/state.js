@@ -20,7 +20,8 @@
   var SCHEMA_VERSION = 2;      // 第 6 階段：新增 daily、mygames 欄位，備份檔帶版本號
   var DAILY_KEEP = 60;         // 每日紀錄保留日數（同 config.DAILY.KEEP_DAYS 一致，tests 會核對）
   var MY_PUZZLES_MAX = 50, MY_RECENT_MAX = 5;
-  var CLOCK_IDS = ["none", "30m", "15+10", "10+5"];       // 同 config.CLOCK.ORDER 一致（tests 會核對）
+  var CLOCK_IDS = ["none", "30m", "15+10", "10+5", "15+5", "50+10"];
+  var TN_CLOCKS = ["15+5", "50+10", "10+5"];                       // 模擬比賽可揀嘅時限（同 config.TOURNAMENT.SIM.CLOCKS 一致，tests 會核對）       // 同 config.CLOCK.ORDER 一致（tests 會核對）
 
   function isObj(v) { return v !== null && typeof v === "object" && !Array.isArray(v); }
   function int(v, min, max, dflt) {
@@ -158,6 +159,7 @@
           current = {
             level: int(c.level, 1, 8, 3), color: c.color === "b" ? "b" : "w", moves: mv,
             undos: int(c.undos, 0, 3, 0), hints: int(c.hints, 0, 3, 0), usedUndo: c.usedUndo === true, usedHint: c.usedHint === true,
+            tn: c.tn === true && isObj(c.clock) && oneOf(CLOCK_IDS, "none")(c.clock.id) !== "none",          // 模擬比賽（第 12 階段）嘅一局：一定係計時對局
             coach: c.coach === true && !(isObj(c.clock) && oneOf(CLOCK_IDS, "none")(c.clock.id) !== "none"),
             clock: isObj(c.clock) && oneOf(CLOCK_IDS, "none")(c.clock.id) !== "none" ? { id: c.clock.id, w: int(c.clock.w, 0, 14400000, 0), b: int(c.clock.b, 0, 14400000, 0) } : null
           };
@@ -166,7 +168,7 @@
           return {
             date: dateStr(g.date), level: int(g.level, 1, 8, 3), color: g.color === "b" ? "b" : "w",
             result: oneOf(["win", "loss", "draw"], "draw")(g.result),
-            reason: oneOf(["checkmate", "stalemate", "insufficient", "threefold", "fifty", "draw", "resign", "timeout"], "draw")(g.reason),
+            reason: oneOf(["checkmate", "stalemate", "insufficient", "threefold", "fifty", "fivefold", "move75", "draw", "resign", "timeout"], "draw")(g.reason),
             coach: g.coach === true, clock: oneOf(CLOCK_IDS, "none")(g.clock),
             pgn: typeof g.pgn === "string" ? g.pgn.slice(0, 30000) : "",
             blunders: g.blunders === null || g.blunders === undefined ? null : int(g.blunders, 0, 500, 0),
@@ -310,6 +312,36 @@
           out[id] = { best: best, done: best >= LESSON_PASS, plays: Math.max(plays, best >= LESSON_PASS ? 1 : 0), date: dateStr(e.date) };
         });
         return out;
+      }
+    },
+    /*
+     * 模擬比賽（第 12 階段，比賽準備）：
+     *   current  進行中嘅一場：{ clock 時限 id, rounds 輪數, startLevel 第一輪對手級別, firstColor 第一輪執咩色, date 開始日期, finalized 總結已記入最近紀錄,
+     *              results 已完成嘅各輪：{ result win｜draw｜loss, reason, pgn, plies, level 對手級別, color 玩家執色, blunders（未檢討就係 null） } }；冇就係 null
+     *   recent   最近 5 次模擬比賽（新→舊）：{ date, clock, rounds, total 總分, w, d, l, white:{games,score}, black:{games,score}, blunders 每局大錯數目（未檢討 null） }
+     */
+    tournament: {
+      def: function () { return { current: null, recent: [] }; },
+      clean: function (v) {
+        v = isObj(v) ? v : {};
+        var rc = ["checkmate", "stalemate", "insufficient", "threefold", "fifty", "fivefold", "move75", "draw", "resign", "timeout"];
+        var current = null, c = v.current;
+        if (isObj(c) && TN_CLOCKS.indexOf(c.clock) >= 0) {
+          var rounds = int(c.rounds, 1, 9, 7);
+          var results = (Array.isArray(c.results) ? c.results : []).filter(isObj).slice(0, rounds).map(function (r) {
+            return { result: oneOf(["win", "draw", "loss"], "draw")(r.result), reason: oneOf(rc, "draw")(r.reason), pgn: typeof r.pgn === "string" ? r.pgn.slice(0, 30000) : "", plies: int(r.plies, 0, 1000, 0),
+              level: int(r.level, 1, 8, 3), color: r.color === "b" ? "b" : "w", blunders: r.blunders === null || r.blunders === undefined ? null : int(r.blunders, 0, 500, 0) };
+          });
+          current = { clock: c.clock, rounds: rounds, startLevel: int(c.startLevel, 1, 8, 3), firstColor: c.firstColor === "b" ? "b" : "w", date: dateStr(c.date), finalized: c.finalized === true, results: results };
+        }
+        var half = function (n) { return Math.round(Math.min(20, Math.max(0, Number(n) || 0)) * 2) / 2; };
+        var side = function (s) { s = isObj(s) ? s : {}; return { games: int(s.games, 0, 9, 0), score: half(s.score) }; };
+        var recent = (Array.isArray(v.recent) ? v.recent : []).filter(isObj).slice(0, 5).map(function (e) {
+          return { date: dateStr(e.date), clock: TN_CLOCKS.indexOf(e.clock) >= 0 ? e.clock : "15+5", rounds: int(e.rounds, 1, 9, 7), total: half(e.total), w: int(e.w, 0, 9, 0), d: int(e.d, 0, 9, 0), l: int(e.l, 0, 9, 0),
+            white: side(e.white), black: side(e.black),
+            blunders: (Array.isArray(e.blunders) ? e.blunders : []).slice(0, 9).map(function (b) { return b === null || b === undefined ? null : int(b, 0, 500, 0); }) };
+        });
+        return { current: current, recent: recent };
       }
     },
     // 對電腦下棋：目前選擇嘅級別（1–8）

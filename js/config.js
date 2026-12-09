@@ -35,12 +35,14 @@
      * LOW_MS：剩餘少過呢個毫秒數變紅；TENTHS_MS：少過呢個毫秒數顯示十分之一秒；TICK_MS：鐘更新間隔；SAVE_MS：計時對局自動保存剩餘時間嘅間隔。 */
     CLOCK: {
       DEFAULT: "none",
-      ORDER: ["none", "30m", "15+10", "10+5"],
+      ORDER: ["none", "30m", "15+10", "10+5", "15+5", "50+10"],
       OPTIONS: {
         "none":  { label: "無限時", base: 0, inc: 0 },
         "30m":   { label: "30 分鐘", base: 1800, inc: 0 },
         "15+10": { label: "15 分鐘 + 每步加 10 秒", base: 900, inc: 10 },
-        "10+5":  { label: "10 分鐘 + 每步加 5 秒", base: 600, inc: 5 }
+        "10+5":  { label: "10 分鐘 + 每步加 5 秒", base: 600, inc: 5 },
+        "15+5":  { label: "15 分鐘 + 每步加 5 秒（全港校際快棋賽）", base: 900, inc: 5 },
+        "50+10": { label: "50 分鐘 + 每步加 10 秒（香港青少年錦標賽）", base: 3000, inc: 10 }
       },
       LOW_MS: 30000, TENTHS_MS: 10000, TICK_MS: 100, SAVE_MS: 3000
     },
@@ -53,6 +55,12 @@
     /* ---------- 賽後檢討「自己再想一次」（js/retry-logic.js、js/review-retry.js） ----------
      * ATTEMPTS＝每個位置幾多次機會；ACCEPT_DROP＝試走嘅步同引擎最佳步比較，勝率跌幅 < 呢個數值就當啱（原本有將死就要走出將死）。 */
     RETRY: { ATTEMPTS: 2, ACCEPT_DROP: 0.05 },
+
+    /* ---------- 比賽準備（tournament.html、js/tournament.js、js/tournament-sim.js） ----------
+     * RULES_TOTAL＝比賽規則小測總題數（5 組：5＋5＋7＋5＋5；首頁「規則小測最佳 X / N」用，tests 會核對同 data/tournament-rules.js 一致）。
+     * SIM（模擬比賽，模仿學界快棋賽一日 7 輪嘅節奏）：ROUNDS＝輪數選項（預設 DEFAULT_ROUNDS）；CLOCKS＝時限選項（預設 DEFAULT_CLOCK）；
+     *   MIN_LEVEL／MAX_LEVEL＝對手級別範圍（第一輪用玩家目前級別；之後贏 +1、輸 −1、和不變）；POINTS＝勝／和／負得分；RECENT＝保存最近幾次模擬比賽。 */
+    TOURNAMENT: { RULES_TOTAL: 27, SIM: { ROUNDS: [5, 7], DEFAULT_ROUNDS: 7, CLOCKS: ["15+5", "50+10", "10+5"], DEFAULT_CLOCK: "15+5", MIN_LEVEL: 1, MAX_LEVEL: 8, POINTS: { win: 1, draw: 0.5, loss: 0 }, RECENT: 5 } },
 
     /* ---------- 座標訓練（game-coords.html、js/game-coords.js、js/coords-logic.js；「規則快測與小遊戲」第 5 個小遊戲） ----------
      * SECONDS＝計時輪秒數；FREE_COUNT＝不計時輪題數；OPTIONS＝「說格名」選項數；REVEAL_MS＝答錯之後顯示正確格嘅時間（毫秒，之後自動下一題）。 */
