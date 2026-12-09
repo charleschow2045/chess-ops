@@ -22,6 +22,9 @@ const FILTER = process.argv[2] || "";
 const VIEWPORTS = [{ name: "820x1180", width: 820, height: 1180 }, { name: "1180x820", width: 1180, height: 820 }];
 /* 額外狀態頁：init＝預設儲存資料（會合併 onboarding／設定）；act＝喺頁面載入後做嘅操作 */
 const daysAgo = n => { const d = new Date(); d.setDate(d.getDate() - n); const p = x => String(x).padStart(2, "0"); return d.getFullYear() + "-" + p(d.getMonth() + 1) + "-" + p(d.getDate()); };
+/* 模擬比賽預先寫好嘅一場：n＝已完成輪數（5＝全部完成） */
+const SIM_EV = n => ({ clock: "15+5", rounds: 5, startLevel: 3, firstColor: "w", date: "2026-12-09", finalized: false,
+  results: [["win", "w", 3], ["draw", "b", 4], ["loss", "w", 4], ["win", "b", 3], ["win", "w", 4]].slice(0, n).map(([r, c, l]) => ({ result: r, reason: r === "win" ? "checkmate" : r === "draw" ? "fivefold" : "resign", pgn: "", plies: 30, level: l, color: c, blunders: null })) });
 const EXTRA = [
   { name: "首頁（第一次使用：歡迎卡）", url: "index.html", fresh: true },
   { name: "首頁（備份提示）", url: "index.html", init: { backup: { since: daysAgo(10) } } },
@@ -29,6 +32,10 @@ const EXTRA = [
   { name: "技巧課（捉雙：示範）", url: "lessons.html", act: async p => { await p.locator("[data-lesson='fork']").click(); await p.locator("#to-demo").click(); await p.locator("#demo-next").click(); await p.locator("#demo-next").click(); await p.waitForTimeout(800); } },
   { name: "技巧課（捉雙：練習）", url: "lessons.html", act: async p => { await p.locator("[data-lesson='fork']").click(); await p.locator("#to-demo").click(); for (let i = 0; i < 5; i++) await p.locator("#demo-next").click(); await p.waitForSelector("cg-board"); await p.waitForTimeout(2500); } },
   { name: "技巧課（不要送子：三選一）", url: "lessons.html", act: async p => { await p.locator("[data-lesson='nohang']").click(); await p.locator("#to-demo").click(); for (let i = 0; i < 6; i++) await p.locator("#demo-next").click(); await p.waitForSelector(".opt-btn"); await p.locator("#opt-0").click(); await p.waitForSelector("#fb .feedback"); await p.waitForTimeout(500); } },
+  { name: "比賽準備（模擬比賽設定）", url: "tournament.html#sim", act: async p => { await p.waitForSelector("#sim-new"); await p.waitForTimeout(300); } },
+  { name: "比賽準備（模擬比賽積分表）", url: "tournament.html#sim", init: { tournament: { current: SIM_EV(3), recent: [] } }, act: async p => { await p.waitForSelector("#standings"); await p.waitForTimeout(300); } },
+  { name: "比賽準備（模擬比賽總結）", url: "tournament.html#sim", init: { tournament: { current: SIM_EV(5), recent: [] } }, act: async p => { await p.waitForSelector("#sim-total"); await p.waitForTimeout(300); } },
+  { name: "模擬比賽（對局中、申請和棋）", url: "play.html?tn=1", init: { tournament: { current: SIM_EV(0) }, play: { current: { level: 3, color: "w", moves: ["g1f3", "g8f6", "f3g1", "f6g8", "g1f3", "g8f6", "f3g1", "f6g8"], tn: true, clock: { id: "15+5", w: 900000, b: 900000 } } } }, act: async p => { await p.waitForSelector(".dlg-box"); await p.locator(".dlg-box button").click(); await p.waitForSelector("#claim-draw"); await p.waitForTimeout(400); } },
   { name: "比賽準備（比賽規則說明卡）", url: "tournament.html", act: async p => { await p.locator("#go-rules").click(); await p.waitForSelector("[data-card]"); await p.waitForTimeout(400); } },
   { name: "比賽準備（規則小測答題後）", url: "tournament.html", act: async p => { await p.locator("#go-rules").click(); await p.locator("[data-group='draw']").click(); await p.waitForSelector("#opt-0"); await p.locator("#opt-0").click(); await p.waitForSelector("#fb .feedback"); await p.waitForTimeout(400); } },
   { name: "比賽準備（讀譜）", url: "tournament.html", act: async p => { await p.locator("#go-read").click(); await p.locator("[data-level='2']").click(); await p.waitForSelector("#nota"); await p.waitForTimeout(600); } },

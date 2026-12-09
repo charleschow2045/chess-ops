@@ -128,6 +128,7 @@
 2. 同一盤棋第一次違例，對方加 2 分鐘；第二次違例就判負。
 3. 快棋比賽中，這類處罰的加時是 1 分鐘，不是 2 分鐘。
 4. 時間用完就判負；但如果對方無論怎樣走都不可能將死你，就判和。
+5. 在大部分學界快棋賽，如果裁判沒有看到對手走了違例步，你要在自己走下一步之前舉手告訴裁判；你走了下一步，違例步就算數。
 
 **3-1（三選一）** 一般（慢棋）比賽中，你第一次完成違例走法（已經按鐘），裁判會怎樣處理？
 
@@ -155,7 +156,7 @@
 - B．2 分鐘
 - ✅ C．1 分鐘
 
-解釋：快棋比賽中，第 7 條和第 9 條提到的處罰改為 1 分鐘，不是 2 分鐘。
+解釋：快棋比賽中，違例走法的處罰改為 1 分鐘，不是 2 分鐘。
 
 條文：**A.3**　原文：> The penalties mentioned in Articles 7 and 9 of the Competitive Rules of Play shall be one minute instead of two minutes.
 
@@ -177,6 +178,26 @@
 解釋：時間用完就判負；對方有車，有可能將死你，所以不會判和。
 
 條文：**6.9**　原文：> if a player does not complete the prescribed number of moves in the allotted time, the game is lost by that player.
+
+**3-6（情境題）** 快棋賽中，對手走了違例步，裁判沒有看到。你已經走了下一步，還可以提出嗎？
+
+- A．可以，隨時都可以提出
+- ✅ B．不可以，違例步已經算數，比賽繼續
+- C．可以，但只限比賽結束之前
+
+解釋：對手走了違例步之後，你要在自己走下一步之前提出；你走了下一步，違例步就算數，比賽繼續。
+
+條文：**A.5.2**　原文：> If the opponent does not claim and the arbiter does not intervene, the illegal move shall stand and the game shall continue. Once the opponent has made his/her next move, an illegal move cannot be corrected unless this is agreed by the players without intervention of the arbiter.
+
+**3-7（情境題）** 快棋賽中，一名裁判要看很多盤棋。對手走了違例步，裁判沒有看到，而你還沒有走下一步。你應該怎樣做？
+
+- A．先走下一步，再告訴裁判
+- ✅ B．舉手告訴裁判，要在自己走下一步之前提出
+- C．不用理會，裁判一定會發現
+
+解釋：裁判沒有介入時，你有權提出，但只限在自己走下一步之前。
+
+條文：**A.5.2**　原文：> If the arbiter does not intervene, the opponent is entitled to claim, provided the opponent has not made his/her next move.
 
 ### 第 4 組：記譜和快棋（score）
 

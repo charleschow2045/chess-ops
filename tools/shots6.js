@@ -147,7 +147,13 @@ async function scenario(browser, name, init, fn, opts) {
     ok((await stateOf(page)).puzzles.rating === 901 && (await page.locator("#backup-msg").textContent()).includes("已匯入"), "確認覆蓋之後：已寫入（謎題分 901）");
   });
 
+  // 呢個流程要連 chess.com 公開介面：冇網絡（或者被擋住）就略過兩項檢查，唔當失敗（第 12 階段）
+  const probe = await browser.newPage();                       // 獨立分頁，唔會記入 console 錯誤
+  await probe.goto(BASE + "index.html");
+  const online = await probe.evaluate(async () => { try { const r = await fetch("https://api.chess.com/pub/player/hikaru", { mode: "cors" }); return r.ok; } catch (e) { return false; } });
+  await probe.close();
   await scenario(browser, "我的對局：讀取 chess.com 公開對局（hikaru）、錯誤用戶名", null, async page => {
+    if (!online) { console.log("  ⊘ 略過（沒有網絡）：讀取 chess.com 公開對局"); console.log("  ⊘ 略過（沒有網絡）：找不到用戶名的提示"); return; }
     await page.goto(BASE + "mygames.html"); await page.waitForSelector("#user");
     await page.locator("#user").fill("hikaru"); await page.locator("#load").click();
     await page.waitForFunction(() => document.querySelectorAll(".game-row").length > 0 || /讀取|找不到|無法|限制/.test(document.querySelector("#msg").textContent) && !/正在/.test(document.querySelector("#msg").textContent), null, { timeout: 40000 });

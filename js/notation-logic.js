@@ -11,8 +11,9 @@
  *   可以省略（C.13.3–C.13.6 明文寫 optional）：x（吃子）、+（將軍）、# 或 ++（將死）、e.p.（吃過路兵）。
  *   升變嘅「=」：附錄 C 用 d8Q（冇「=」），chess.js 標準寫法用 e8=Q；唔肯定，所以寫唔寫「=」都接受。
  *   包含出發格嘅長寫法（例如 Ng1f3、e2e4、e5xd4）係 C.8 明文接受嘅。
- *   但寫咗嘅符號要啱：唔係吃子寫 x、唔係將軍寫 +、唔係將死寫 # 都當錯；冇需要嘅消除歧義（例如唔需要時寫 Ngf3）附錄 C 冇講，當錯。
- *   答完一律顯示 chess.js 嘅標準寫法（SAN）。
+ *   但寫咗嘅符號要啱：唔係吃子寫 x、唔係將軍寫 +、唔係將死寫 # 都當錯。
+ *   冇需要嘅消除歧義（例如唔需要時寫 Ngf3）：附錄 C 冇講可唔可以（第 12 階段決定），當啱，但提示「正確，不過這裡不需要寫 g」；必要嘅消除歧義漏寫仍然當錯；寫錯直行／橫行（唔係呢枚棋子嘅位置）當錯。
+ *   標準寫法（答完顯示）：升變用附錄 C.11 嘅寫法（新棋子字母緊接喺後面，冇「=」，例如 e8Q、exf8N），另外提示 chess.com 會寫作 e8=Q；其餘用 chess.js 嘅 SAN。
  */
 (function (root, factory) {
   if (typeof module === "object" && module.exports) module.exports = factory();
@@ -85,6 +86,11 @@
   }
   function numberedText(fen, sans) { return numbered(fen, sans).map(function (x) { return x.label + x.san; }).join(" "); }
 
+  /* 標準寫法（答完顯示）：升變去掉「=」（附錄 C.11：e8Q）；其餘同 chess.js SAN */
+  function standard(d) { return d.promotion ? d.san.replace("=", "") : d.san; }
+  /* 升變時額外提示 chess.js／chess.com 嘅寫法（e8=Q）；非升變回傳 "" */
+  function standardAlt(d) { return d.promotion ? d.san : ""; }
+
   /* ---------- 記譜判斷 ---------- */
   /*
    * 由 chess.js 嘅 verbose move 同走之前全部合法步，整理判斷需要嘅資料：
@@ -103,7 +109,7 @@
    * 回傳 { ok, standard（標準寫法）, notes（正確但寫法唔同：說明可省略嘅地方）, reason（錯嘅原因） }
    */
   function judge(input, d) {
-    var res = { ok: false, standard: d.san, notes: [], reason: "" };
+    var res = { ok: false, standard: standard(d), alt: standardAlt(d), notes: [], hint: "", reason: "" };
     var raw = String(input || "").replace(/\s+/g, "");
     if (!raw) { res.reason = "沒有輸入"; return res; }
     var s = raw.replace(/e\.?p\.?$/, function () { res.notes.push("e.p.（吃過路兵）可寫可不寫"); return ""; });
@@ -129,7 +135,7 @@
       if (d.promotion) {
         if (!promo) { res.reason = "升變要寫出新棋子（例如 =Q 或 Q）"; return res; }
         if (promo !== d.promotion.toUpperCase()) { res.reason = "升變的棋子不對"; return res; }
-        if (!eq) res.notes.push("升變的「=」可寫可不寫（國際棋聯附錄 C 的例子寫 d8Q）");
+        if (!eq) res.notes.push("升變的「=」可寫可不寫");
       } else if (promo || eq) { res.reason = "這步不是升變"; return res; }
       // 出發格／消除歧義
       if (d.piece === "p") {
@@ -141,8 +147,11 @@
         var cands = [d.from].concat(d.ambig);
         if (dis === d.from) { if (dis.length === 2) res.notes.push("寫出完整的出發格（長寫法）也可以"); }
         else if (!dis) { if (d.ambig.length) { res.reason = "要消除歧義：另一枚相同的棋子也可以走到 " + d.to; return res; } }
-        else if (!d.ambig.length) { res.reason = "這步不用消除歧義"; return res; }
-        else {
+        else if (!d.ambig.length) {
+          // 唔需要消除歧義：寫咗嘅直行／橫行要係呢枚棋子自己嘅位置先算（只係多餘），否則當錯
+          if (dis !== d.from[0] && dis !== d.from[1]) { res.reason = "消除歧義寫錯了"; return res; }
+          res.hint = "正確，不過這裡不需要寫 " + dis;
+        } else {
           var byFile = /^[a-h]$/.test(dis), byRank = /^[1-8]$/.test(dis);
           var match = cands.filter(function (c) { return byFile ? c[0] === dis : byRank ? c[1] === dis : false; });
           if (!(byFile || byRank) || match.length !== 1 || match[0] !== d.from) { res.reason = "消除歧義寫錯了"; return res; }
@@ -160,7 +169,7 @@
   var SWAP = { N: "B", B: "N", R: "Q", Q: "R", K: "Q" };
   function distractors(d, rng, n) {
     rng = rng || Math.random; n = n || 3;
-    var san = d.san, base = san.replace(/[+#]$/, ""), suf = san.slice(base.length), out = [];
+    var san = standard(d), base = san.replace(/[+#]$/, ""), suf = san.slice(base.length), out = [];
     var add = function (s, kind) { if (s && s !== san && out.every(function (o) { return o.text !== s; }) && !judge(s, d).ok) out.push({ text: s, kind: kind }); };
     var pri = [], sec = [];
     if (d.castle) { pri.push([(d.castle === "k" ? "O-O-O" : "O-O") + suf, "易位方向錯"]); pri.push(["K" + d.to + suf, "易位寫成王走一步"]); }
@@ -193,9 +202,9 @@
   function choiceOptions(d, rng) {
     rng = rng || Math.random;
     var ds = distractors(d, rng, 3);
-    var list = [{ text: d.san, kind: "標準寫法" }].concat(ds);
+    var list = [{ text: standard(d), kind: "標準寫法" }].concat(ds);
     for (var i = list.length - 1; i > 0; i--) { var j = Math.floor(rng() * (i + 1)); var t = list[i]; list[i] = list[j]; list[j] = t; }
-    return { options: list.map(function (x) { return x.text; }), kinds: list.map(function (x) { return x.kind; }), answer: list.findIndex(function (x) { return x.text === d.san; }) };
+    return { options: list.map(function (x) { return x.text; }), kinds: list.map(function (x) { return x.kind; }), answer: list.findIndex(function (x) { return x.text === standard(d); }) };
   }
 
   /* ---------- 記譜鍵盤 ---------- */
@@ -216,6 +225,6 @@
   var RECORD_IDS = ["read-1", "read-2", "read-3", "write-choice-1", "write-choice-2", "write-choice-3", "write-keys-1", "write-keys-2", "write-keys-3"];
 
   return { LEVELS: LEVELS, LEVEL_NAME: LEVEL_NAME, LEVEL_DESC: LEVEL_DESC, ROUND: ROUND, parseSeg: parseSeg, featIndex: featIndex, buildRound: buildRound, roundMoves: roundMoves,
-    numbered: numbered, numberedText: numberedText, describe: describe, judge: judge, distractors: distractors, choiceOptions: choiceOptions,
+    numbered: numbered, numberedText: numberedText, describe: describe, judge: judge, standard: standard, standardAlt: standardAlt, distractors: distractors, choiceOptions: choiceOptions,
     KEY_ROWS: KEY_ROWS, pressKey: pressKey, keyText: keyText, readRecordId: readRecordId, writeRecordId: writeRecordId, RECORD_IDS: RECORD_IDS };
 });
