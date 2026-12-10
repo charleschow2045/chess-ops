@@ -117,6 +117,9 @@ svg.ic { width: 1em; height: 1em; display: block; }
 .tile b { display: block; font-size: 18px; line-height: 1.3; }
 .tile span { display: block; font-size: 14px; color: var(--muted); margin-top: 4px; }
 .tile .rec { margin-top: 8px; font-size: 14px; font-weight: 700; color: var(--gold); }
+.tile:disabled { opacity: .6; cursor: default !important; }
+/* 開局分組標題：名稱 + 已掌握數目 */
+.grp-title { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
 /* 全螢幕（加到主畫面）：頂部狀態列同 iPad 邊緣唔遮住內容 */
 body { padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); }
 

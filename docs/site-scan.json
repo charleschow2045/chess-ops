@@ -149,6 +149,54 @@
    "errors": []
   },
   {
+   "name": "技巧課",
+   "url": "lessons.html",
+   "viewport": "820x1180",
+   "small": [],
+   "targets": [],
+   "contrast": [],
+   "canto": [],
+   "hscroll": false,
+   "topbar": true,
+   "hscrollDetail": [
+    820,
+    820
+   ],
+   "errors": []
+  },
+  {
+   "name": "座標訓練",
+   "url": "game-coords.html",
+   "viewport": "820x1180",
+   "small": [],
+   "targets": [],
+   "contrast": [],
+   "canto": [],
+   "hscroll": false,
+   "topbar": true,
+   "hscrollDetail": [
+    820,
+    820
+   ],
+   "errors": []
+  },
+  {
+   "name": "比賽準備",
+   "url": "tournament.html",
+   "viewport": "820x1180",
+   "small": [],
+   "targets": [],
+   "contrast": [],
+   "canto": [],
+   "hscroll": false,
+   "topbar": true,
+   "hscrollDetail": [
+    820,
+    820
+   ],
+   "errors": []
+  },
+  {
    "name": "戰術謎題",
    "url": "puzzles.html",
    "viewport": "820x1180",
@@ -302,6 +350,278 @@
    "canto": [],
    "hscroll": false,
    "topbar": false,
+   "hscrollDetail": [
+    820,
+    820
+   ],
+   "errors": []
+  },
+  {
+   "name": "技巧課（捉雙：說明卡）",
+   "url": "lessons.html",
+   "viewport": "820x1180",
+   "small": [],
+   "targets": [],
+   "contrast": [],
+   "canto": [],
+   "hscroll": false,
+   "topbar": true,
+   "hscrollDetail": [
+    820,
+    820
+   ],
+   "errors": []
+  },
+  {
+   "name": "技巧課（捉雙：示範）",
+   "url": "lessons.html",
+   "viewport": "820x1180",
+   "small": [],
+   "targets": [],
+   "contrast": [],
+   "canto": [],
+   "hscroll": false,
+   "topbar": true,
+   "hscrollDetail": [
+    820,
+    820
+   ],
+   "errors": []
+  },
+  {
+   "name": "技巧課（捉雙：練習）",
+   "url": "lessons.html",
+   "viewport": "820x1180",
+   "small": [],
+   "targets": [],
+   "contrast": [],
+   "canto": [],
+   "hscroll": false,
+   "topbar": true,
+   "hscrollDetail": [
+    820,
+    820
+   ],
+   "errors": []
+  },
+  {
+   "name": "技巧課（不要送子：三選一）",
+   "url": "lessons.html",
+   "viewport": "820x1180",
+   "small": [],
+   "targets": [],
+   "contrast": [],
+   "canto": [],
+   "hscroll": false,
+   "topbar": true,
+   "hscrollDetail": [
+    820,
+    820
+   ],
+   "errors": []
+  },
+  {
+   "name": "比賽準備（模擬比賽設定）",
+   "url": "tournament.html#sim",
+   "viewport": "820x1180",
+   "small": [],
+   "targets": [],
+   "contrast": [],
+   "canto": [],
+   "hscroll": false,
+   "topbar": true,
+   "hscrollDetail": [
+    820,
+    820
+   ],
+   "errors": []
+  },
+  {
+   "name": "比賽準備（模擬比賽積分表）",
+   "url": "tournament.html#sim",
+   "viewport": "820x1180",
+   "small": [],
+   "targets": [],
+   "contrast": [],
+   "canto": [],
+   "hscroll": false,
+   "topbar": true,
+   "hscrollDetail": [
+    820,
+    820
+   ],
+   "errors": []
+  },
+  {
+   "name": "比賽準備（模擬比賽總結）",
+   "url": "tournament.html#sim",
+   "viewport": "820x1180",
+   "small": [],
+   "targets": [],
+   "contrast": [],
+   "canto": [],
+   "hscroll": false,
+   "topbar": true,
+   "hscrollDetail": [
+    820,
+    820
+   ],
+   "errors": []
+  },
+  {
+   "name": "模擬比賽（對局中、申請和棋）",
+   "url": "play.html?tn=1",
+   "viewport": "820x1180",
+   "small": [],
+   "targets": [],
+   "contrast": [],
+   "canto": [],
+   "hscroll": false,
+   "topbar": true,
+   "hscrollDetail": [
+    820,
+    820
+   ],
+   "errors": []
+  },
+  {
+   "name": "比賽準備（比賽規則說明卡）",
+   "url": "tournament.html",
+   "viewport": "820x1180",
+   "small": [],
+   "targets": [],
+   "contrast": [],
+   "canto": [],
+   "hscroll": false,
+   "topbar": true,
+   "hscrollDetail": [
+    820,
+    820
+   ],
+   "errors": []
+  },
+  {
+   "name": "比賽準備（規則小測答題後）",
+   "url": "tournament.html",
+   "viewport": "820x1180",
+   "small": [],
+   "targets": [],
+   "contrast": [],
+   "canto": [],
+   "hscroll": false,
+   "topbar": true,
+   "hscrollDetail": [
+    820,
+    820
+   ],
+   "errors": []
+  },
+  {
+   "name": "比賽準備（讀譜）",
+   "url": "tournament.html",
+   "viewport": "820x1180",
+   "small": [],
+   "targets": [],
+   "contrast": [],
+   "canto": [],
+   "hscroll": false,
+   "topbar": true,
+   "hscrollDetail": [
+    820,
+    820
+   ],
+   "errors": []
+  },
+  {
+   "name": "比賽準備（記譜選擇）",
+   "url": "tournament.html",
+   "viewport": "820x1180",
+   "small": [],
+   "targets": [],
+   "contrast": [],
+   "canto": [],
+   "hscroll": false,
+   "topbar": true,
+   "hscrollDetail": [
+    820,
+    820
+   ],
+   "errors": []
+  },
+  {
+   "name": "比賽準備（記譜鍵盤）",
+   "url": "tournament.html",
+   "viewport": "820x1180",
+   "small": [],
+   "targets": [],
+   "contrast": [],
+   "canto": [],
+   "hscroll": false,
+   "topbar": true,
+   "hscrollDetail": [
+    820,
+    820
+   ],
+   "errors": []
+  },
+  {
+   "name": "座標訓練（找格子：練習中）",
+   "url": "game-coords.html",
+   "viewport": "820x1180",
+   "small": [],
+   "targets": [],
+   "contrast": [],
+   "canto": [],
+   "hscroll": false,
+   "topbar": true,
+   "hscrollDetail": [
+    820,
+    820
+   ],
+   "errors": []
+  },
+  {
+   "name": "座標訓練（說格名：練習中）",
+   "url": "game-coords.html",
+   "viewport": "820x1180",
+   "small": [],
+   "targets": [],
+   "contrast": [],
+   "canto": [],
+   "hscroll": false,
+   "topbar": true,
+   "hscrollDetail": [
+    820,
+    820
+   ],
+   "errors": []
+  },
+  {
+   "name": "座標訓練（結果）",
+   "url": "game-coords.html",
+   "viewport": "820x1180",
+   "small": [],
+   "targets": [],
+   "contrast": [],
+   "canto": [],
+   "hscroll": false,
+   "topbar": true,
+   "hscrollDetail": [
+    820,
+    820
+   ],
+   "errors": []
+  },
+  {
+   "name": "謎題連勝（練習中）",
+   "url": "puzzles.html",
+   "viewport": "820x1180",
+   "small": [],
+   "targets": [],
+   "contrast": [],
+   "canto": [],
+   "hscroll": false,
+   "topbar": true,
    "hscrollDetail": [
     820,
     820
@@ -693,6 +1013,54 @@
    "errors": []
   },
   {
+   "name": "技巧課",
+   "url": "lessons.html",
+   "viewport": "1180x820",
+   "small": [],
+   "targets": [],
+   "contrast": [],
+   "canto": [],
+   "hscroll": false,
+   "topbar": true,
+   "hscrollDetail": [
+    1180,
+    1180
+   ],
+   "errors": []
+  },
+  {
+   "name": "座標訓練",
+   "url": "game-coords.html",
+   "viewport": "1180x820",
+   "small": [],
+   "targets": [],
+   "contrast": [],
+   "canto": [],
+   "hscroll": false,
+   "topbar": true,
+   "hscrollDetail": [
+    1180,
+    1180
+   ],
+   "errors": []
+  },
+  {
+   "name": "比賽準備",
+   "url": "tournament.html",
+   "viewport": "1180x820",
+   "small": [],
+   "targets": [],
+   "contrast": [],
+   "canto": [],
+   "hscroll": false,
+   "topbar": true,
+   "hscrollDetail": [
+    1180,
+    1180
+   ],
+   "errors": []
+  },
+  {
    "name": "戰術謎題",
    "url": "puzzles.html",
    "viewport": "1180x820",
@@ -846,6 +1214,278 @@
    "canto": [],
    "hscroll": false,
    "topbar": false,
+   "hscrollDetail": [
+    1180,
+    1180
+   ],
+   "errors": []
+  },
+  {
+   "name": "技巧課（捉雙：說明卡）",
+   "url": "lessons.html",
+   "viewport": "1180x820",
+   "small": [],
+   "targets": [],
+   "contrast": [],
+   "canto": [],
+   "hscroll": false,
+   "topbar": true,
+   "hscrollDetail": [
+    1180,
+    1180
+   ],
+   "errors": []
+  },
+  {
+   "name": "技巧課（捉雙：示範）",
+   "url": "lessons.html",
+   "viewport": "1180x820",
+   "small": [],
+   "targets": [],
+   "contrast": [],
+   "canto": [],
+   "hscroll": false,
+   "topbar": true,
+   "hscrollDetail": [
+    1180,
+    1180
+   ],
+   "errors": []
+  },
+  {
+   "name": "技巧課（捉雙：練習）",
+   "url": "lessons.html",
+   "viewport": "1180x820",
+   "small": [],
+   "targets": [],
+   "contrast": [],
+   "canto": [],
+   "hscroll": false,
+   "topbar": true,
+   "hscrollDetail": [
+    1180,
+    1180
+   ],
+   "errors": []
+  },
+  {
+   "name": "技巧課（不要送子：三選一）",
+   "url": "lessons.html",
+   "viewport": "1180x820",
+   "small": [],
+   "targets": [],
+   "contrast": [],
+   "canto": [],
+   "hscroll": false,
+   "topbar": true,
+   "hscrollDetail": [
+    1180,
+    1180
+   ],
+   "errors": []
+  },
+  {
+   "name": "比賽準備（模擬比賽設定）",
+   "url": "tournament.html#sim",
+   "viewport": "1180x820",
+   "small": [],
+   "targets": [],
+   "contrast": [],
+   "canto": [],
+   "hscroll": false,
+   "topbar": true,
+   "hscrollDetail": [
+    1180,
+    1180
+   ],
+   "errors": []
+  },
+  {
+   "name": "比賽準備（模擬比賽積分表）",
+   "url": "tournament.html#sim",
+   "viewport": "1180x820",
+   "small": [],
+   "targets": [],
+   "contrast": [],
+   "canto": [],
+   "hscroll": false,
+   "topbar": true,
+   "hscrollDetail": [
+    1180,
+    1180
+   ],
+   "errors": []
+  },
+  {
+   "name": "比賽準備（模擬比賽總結）",
+   "url": "tournament.html#sim",
+   "viewport": "1180x820",
+   "small": [],
+   "targets": [],
+   "contrast": [],
+   "canto": [],
+   "hscroll": false,
+   "topbar": true,
+   "hscrollDetail": [
+    1180,
+    1180
+   ],
+   "errors": []
+  },
+  {
+   "name": "模擬比賽（對局中、申請和棋）",
+   "url": "play.html?tn=1",
+   "viewport": "1180x820",
+   "small": [],
+   "targets": [],
+   "contrast": [],
+   "canto": [],
+   "hscroll": false,
+   "topbar": true,
+   "hscrollDetail": [
+    1180,
+    1180
+   ],
+   "errors": []
+  },
+  {
+   "name": "比賽準備（比賽規則說明卡）",
+   "url": "tournament.html",
+   "viewport": "1180x820",
+   "small": [],
+   "targets": [],
+   "contrast": [],
+   "canto": [],
+   "hscroll": false,
+   "topbar": true,
+   "hscrollDetail": [
+    1180,
+    1180
+   ],
+   "errors": []
+  },
+  {
+   "name": "比賽準備（規則小測答題後）",
+   "url": "tournament.html",
+   "viewport": "1180x820",
+   "small": [],
+   "targets": [],
+   "contrast": [],
+   "canto": [],
+   "hscroll": false,
+   "topbar": true,
+   "hscrollDetail": [
+    1180,
+    1180
+   ],
+   "errors": []
+  },
+  {
+   "name": "比賽準備（讀譜）",
+   "url": "tournament.html",
+   "viewport": "1180x820",
+   "small": [],
+   "targets": [],
+   "contrast": [],
+   "canto": [],
+   "hscroll": false,
+   "topbar": true,
+   "hscrollDetail": [
+    1180,
+    1180
+   ],
+   "errors": []
+  },
+  {
+   "name": "比賽準備（記譜選擇）",
+   "url": "tournament.html",
+   "viewport": "1180x820",
+   "small": [],
+   "targets": [],
+   "contrast": [],
+   "canto": [],
+   "hscroll": false,
+   "topbar": true,
+   "hscrollDetail": [
+    1180,
+    1180
+   ],
+   "errors": []
+  },
+  {
+   "name": "比賽準備（記譜鍵盤）",
+   "url": "tournament.html",
+   "viewport": "1180x820",
+   "small": [],
+   "targets": [],
+   "contrast": [],
+   "canto": [],
+   "hscroll": false,
+   "topbar": true,
+   "hscrollDetail": [
+    1180,
+    1180
+   ],
+   "errors": []
+  },
+  {
+   "name": "座標訓練（找格子：練習中）",
+   "url": "game-coords.html",
+   "viewport": "1180x820",
+   "small": [],
+   "targets": [],
+   "contrast": [],
+   "canto": [],
+   "hscroll": false,
+   "topbar": true,
+   "hscrollDetail": [
+    1180,
+    1180
+   ],
+   "errors": []
+  },
+  {
+   "name": "座標訓練（說格名：練習中）",
+   "url": "game-coords.html",
+   "viewport": "1180x820",
+   "small": [],
+   "targets": [],
+   "contrast": [],
+   "canto": [],
+   "hscroll": false,
+   "topbar": true,
+   "hscrollDetail": [
+    1180,
+    1180
+   ],
+   "errors": []
+  },
+  {
+   "name": "座標訓練（結果）",
+   "url": "game-coords.html",
+   "viewport": "1180x820",
+   "small": [],
+   "targets": [],
+   "contrast": [],
+   "canto": [],
+   "hscroll": false,
+   "topbar": true,
+   "hscrollDetail": [
+    1180,
+    1180
+   ],
+   "errors": []
+  },
+  {
+   "name": "謎題連勝（練習中）",
+   "url": "puzzles.html",
+   "viewport": "1180x820",
+   "small": [],
+   "targets": [],
+   "contrast": [],
+   "canto": [],
+   "hscroll": false,
+   "topbar": true,
    "hscrollDetail": [
     1180,
     1180

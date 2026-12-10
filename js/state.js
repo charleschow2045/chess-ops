@@ -52,7 +52,8 @@
   ["read-1", "read-2", "read-3", "write-choice-1", "write-choice-2", "write-choice-3", "write-keys-1", "write-keys-2", "write-keys-3"].forEach(function (id) { RECORD_IDS.push(id); });
   ["find", "name"].forEach(function (m) { ["w", "b"].forEach(function (c) { ["timed", "free"].forEach(function (t) { RECORD_IDS.push("coords-" + m + "-" + c + "-" + t); }); }); });
 
-  var OPENING_ROUTE_IDS = ["w-italian", "w-two-knights", "w-philidor", "b-italian", "b-scholar", "b-bishop"];
+  var OPENING_ROUTE_IDS = ["w-italian", "w-two-knights", "w-philidor", "b-italian", "b-scholar", "b-bishop",
+    "w-alapin-main", "w-alapin-nf6", "w-french-exchange", "w-caro-exchange", "w-scandinavian", "b-qgd", "b-london", "b-d4-nf3", "b-ruy-lopez", "b-scotch"];
   /* 殘局局面 id：課題 id + "-" + 序號（1–8）。課題：后殺王 kqk、車殺王 krk、雙車 k2rk、王兵對王 kpk */
   var ENDGAME_IDS = [];
   ["kqk", "krk", "k2rk", "kpk"].forEach(function (t) { for (var i = 1; i <= 8; i++) ENDGAME_IDS.push(t + "-" + i); });
@@ -193,9 +194,10 @@
      * 開局訓練（第 4 階段）：
      *   routes  各路線：{ streak 連續全對次數（走錯就歸零）, mastered 已掌握（連續 3 次全對）, runs 完成次數 }
      *   quiz    開局原則小測：{ plays 完成次數, best 最高答對題數（0–10） }
+     *   mix     綜合練習（第 13 階段）：{ rounds 完成輪數, moves 累計要走嘅步數, correct 其中第一次就走對嘅步數, best 單輪最高正確率（%）, last 上一輪正確率（%） }
      */
     openings: {
-      def: function () { var r = {}; OPENING_ROUTE_IDS.forEach(function (id) { r[id] = { streak: 0, mastered: false, runs: 0 }; }); return { routes: r, quiz: { plays: 0, best: 0 } }; },
+      def: function () { var r = {}; OPENING_ROUTE_IDS.forEach(function (id) { r[id] = { streak: 0, mastered: false, runs: 0 }; }); return { routes: r, quiz: { plays: 0, best: 0 }, mix: { rounds: 0, moves: 0, correct: 0, best: 0, last: 0 } }; },
       clean: function (v) {
         v = isObj(v) ? v : {};
         var routes = {}, rv = isObj(v.routes) ? v.routes : {};
@@ -204,7 +206,9 @@
           routes[id] = { streak: int(e.streak, 0, 1000, 0), mastered: e.mastered === true, runs: int(e.runs, 0, 1000000, 0) };
         });
         var q = isObj(v.quiz) ? v.quiz : {};
-        return { routes: routes, quiz: { plays: int(q.plays, 0, 1000000, 0), best: int(q.best, 0, 10, 0) } };
+        var x = isObj(v.mix) ? v.mix : {}, moves = int(x.moves, 0, 10000000, 0);
+        return { routes: routes, quiz: { plays: int(q.plays, 0, 1000000, 0), best: int(q.best, 0, 10, 0) },
+          mix: { rounds: int(x.rounds, 0, 1000000, 0), moves: moves, correct: int(x.correct, 0, moves, 0), best: int(x.best, 0, 100, 0), last: int(x.last, 0, 100, 0) } };
       }
     },
     /*
@@ -316,7 +320,7 @@
     },
     /*
      * 模擬比賽（第 12 階段，比賽準備）：
-     *   current  進行中嘅一場：{ clock 時限 id, rounds 輪數, startLevel 第一輪對手級別, firstColor 第一輪執咩色, date 開始日期, finalized 總結已記入最近紀錄,
+     *   current  進行中嘅一場：{ clock 時限 id, rounds 輪數, startLevel 第一輪對手級別, firstColor 第一輪執咩色, date 開始日期, finalized 總結已記入最近紀錄, levelUpTo 比賽中升到第幾級（0＝冇）, dropFrom 建議由第幾級降一級（0＝冇；總結畫面先問）,
      *              results 已完成嘅各輪：{ result win｜draw｜loss, reason, pgn, plies, level 對手級別, color 玩家執色, blunders（未檢討就係 null） } }；冇就係 null
      *   recent   最近 5 次模擬比賽（新→舊）：{ date, clock, rounds, total 總分, w, d, l, white:{games,score}, black:{games,score}, blunders 每局大錯數目（未檢討 null） }
      */
@@ -332,7 +336,7 @@
             return { result: oneOf(["win", "draw", "loss"], "draw")(r.result), reason: oneOf(rc, "draw")(r.reason), pgn: typeof r.pgn === "string" ? r.pgn.slice(0, 30000) : "", plies: int(r.plies, 0, 1000, 0),
               level: int(r.level, 1, 8, 3), color: r.color === "b" ? "b" : "w", blunders: r.blunders === null || r.blunders === undefined ? null : int(r.blunders, 0, 500, 0) };
           });
-          current = { clock: c.clock, rounds: rounds, startLevel: int(c.startLevel, 1, 8, 3), firstColor: c.firstColor === "b" ? "b" : "w", date: dateStr(c.date), finalized: c.finalized === true, results: results };
+          current = { clock: c.clock, rounds: rounds, startLevel: int(c.startLevel, 1, 8, 3), firstColor: c.firstColor === "b" ? "b" : "w", date: dateStr(c.date), finalized: c.finalized === true, results: results, levelUpTo: int(c.levelUpTo, 0, 8, 0), dropFrom: int(c.dropFrom, 0, 8, 0) };
         }
         var half = function (n) { return Math.round(Math.min(20, Math.max(0, Number(n) || 0)) * 2) / 2; };
         var side = function (s) { s = isObj(s) ? s : {}; return { games: int(s.games, 0, 9, 0), score: half(s.score) }; };

@@ -3,8 +3,8 @@
 俾小五學生用 iPad 直向練習嘅國際象棋學習 App（chess.com 約 470 分，主要問題：送子、睇漏戰術）。純 HTML／CSS／JavaScript，冇 build step，冇 CDN，所有紀錄喺本機（localStorage），可以加到主畫面、離線使用。
 
 - 網址：https://charleschow2045.github.io/chess-ops/
-- 版本：1.5.0（第 12 階段：修正比賽準備、模擬比賽）
-- 各階段報告：[0](docs/stage0-report.md)、[1](docs/stage1-report.md)、[2](docs/stage2-report.md)、[3](docs/stage3-report.md)、[4](docs/stage4-report.md)、[5](docs/stage5-report.md)、[6](docs/stage6-report.md)、[棋盤唔移位修正](docs/layout-fix-report.md)、[7](docs/stage7-report.md)、[8](docs/stage8-report.md)、[9](docs/stage9-report.md)、[10](docs/stage10-report.md)、[11](docs/stage11-report.md)、[12](docs/stage12-report.md)；題目清單：[第 1 階段](docs/stage1-content.md)、[第 2 階段](docs/stage2-content.md)、[第 4 階段](docs/stage4-content.md)、[第 5 階段](docs/stage5-content.md)、[第 9 階段（技巧課）](docs/stage9-content.md)、[第 10 階段（技巧課微調）](docs/stage10-content.md)、[第 11 階段（比賽準備）](docs/stage11-content.md)、[第 12 階段（快棋違例、記譜修正）](docs/stage12-content.md)
+- 版本：1.6.0（第 13 階段：擴充開局、綜合練習）
+- 各階段報告：[0](docs/stage0-report.md)、[1](docs/stage1-report.md)、[2](docs/stage2-report.md)、[3](docs/stage3-report.md)、[4](docs/stage4-report.md)、[5](docs/stage5-report.md)、[6](docs/stage6-report.md)、[棋盤唔移位修正](docs/layout-fix-report.md)、[7](docs/stage7-report.md)、[8](docs/stage8-report.md)、[9](docs/stage9-report.md)、[10](docs/stage10-report.md)、[11](docs/stage11-report.md)、[12](docs/stage12-report.md)、[13](docs/stage13-report.md)；題目清單：[第 1 階段](docs/stage1-content.md)、[第 2 階段](docs/stage2-content.md)、[第 4 階段](docs/stage4-content.md)、[第 5 階段](docs/stage5-content.md)、[第 9 階段（技巧課）](docs/stage9-content.md)、[第 10 階段（技巧課微調）](docs/stage10-content.md)、[第 11 階段（比賽準備）](docs/stage11-content.md)、[第 12 階段（快棋違例、記譜修正）](docs/stage12-content.md)
 
 ## 模組（首頁）
 
@@ -16,7 +16,7 @@
 | 技巧課 | 3 個單元 14 課（原則 4、殺法 4、戰術 6）：說明卡 → 示範 → 練習 5 題，答對 4 題完成（★），可以再練 5 題；題目來自 Lichess 謎題（殺法、戰術）同 Stockfish 驗證嘅三選一題（原則） |
 | 戰術謎題 | 約 2,450 題 Lichess 謎題、謎題分、錯題本、我的謎題、**謎題連勝**（由易到難、答錯結束、1 次跳過，不影響謎題分，記錄最高連勝） |
 | 對電腦下棋 | 8 個級別（Stockfish 19）、棋鐘（30 分鐘／15+10／10+5）、教練模式、悔棋、提示、賽後檢討（勝率分類＋原因）加「自己再想一次」重試、電腦出棋速度（慢／中／快） |
-| 開局 | 6 條路線＋10 題開局原則小測（路線同走法已用 Stockfish 驗證） |
+| 開局 | 16 條路線（按對方第一步分組：白方 8 條、黑方 8 條）＋**綜合練習**（隨機抽學過嘅路線，一輪 5 條，記錄正確率）＋10 題開局原則小測（路線同走法已用 Stockfish 驗證） |
 | 殘局 | 后殺王、車殺王、雙車梯形殺、王兵對王，共 28 題（用殘局庫同 Stockfish 驗證），星級 |
 | 比賽準備 | 為學界實體比賽準備：比賽規則說明卡＋小測 25 題（根據國際棋聯 2023 年規則）、讀譜（看記譜在棋盤上走出來）、記譜（選擇或記譜鍵盤）；初、中、高三級，全部用真實棋步；**模擬比賽**（一日 5 或 7 輪：每輪一個電腦對手、計時、和棋要自己申請、積分表同總結） |
 | 我的對局 | 讀取 chess.com 公開對局（或貼上 PGN），分析自己嘅步，大錯加入「我的謎題」 |

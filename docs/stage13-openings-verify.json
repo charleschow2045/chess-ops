@@ -1,0 +1,1363 @@
+{
+ "depth": 14,
+ "maxDrop": 0.1,
+ "altMaxDrop": 0.03,
+ "routes": [
+  {
+   "id": "w-alapin-main",
+   "original": "e4 c5 c3 d5 exd5 Qxd5 d4 Nf6 Nf3",
+   "kept": "e4 c5 c3 d5 exd5 Qxd5 d4 Nf6 Nf3",
+   "failing": null,
+   "drops": [
+    {
+     "ply": 1,
+     "san": "e4",
+     "drop": 0,
+     "best": "e4",
+     "evalBefore": 23,
+     "evalAfter": 32
+    },
+    {
+     "ply": 3,
+     "san": "c3",
+     "drop": 0.048,
+     "best": "Nf3",
+     "evalBefore": 44,
+     "evalAfter": 18
+    },
+    {
+     "ply": 5,
+     "san": "exd5",
+     "drop": 0,
+     "best": "exd5",
+     "evalBefore": 29,
+     "evalAfter": 25
+    },
+    {
+     "ply": 7,
+     "san": "d4",
+     "drop": 0,
+     "best": "d4",
+     "evalBefore": 25,
+     "evalAfter": 31
+    },
+    {
+     "ply": 9,
+     "san": "Nf3",
+     "drop": 0,
+     "best": "Nf3",
+     "evalBefore": 24,
+     "evalAfter": 31
+    }
+   ],
+   "alts": [
+    {
+     "ply": 0,
+     "san": "d4",
+     "drop": 0,
+     "cp": 24,
+     "kept": false
+    },
+    {
+     "ply": 0,
+     "san": "Nf3",
+     "drop": 0.011,
+     "cp": 17,
+     "kept": false
+    },
+    {
+     "ply": 0,
+     "san": "c4",
+     "drop": 0.029,
+     "cp": 7,
+     "kept": false
+    },
+    {
+     "ply": 2,
+     "san": "Nf3",
+     "drop": 0.013,
+     "cp": 37,
+     "kept": true
+    },
+    {
+     "ply": 2,
+     "san": "Nc3",
+     "drop": 0.016,
+     "cp": 35,
+     "kept": false
+    },
+    {
+     "ply": 2,
+     "san": "d4",
+     "drop": 0.068,
+     "cp": 7,
+     "kept": false
+    },
+    {
+     "ply": 4,
+     "san": "e5",
+     "drop": 0.063,
+     "cp": -5,
+     "kept": false
+    },
+    {
+     "ply": 4,
+     "san": "Nf3",
+     "drop": 0.151,
+     "cp": -53,
+     "kept": false
+    },
+    {
+     "ply": 6,
+     "san": "Nf3",
+     "drop": 0,
+     "cp": 25,
+     "kept": true
+    },
+    {
+     "ply": 8,
+     "san": "Be2",
+     "drop": 0.14,
+     "cp": -52,
+     "kept": false
+    },
+    {
+     "ply": 8,
+     "san": "Bd3",
+     "drop": 0.305,
+     "cp": -145,
+     "kept": false
+    }
+   ]
+  },
+  {
+   "id": "w-alapin-nf6",
+   "original": "e4 c5 c3 Nf6 e5 Nd5 d4 cxd4 Nf3",
+   "kept": "e4 c5 c3 Nf6 e5 Nd5 d4 cxd4 Nf3",
+   "failing": null,
+   "drops": [
+    {
+     "ply": 1,
+     "san": "e4",
+     "drop": 0,
+     "best": "e4",
+     "evalBefore": 23,
+     "evalAfter": 32
+    },
+    {
+     "ply": 3,
+     "san": "c3",
+     "drop": 0.048,
+     "best": "Nf3",
+     "evalBefore": 44,
+     "evalAfter": 18
+    },
+    {
+     "ply": 5,
+     "san": "e5",
+     "drop": 0,
+     "best": "e5",
+     "evalBefore": 16,
+     "evalAfter": 15
+    },
+    {
+     "ply": 7,
+     "san": "d4",
+     "drop": 0,
+     "best": "d4",
+     "evalBefore": 18,
+     "evalAfter": 35
+    },
+    {
+     "ply": 9,
+     "san": "Nf3",
+     "drop": 0,
+     "best": "Nf3",
+     "evalBefore": 16,
+     "evalAfter": 20
+    }
+   ],
+   "alts": [
+    {
+     "ply": 0,
+     "san": "d4",
+     "drop": 0,
+     "cp": 24,
+     "kept": false
+    },
+    {
+     "ply": 0,
+     "san": "Nf3",
+     "drop": 0.011,
+     "cp": 17,
+     "kept": false
+    },
+    {
+     "ply": 0,
+     "san": "c4",
+     "drop": 0.029,
+     "cp": 7,
+     "kept": false
+    },
+    {
+     "ply": 2,
+     "san": "Nf3",
+     "drop": 0.013,
+     "cp": 37,
+     "kept": false
+    },
+    {
+     "ply": 2,
+     "san": "Nc3",
+     "drop": 0.016,
+     "cp": 35,
+     "kept": false
+    },
+    {
+     "ply": 2,
+     "san": "d4",
+     "drop": 0.068,
+     "cp": 7,
+     "kept": false
+    },
+    {
+     "ply": 4,
+     "san": "Qc2",
+     "drop": 0.044,
+     "cp": -8,
+     "kept": false
+    },
+    {
+     "ply": 4,
+     "san": "Bd3",
+     "drop": 0.081,
+     "cp": -28,
+     "kept": false
+    },
+    {
+     "ply": 4,
+     "san": "Nf3",
+     "drop": 0.177,
+     "cp": -81,
+     "kept": false
+    },
+    {
+     "ply": 6,
+     "san": "Nf3",
+     "drop": 0.004,
+     "cp": 16,
+     "kept": true
+    },
+    {
+     "ply": 6,
+     "san": "Bc4",
+     "drop": 0.024,
+     "cp": 5,
+     "kept": false
+    },
+    {
+     "ply": 8,
+     "san": "cxd4",
+     "drop": 0,
+     "cp": 37,
+     "kept": true
+    },
+    {
+     "ply": 8,
+     "san": "Bc4",
+     "drop": 0.006,
+     "cp": 13,
+     "kept": false
+    }
+   ]
+  },
+  {
+   "id": "w-french-exchange",
+   "original": "e4 e6 d4 d5 exd5 exd5 Nf3 Nf6 Bd3 Bd6 O-O O-O",
+   "kept": "e4 e6 d4 d5 exd5 exd5 Nf3 Nf6 Bd3 Bd6 O-O O-O",
+   "failing": null,
+   "drops": [
+    {
+     "ply": 1,
+     "san": "e4",
+     "drop": 0,
+     "best": "e4",
+     "evalBefore": 23,
+     "evalAfter": 32
+    },
+    {
+     "ply": 3,
+     "san": "d4",
+     "drop": 0,
+     "best": "d4",
+     "evalBefore": 46,
+     "evalAfter": 36
+    },
+    {
+     "ply": 5,
+     "san": "exd5",
+     "drop": 0.011,
+     "best": "Nc3",
+     "evalBefore": 22,
+     "evalAfter": 16
+    },
+    {
+     "ply": 7,
+     "san": "Nf3",
+     "drop": 0,
+     "best": "Nf3",
+     "evalBefore": 22,
+     "evalAfter": 15
+    },
+    {
+     "ply": 9,
+     "san": "Bd3",
+     "drop": 0,
+     "best": "Bd3",
+     "evalBefore": 23,
+     "evalAfter": 24
+    },
+    {
+     "ply": 11,
+     "san": "O-O",
+     "drop": 0,
+     "best": "Qe2+",
+     "evalBefore": 13,
+     "evalAfter": 23
+    }
+   ],
+   "alts": [
+    {
+     "ply": 0,
+     "san": "d4",
+     "drop": 0,
+     "cp": 24,
+     "kept": false
+    },
+    {
+     "ply": 0,
+     "san": "Nf3",
+     "drop": 0.011,
+     "cp": 17,
+     "kept": false
+    },
+    {
+     "ply": 0,
+     "san": "c4",
+     "drop": 0.029,
+     "cp": 7,
+     "kept": false
+    },
+    {
+     "ply": 2,
+     "san": "Nc3",
+     "drop": 0.026,
+     "cp": 32,
+     "kept": false
+    },
+    {
+     "ply": 2,
+     "san": "Nf3",
+     "drop": 0.051,
+     "cp": 18,
+     "kept": false
+    },
+    {
+     "ply": 4,
+     "san": "Nc3",
+     "drop": 0,
+     "cp": 23,
+     "kept": false
+    },
+    {
+     "ply": 4,
+     "san": "e5",
+     "drop": 0,
+     "cp": 27,
+     "kept": false
+    },
+    {
+     "ply": 6,
+     "san": "Nc3",
+     "drop": 0.028,
+     "cp": 7,
+     "kept": false
+    },
+    {
+     "ply": 6,
+     "san": "Bd3",
+     "drop": 0.02,
+     "cp": 11,
+     "kept": true
+    },
+    {
+     "ply": 6,
+     "san": "c4",
+     "drop": 0.042,
+     "cp": -1,
+     "kept": false
+    },
+    {
+     "ply": 8,
+     "san": "Nc3",
+     "drop": 0.022,
+     "cp": 11,
+     "kept": true
+    },
+    {
+     "ply": 8,
+     "san": "Be2",
+     "drop": 0.037,
+     "cp": 3,
+     "kept": false
+    },
+    {
+     "ply": 8,
+     "san": "c3",
+     "drop": 0.053,
+     "cp": -6,
+     "kept": false
+    },
+    {
+     "ply": 10,
+     "san": "Nc3",
+     "drop": 0.009,
+     "cp": 8,
+     "kept": false
+    },
+    {
+     "ply": 10,
+     "san": "Bg5",
+     "drop": 0.042,
+     "cp": -10,
+     "kept": false
+    }
+   ]
+  },
+  {
+   "id": "w-caro-exchange",
+   "original": "e4 c6 d4 d5 exd5 cxd5 Bd3 Nc6 c3 Nf6 Nf3",
+   "kept": "e4 c6 d4 d5 exd5 cxd5 Bd3 Nc6 c3 Nf6 Nf3",
+   "failing": null,
+   "drops": [
+    {
+     "ply": 1,
+     "san": "e4",
+     "drop": 0,
+     "best": "e4",
+     "evalBefore": 23,
+     "evalAfter": 32
+    },
+    {
+     "ply": 3,
+     "san": "d4",
+     "drop": 0,
+     "best": "d4",
+     "evalBefore": 53,
+     "evalAfter": 47
+    },
+    {
+     "ply": 5,
+     "san": "exd5",
+     "drop": 0.029,
+     "best": "e5",
+     "evalBefore": 35,
+     "evalAfter": 19
+    },
+    {
+     "ply": 7,
+     "san": "Bd3",
+     "drop": 0,
+     "best": "Nf3",
+     "evalBefore": 19,
+     "evalAfter": 24
+    },
+    {
+     "ply": 9,
+     "san": "c3",
+     "drop": 0,
+     "best": "c3",
+     "evalBefore": 19,
+     "evalAfter": 17
+    },
+    {
+     "ply": 11,
+     "san": "Nf3",
+     "drop": 0.011,
+     "best": "Bf4",
+     "evalBefore": 23,
+     "evalAfter": 17
+    }
+   ],
+   "alts": [
+    {
+     "ply": 0,
+     "san": "d4",
+     "drop": 0,
+     "cp": 24,
+     "kept": false
+    },
+    {
+     "ply": 0,
+     "san": "Nf3",
+     "drop": 0.011,
+     "cp": 17,
+     "kept": false
+    },
+    {
+     "ply": 0,
+     "san": "c4",
+     "drop": 0.029,
+     "cp": 7,
+     "kept": false
+    },
+    {
+     "ply": 2,
+     "san": "Nc3",
+     "drop": 0.035,
+     "cp": 34,
+     "kept": false
+    },
+    {
+     "ply": 2,
+     "san": "Nf3",
+     "drop": 0.049,
+     "cp": 26,
+     "kept": false
+    },
+    {
+     "ply": 4,
+     "san": "Nc3",
+     "drop": 0.028,
+     "cp": 20,
+     "kept": false
+    },
+    {
+     "ply": 4,
+     "san": "e5",
+     "drop": 0,
+     "cp": 35,
+     "kept": false
+    },
+    {
+     "ply": 6,
+     "san": "c4",
+     "drop": 0.006,
+     "cp": 16,
+     "kept": false
+    },
+    {
+     "ply": 6,
+     "san": "Nf3",
+     "drop": 0,
+     "cp": 27,
+     "kept": true
+    },
+    {
+     "ply": 6,
+     "san": "Nc3",
+     "drop": 0.029,
+     "cp": 3,
+     "kept": false
+    },
+    {
+     "ply": 8,
+     "san": "Nf3",
+     "drop": 0.022,
+     "cp": 7,
+     "kept": false
+    },
+    {
+     "ply": 8,
+     "san": "Nc3",
+     "drop": 0.205,
+     "cp": -93,
+     "kept": false
+    },
+    {
+     "ply": 8,
+     "san": "Ne2",
+     "drop": 0.02,
+     "cp": 8,
+     "kept": false
+    },
+    {
+     "ply": 10,
+     "san": "Ne2",
+     "drop": 0.037,
+     "cp": 3,
+     "kept": false
+    },
+    {
+     "ply": 10,
+     "san": "Bf4",
+     "drop": 0,
+     "cp": 36,
+     "kept": true
+    }
+   ]
+  },
+  {
+   "id": "w-scandinavian",
+   "original": "e4 d5 exd5 Qxd5 Nc3 Qa5 d4 Nf6 Nf3",
+   "kept": "e4 d5 exd5 Qxd5 Nc3 Qa5 d4 Nf6 Nf3",
+   "failing": null,
+   "drops": [
+    {
+     "ply": 1,
+     "san": "e4",
+     "drop": 0,
+     "best": "e4",
+     "evalBefore": 23,
+     "evalAfter": 32
+    },
+    {
+     "ply": 3,
+     "san": "exd5",
+     "drop": 0,
+     "best": "exd5",
+     "evalBefore": 68,
+     "evalAfter": 68
+    },
+    {
+     "ply": 5,
+     "san": "Nc3",
+     "drop": 0,
+     "best": "Nc3",
+     "evalBefore": 69,
+     "evalAfter": 76
+    },
+    {
+     "ply": 7,
+     "san": "d4",
+     "drop": 0,
+     "best": "Nf3",
+     "evalBefore": 55,
+     "evalAfter": 72
+    },
+    {
+     "ply": 9,
+     "san": "Nf3",
+     "drop": 0,
+     "best": "Bd2",
+     "evalBefore": 71,
+     "evalAfter": 71
+    }
+   ],
+   "alts": [
+    {
+     "ply": 0,
+     "san": "d4",
+     "drop": 0,
+     "cp": 24,
+     "kept": false
+    },
+    {
+     "ply": 0,
+     "san": "Nf3",
+     "drop": 0.011,
+     "cp": 17,
+     "kept": false
+    },
+    {
+     "ply": 0,
+     "san": "c4",
+     "drop": 0.029,
+     "cp": 7,
+     "kept": false
+    },
+    {
+     "ply": 2,
+     "san": "Nc3",
+     "drop": 0.185,
+     "cp": -33,
+     "kept": false
+    },
+    {
+     "ply": 2,
+     "san": "c4",
+     "drop": 0.317,
+     "cp": -106,
+     "kept": false
+    },
+    {
+     "ply": 2,
+     "san": "d4",
+     "drop": 0.207,
+     "cp": -45,
+     "kept": false
+    },
+    {
+     "ply": 4,
+     "san": "Nf3",
+     "drop": 0.049,
+     "cp": 42,
+     "kept": false
+    },
+    {
+     "ply": 6,
+     "san": "Nf3",
+     "drop": 0,
+     "cp": 64,
+     "kept": true
+    },
+    {
+     "ply": 6,
+     "san": "Bc4",
+     "drop": 0.005,
+     "cp": 52,
+     "kept": false
+    },
+    {
+     "ply": 8,
+     "san": "Bc4",
+     "drop": 0.031,
+     "cp": 54,
+     "kept": false
+    },
+    {
+     "ply": 8,
+     "san": "Bd2",
+     "drop": 0.024,
+     "cp": 58,
+     "kept": true
+    },
+    {
+     "ply": 8,
+     "san": "Bd3",
+     "drop": 0.123,
+     "cp": 4,
+     "kept": false
+    }
+   ]
+  },
+  {
+   "id": "b-qgd",
+   "original": "d4 d5 c4 e6 Nc3 Nf6 Bg5 Be7 e3 O-O Nf3",
+   "kept": "d4 d5 c4 e6 Nc3 Nf6 Bg5 Be7 e3 O-O Nf3",
+   "failing": null,
+   "drops": [
+    {
+     "ply": 2,
+     "san": "d5",
+     "drop": 0.007,
+     "best": "Nf6",
+     "evalBefore": -24,
+     "evalAfter": -28
+    },
+    {
+     "ply": 4,
+     "san": "e6",
+     "drop": 0,
+     "best": "e6",
+     "evalBefore": -30,
+     "evalAfter": -29
+    },
+    {
+     "ply": 6,
+     "san": "Nf6",
+     "drop": 0,
+     "best": "Nf6",
+     "evalBefore": -24,
+     "evalAfter": -27
+    },
+    {
+     "ply": 8,
+     "san": "Be7",
+     "drop": 0.004,
+     "best": "dxc4",
+     "evalBefore": -28,
+     "evalAfter": -30
+    },
+    {
+     "ply": 10,
+     "san": "O-O",
+     "drop": 0.007,
+     "best": "h6",
+     "evalBefore": -24,
+     "evalAfter": -28
+    }
+   ],
+   "alts": [
+    {
+     "ply": 1,
+     "san": "Nf6",
+     "drop": 0.002,
+     "cp": -25,
+     "kept": false
+    },
+    {
+     "ply": 1,
+     "san": "e6",
+     "drop": 0.018,
+     "cp": -34,
+     "kept": false
+    },
+    {
+     "ply": 1,
+     "san": "c6",
+     "drop": 0.042,
+     "cp": -47,
+     "kept": false
+    },
+    {
+     "ply": 3,
+     "san": "c6",
+     "drop": 0,
+     "cp": -30,
+     "kept": false
+    },
+    {
+     "ply": 3,
+     "san": "Nf6",
+     "drop": 0.044,
+     "cp": -54,
+     "kept": false
+    },
+    {
+     "ply": 5,
+     "san": "Be7",
+     "drop": 0.018,
+     "cp": -34,
+     "kept": true
+    },
+    {
+     "ply": 5,
+     "san": "Nd7",
+     "drop": 0.163,
+     "cp": -114,
+     "kept": false
+    },
+    {
+     "ply": 5,
+     "san": "c6",
+     "drop": 0.042,
+     "cp": -47,
+     "kept": false
+    },
+    {
+     "ply": 7,
+     "san": "Nbd7",
+     "drop": 0,
+     "cp": -28,
+     "kept": true
+    },
+    {
+     "ply": 7,
+     "san": "c6",
+     "drop": 0.018,
+     "cp": -38,
+     "kept": false
+    },
+    {
+     "ply": 9,
+     "san": "Nbd7",
+     "drop": 0.002,
+     "cp": -25,
+     "kept": false
+    },
+    {
+     "ply": 9,
+     "san": "c6",
+     "drop": 0.017,
+     "cp": -33,
+     "kept": false
+    }
+   ]
+  },
+  {
+   "id": "b-london",
+   "original": "d4 d5 Bf4 Nf6 e3 e6 Nf3 c5 c3 Nc6",
+   "kept": "d4 d5 Bf4 Nf6 e3 e6 Nf3 c5 c3 Nc6",
+   "failing": null,
+   "drops": [
+    {
+     "ply": 2,
+     "san": "d5",
+     "drop": 0.007,
+     "best": "Nf6",
+     "evalBefore": -24,
+     "evalAfter": -28
+    },
+    {
+     "ply": 4,
+     "san": "Nf6",
+     "drop": 0.006,
+     "best": "e6",
+     "evalBefore": -13,
+     "evalAfter": -16
+    },
+    {
+     "ply": 6,
+     "san": "e6",
+     "drop": 0,
+     "best": "e6",
+     "evalBefore": -16,
+     "evalAfter": -13
+    },
+    {
+     "ply": 8,
+     "san": "c5",
+     "drop": 0,
+     "best": "Bd6",
+     "evalBefore": -12,
+     "evalAfter": -10
+    },
+    {
+     "ply": 10,
+     "san": "Nc6",
+     "drop": 0.007,
+     "best": "Bd6",
+     "evalBefore": -16,
+     "evalAfter": -20
+    }
+   ],
+   "alts": [
+    {
+     "ply": 1,
+     "san": "Nf6",
+     "drop": 0.002,
+     "cp": -25,
+     "kept": false
+    },
+    {
+     "ply": 1,
+     "san": "e6",
+     "drop": 0.018,
+     "cp": -34,
+     "kept": false
+    },
+    {
+     "ply": 1,
+     "san": "c5",
+     "drop": 0.106,
+     "cp": -82,
+     "kept": false
+    },
+    {
+     "ply": 3,
+     "san": "e6",
+     "drop": 0.007,
+     "cp": -17,
+     "kept": true
+    },
+    {
+     "ply": 3,
+     "san": "c5",
+     "drop": 0.007,
+     "cp": -17,
+     "kept": false
+    },
+    {
+     "ply": 3,
+     "san": "Bf5",
+     "drop": 0.011,
+     "cp": -19,
+     "kept": false
+    },
+    {
+     "ply": 5,
+     "san": "c5",
+     "drop": 0,
+     "cp": -11,
+     "kept": false
+    },
+    {
+     "ply": 7,
+     "san": "Nbd7",
+     "drop": 0.04,
+     "cp": -34,
+     "kept": false
+    },
+    {
+     "ply": 7,
+     "san": "Be7",
+     "drop": 0.035,
+     "cp": -31,
+     "kept": false
+    },
+    {
+     "ply": 9,
+     "san": "Bd6",
+     "drop": 0,
+     "cp": -11,
+     "kept": true
+    },
+    {
+     "ply": 9,
+     "san": "Be7",
+     "drop": 0.004,
+     "cp": -18,
+     "kept": false
+    }
+   ]
+  },
+  {
+   "id": "b-d4-nf3",
+   "original": "d4 d5 Nf3 Nf6 e3 e6 Bd3 c5 c3 Nc6",
+   "kept": "d4 d5 Nf3 Nf6 e3 e6 Bd3 c5 c3 Nc6",
+   "failing": null,
+   "drops": [
+    {
+     "ply": 2,
+     "san": "d5",
+     "drop": 0.007,
+     "best": "Nf6",
+     "evalBefore": -24,
+     "evalAfter": -28
+    },
+    {
+     "ply": 4,
+     "san": "Nf6",
+     "drop": 0,
+     "best": "e6",
+     "evalBefore": -28,
+     "evalAfter": -25
+    },
+    {
+     "ply": 6,
+     "san": "e6",
+     "drop": 0,
+     "best": "e6",
+     "evalBefore": -11,
+     "evalAfter": -9
+    },
+    {
+     "ply": 8,
+     "san": "c5",
+     "drop": 0,
+     "best": "c5",
+     "evalBefore": -5,
+     "evalAfter": -6
+    },
+    {
+     "ply": 10,
+     "san": "Nc6",
+     "drop": 0,
+     "best": "b6",
+     "evalBefore": -6,
+     "evalAfter": 4
+    }
+   ],
+   "alts": [
+    {
+     "ply": 1,
+     "san": "Nf6",
+     "drop": 0.002,
+     "cp": -25,
+     "kept": false
+    },
+    {
+     "ply": 1,
+     "san": "e6",
+     "drop": 0.018,
+     "cp": -34,
+     "kept": false
+    },
+    {
+     "ply": 1,
+     "san": "c5",
+     "drop": 0.106,
+     "cp": -82,
+     "kept": false
+    },
+    {
+     "ply": 3,
+     "san": "e6",
+     "drop": 0,
+     "cp": -24,
+     "kept": true
+    },
+    {
+     "ply": 3,
+     "san": "c5",
+     "drop": 0,
+     "cp": -18,
+     "kept": false
+    },
+    {
+     "ply": 3,
+     "san": "Bf5",
+     "drop": 0,
+     "cp": -25,
+     "kept": false
+    },
+    {
+     "ply": 5,
+     "san": "c5",
+     "drop": 0.004,
+     "cp": -13,
+     "kept": false
+    },
+    {
+     "ply": 7,
+     "san": "Nbd7",
+     "drop": 0.02,
+     "cp": -16,
+     "kept": false
+    },
+    {
+     "ply": 7,
+     "san": "Be7",
+     "drop": 0.024,
+     "cp": -18,
+     "kept": false
+    },
+    {
+     "ply": 9,
+     "san": "Bd6",
+     "drop": 0,
+     "cp": 1,
+     "kept": true
+    },
+    {
+     "ply": 9,
+     "san": "Be7",
+     "drop": 0,
+     "cp": -2,
+     "kept": false
+    }
+   ]
+  },
+  {
+   "id": "b-ruy-lopez",
+   "original": "e4 e5 Nf3 Nc6 Bb5 a6 Ba4 Nf6 O-O Be7",
+   "kept": "e4 e5 Nf3 Nc6 Bb5 a6 Ba4 Nf6 O-O Be7",
+   "failing": null,
+   "drops": [
+    {
+     "ply": 2,
+     "san": "e5",
+     "drop": 0,
+     "best": "e5",
+     "evalBefore": -32,
+     "evalAfter": -22
+    },
+    {
+     "ply": 4,
+     "san": "Nc6",
+     "drop": 0,
+     "best": "Nc6",
+     "evalBefore": -27,
+     "evalAfter": -28
+    },
+    {
+     "ply": 6,
+     "san": "a6",
+     "drop": 0,
+     "best": "a6",
+     "evalBefore": -25,
+     "evalAfter": -31
+    },
+    {
+     "ply": 8,
+     "san": "Nf6",
+     "drop": 0,
+     "best": "Nf6",
+     "evalBefore": -32,
+     "evalAfter": -34
+    },
+    {
+     "ply": 10,
+     "san": "Be7",
+     "drop": 0.031,
+     "best": "b5",
+     "evalBefore": -26,
+     "evalAfter": -43
+    }
+   ],
+   "alts": [
+    {
+     "ply": 1,
+     "san": "c5",
+     "drop": 0.022,
+     "cp": -44,
+     "kept": false
+    },
+    {
+     "ply": 1,
+     "san": "e6",
+     "drop": 0.026,
+     "cp": -46,
+     "kept": false
+    },
+    {
+     "ply": 1,
+     "san": "c6",
+     "drop": 0.038,
+     "cp": -53,
+     "kept": false
+    },
+    {
+     "ply": 3,
+     "san": "Nf6",
+     "drop": 0.018,
+     "cp": -37,
+     "kept": false
+    },
+    {
+     "ply": 3,
+     "san": "d6",
+     "drop": 0.071,
+     "cp": -66,
+     "kept": false
+    },
+    {
+     "ply": 5,
+     "san": "Nf6",
+     "drop": 0,
+     "cp": -22,
+     "kept": true
+    },
+    {
+     "ply": 5,
+     "san": "Bc5",
+     "drop": 0.042,
+     "cp": -48,
+     "kept": false
+    },
+    {
+     "ply": 5,
+     "san": "d6",
+     "drop": 0.055,
+     "cp": -55,
+     "kept": false
+    },
+    {
+     "ply": 7,
+     "san": "d6",
+     "drop": 0.027,
+     "cp": -47,
+     "kept": true
+    },
+    {
+     "ply": 9,
+     "san": "Bc5",
+     "drop": 0.04,
+     "cp": -48,
+     "kept": false
+    }
+   ]
+  },
+  {
+   "id": "b-scotch",
+   "original": "e4 e5 Nf3 Nc6 d4 exd4 Nxd4 Nf6 Nxc6 bxc6",
+   "kept": "e4 e5 Nf3 Nc6 d4 exd4 Nxd4 Nf6 Nxc6 bxc6",
+   "failing": null,
+   "drops": [
+    {
+     "ply": 2,
+     "san": "e5",
+     "drop": 0,
+     "best": "e5",
+     "evalBefore": -32,
+     "evalAfter": -22
+    },
+    {
+     "ply": 4,
+     "san": "Nc6",
+     "drop": 0,
+     "best": "Nc6",
+     "evalBefore": -27,
+     "evalAfter": -28
+    },
+    {
+     "ply": 6,
+     "san": "exd4",
+     "drop": 0,
+     "best": "exd4",
+     "evalBefore": -19,
+     "evalAfter": -31
+    },
+    {
+     "ply": 8,
+     "san": "Nf6",
+     "drop": 0,
+     "best": "Nf6",
+     "evalBefore": -28,
+     "evalAfter": -29
+    },
+    {
+     "ply": 10,
+     "san": "bxc6",
+     "drop": 0,
+     "best": "bxc6",
+     "evalBefore": -24,
+     "evalAfter": -19
+    }
+   ],
+   "alts": [
+    {
+     "ply": 1,
+     "san": "c5",
+     "drop": 0.022,
+     "cp": -44,
+     "kept": false
+    },
+    {
+     "ply": 1,
+     "san": "e6",
+     "drop": 0.026,
+     "cp": -46,
+     "kept": false
+    },
+    {
+     "ply": 1,
+     "san": "c6",
+     "drop": 0.038,
+     "cp": -53,
+     "kept": false
+    },
+    {
+     "ply": 3,
+     "san": "Nf6",
+     "drop": 0.018,
+     "cp": -37,
+     "kept": true
+    },
+    {
+     "ply": 3,
+     "san": "d6",
+     "drop": 0.071,
+     "cp": -66,
+     "kept": false
+    },
+    {
+     "ply": 5,
+     "san": "Nxd4",
+     "drop": 0.084,
+     "cp": -65,
+     "kept": false
+    },
+    {
+     "ply": 5,
+     "san": "d6",
+     "drop": 0.127,
+     "cp": -89,
+     "kept": false
+    },
+    {
+     "ply": 7,
+     "san": "Bc5",
+     "drop": 0.015,
+     "cp": -36,
+     "kept": true
+    },
+    {
+     "ply": 9,
+     "san": "dxc6",
+     "drop": 0.031,
+     "cp": -41,
+     "kept": false
+    },
+    {
+     "ply": 9,
+     "san": "Bc5",
+     "drop": 0.839,
+     "cp": -754,
+     "kept": false
+    }
+   ]
+  }
+ ]
+}

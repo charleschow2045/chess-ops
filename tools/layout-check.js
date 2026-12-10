@@ -208,6 +208,26 @@ const waitPlayerTurn = page => page.waitForFunction(() => document.querySelector
       for (let i = 0; i < 3; i++) { await run.mark("第 " + (i + 1) + " 題"); await page.locator(".opt").first().click(); await page.waitForSelector("#fb .feedback"); await run.mark("第 " + (i + 1) + " 題回饋"); await page.locator("#next").click(); }
     });
 
+    /* ---------- 第 13 階段：開局分組列表、綜合練習 ---------- */
+    await groupList(browser, vp);
+    await scenario(browser, vp, "開局綜合練習（執白同執黑兩條：走錯、再試、完成、下一條）", stateWith(s => { ["w-italian", "b-london"].forEach(id => { s.openings.routes[id] = { streak: 1, mastered: false, runs: 1 }; }); }), async (page, run) => {
+      await page.goto(BASE + "openings.html"); await page.waitForSelector("#mix-tile");
+      await page.locator("#mix-tile").click(); await page.waitForSelector("cg-board");
+      for (let k = 0; k < 2; k++) {
+        const r = await page.evaluate(() => { const m = window.__chessopsMix, x = m.list[m.at]; return { side: x.side, ucis: x.ucis }; });
+        await run.mark("第 " + (k + 1) + " 條開始（執" + (r.side === "w" ? "白" : "黑") + "）", 100);
+        let first = true;
+        for (let i = r.side === "w" ? 0 : 1; i < r.ucis.length; i += 2) {
+          await page.waitForFunction(() => document.querySelector("#status").dataset.turn === "me", null, { timeout: 15000 });
+          await run.mark("第 " + (k + 1) + " 條：輪到你");
+          if (first) { first = false; await mvUci(page, r.side === "w" ? "h2h3" : "h7h6"); await page.waitForSelector("#fb .feedback.bad"); await run.mark("走錯回饋"); await page.locator("#retry").click(); await run.mark("再試一次"); }
+          await mvUci(page, r.ucis[i]); await run.mark("走對", 80);
+        }
+        await page.waitForSelector("#next", { timeout: 15000 }); await run.mark("第 " + (k + 1) + " 條完成");
+        await page.locator("#next").click(); await page.waitForSelector("cg-board");
+      }
+    });
+
     /* ---------- 殘局 ---------- */
     await scenario(browser, vp, "殘局練習（提示箭頭、黑方思考、結束）", null, async (page, run) => {
       const p = EGD.TOPICS[0].positions.find(x => x.shortest >= 3);
@@ -577,5 +597,35 @@ const waitPlayerTurn = page => page.waitForFunction(() => document.querySelector
   console.log(failed ? "\n失敗 " + failed + " 項" : "\n全部通過");
   process.exit(failed || errors.length ? 1 : 0);
 })().catch(e => { console.error(e); process.exit(1); });
+
+/* 開局分組列表（冇棋盤）：各組標題左邊、「已掌握」標籤右邊、路線卡闊度都要對齊（差距 <= TOL）；離開再返嚟位置一樣 */
+async function groupList(browser, vp) {
+  const name = "開局分組列表（7 組標題、已掌握標籤、路線卡對齊；返回後位置一樣）";
+  if (FILTER && !name.includes(FILTER)) return;
+  const ctx = await browser.newContext({ serviceWorkers: "block", viewport: { width: vp.width, height: vp.height }, deviceScaleFactor: 1 });
+  await ctx.addInitScript(st => { try { if (!localStorage.getItem("chessops_state")) localStorage.setItem("chessops_state", JSON.stringify(st)); } catch (e) { /* 忽略 */ } }, forceSpeed(stateWith(s => { s.openings.routes["b-qgd"] = { streak: 3, mastered: true, runs: 3 }; })));
+  const page = await ctx.newPage();
+  page.on("pageerror", e => errors.push(vp.name + "｜" + name + " → " + e.message));
+  const measure = () => page.evaluate(() => {
+    const box = e => e.getBoundingClientRect(), all = s => [...document.querySelectorAll(s)];
+    return { left: all(".grp-title > span:first-child").map(e => box(e).left), right: all(".grp-count").map(e => box(e).right), width: all("[data-route]").map(e => box(e).width),
+      tops: all(".grp-title").map(e => box(e).top + window.scrollY), overflow: document.documentElement.scrollWidth - window.innerWidth };
+  });
+  const spreadOf = a => Math.max(...a) - Math.min(...a);
+  try {
+    await page.goto(BASE + "openings.html"); await page.waitForSelector("[data-route]"); await page.evaluate(() => document.fonts.ready);
+    const a = await measure();
+    await page.locator("#quiz-tile").click(); await page.waitForSelector("cg-board");
+    await page.goto(BASE + "openings.html"); await page.waitForSelector("[data-route]"); await page.evaluate(() => document.fonts.ready);
+    const b = await measure();
+    const moved = Math.max(...a.tops.map((t, i) => Math.abs(t - b.tops[i])));
+    const spread = Math.round(Math.max(spreadOf(a.left), spreadOf(a.right), spreadOf(a.width), moved) * 10) / 10;
+    const good = a.left.length === 7 && a.right.length === 7 && spread <= TOL && a.overflow <= 0;
+    if (!good) failed++;
+    results.push({ scenario: name, viewport: vp.name, states: 2, spread, ok: good, marks: [] });
+    console.log((good ? "  ✓ " : "  ✗ ") + vp.name + "｜" + name + "｜差距 " + spread + "px" + (a.overflow > 0 ? "，橫向超出 " + a.overflow + "px" : ""));
+  } catch (e) { failed++; console.log("  ✗ " + vp.name + "｜" + name + "｜例外：" + e.message.split("\n")[0]); }
+  await ctx.close();
+}
 
 function ok(v, re) { if (!re.test(String(v))) { failed++; console.log("  ✗ 預期內容符合 " + re + "：" + v); } }
