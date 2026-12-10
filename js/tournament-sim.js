@@ -27,7 +27,7 @@
     var rng = opts.rng || Math.random;
     var clock = S.CLOCKS.indexOf(opts.clock) >= 0 ? opts.clock : S.DEFAULT_CLOCK;
     var rounds = S.ROUNDS.indexOf(opts.rounds) >= 0 ? opts.rounds : S.DEFAULT_ROUNDS;
-    return { clock: clock, rounds: rounds, startLevel: clamp(Math.round(opts.startLevel || 3), S.MIN_LEVEL, S.MAX_LEVEL), firstColor: rng() < 0.5 ? "w" : "b", date: opts.date || "", results: [], finalized: false };
+    return { clock: clock, rounds: rounds, startLevel: clamp(Math.round(opts.startLevel || 3), S.MIN_LEVEL, S.MAX_LEVEL), firstColor: rng() < 0.5 ? "w" : "b", date: opts.date || "", results: [], finalized: false, levelUpTo: 0, dropFrom: 0 };
   }
   /* 第 r 輪（0 起）玩家執咩色：黑白輪流 */
   function colorOf(ev, r) { return r % 2 === 0 ? ev.firstColor : (ev.firstColor === "w" ? "b" : "w"); }
@@ -56,6 +56,24 @@
     var r = currentRound(ev);
     var rec = { result: res.result, reason: res.reason || "draw", pgn: res.pgn || "", plies: res.plies || 0, level: levelOf(ev, r), color: colorOf(ev, r), blunders: res.blunders === undefined ? null : res.blunders };
     return Object.assign({}, ev, { results: ev.results.concat([rec]) });
+  }
+  /*
+   * 比賽中嘅升級／降級（第 13 階段）：比賽進行中唔彈對話框，只記低，等總結畫面一併顯示。
+   *   applyLevel(ev, playLevel, level 呢局對手級別, prog PlayLogic.applyResult 嘅結果) → { ev, playLevel }（唔改動傳入物件）
+   *   - 升級：只會令玩家級別上升（喺較低級別連贏唔會令級別倒退）；ev.levelUpTo 記低升到第幾級
+   *   - 降級建議：只喺「降一級」真係低過玩家目前級別時記低 ev.dropFrom；總結畫面先問
+   */
+  function applyLevel(ev, playLevel, level, prog) {
+    var out = Object.assign({}, ev), pl = playLevel;
+    if (prog.levelUp && prog.newLevel > pl) { pl = prog.newLevel; out.levelUpTo = prog.newLevel; }
+    if (prog.offerDrop && level <= pl) out.dropFrom = level;
+    return { ev: out, playLevel: pl };
+  }
+  /* 總結畫面要顯示嘅級別消息：{ up 升到第幾級（0＝冇）, dropFrom 建議由第幾級降一級（0＝冇） }。之後贏返或和返（連輸中斷）就唔再問 */
+  function levelNotice(ev, levels, playLevel, lossesToOfferDrop) {
+    var d = ev.dropFrom || 0, rec = d && levels && levels[d];
+    if (!(d > S.MIN_LEVEL && d <= playLevel && rec && rec.lstreak >= lossesToOfferDrop)) d = 0;
+    return { up: ev.levelUpTo || 0, dropFrom: d };
   }
   function totalScore(ev) { return ev.results.reduce(function (a, r) { return a + pts(r.result); }, 0); }
 
@@ -141,6 +159,6 @@
   }
 
   return { SETTINGS: S, RESULT_TEXT: RESULT_TEXT, newEvent: newEvent, colorOf: colorOf, levelOf: levelOf, nextLevel: nextLevel, nameOf: nameOf, isFinished: isFinished, currentRound: currentRound,
-    nextRound: nextRound, addResult: addResult, totalScore: totalScore, standings: standings, scoreText: scoreText, summary: summary, blunderTotals: blunderTotals,
+    nextRound: nextRound, addResult: addResult, applyLevel: applyLevel, levelNotice: levelNotice, totalScore: totalScore, standings: standings, scoreText: scoreText, summary: summary, blunderTotals: blunderTotals,
     recentEntry: recentEntry, pushRecent: pushRecent, recentText: recentText, posKey: posKey, drawState: drawState, endState: endState, claimOption: claimOption, DRAW_TEXT: DRAW_TEXT };
 });

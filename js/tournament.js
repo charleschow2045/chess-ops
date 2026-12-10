@@ -360,6 +360,23 @@ function simSummary() {
     ev = getS().tournament.current;
   }
   const sm = TS.summary(ev), bt = TS.blunderTotals(sm);
+  const st = getS(), need = CFGT.PLAY.lossesToOfferDrop;
+  const ln = TS.levelNotice(ev, st.play.levels, st.playLevel, need);
+  const answerDrop = drop => {
+    update(s => {
+      if (drop) s.playLevel = ln.dropFrom - 1; else s.play.levels = CO.PlayLogic.declineDrop(s.play.levels, ln.dropFrom);
+      s.tournament.current.dropFrom = 0;
+    });
+    simSummary();
+  };
+  const levelCards = [];
+  if (ln.up) levelCards.push(el("div", { class: "card", id: "sim-levelup", style: "margin-top:12px" }, [el("b", { text: "你在比賽中升到第 " + ln.up + " 級！" }), el("p", { class: "muted", text: "之後對電腦下棋會由第 " + st.playLevel + " 級開始。" })]));
+  if (ln.dropFrom) levelCards.push(el("div", { class: "card", id: "sim-drop", style: "margin-top:12px" }, [
+    el("b", { text: "要不要降一級？" }),
+    el("p", { class: "muted", text: "你在第 " + ln.dropFrom + " 級已經連輸 " + need + " 局。可以降到第 " + (ln.dropFrom - 1) + " 級再練習，也可以保持目前級別。" }),
+    el("div", { class: "btn-row" }, [
+      el("button", { class: "btn primary", type: "button", id: "sim-drop-yes", text: "降到第 " + (ln.dropFrom - 1) + " 級", onclick: () => answerDrop(true) }),
+      el("button", { class: "btn", type: "button", id: "sim-drop-no", text: "保持目前級別", onclick: () => answerDrop(false) })])]));
   const sideLine = (name, x) => name + "：" + TS.scoreText(x.score) + " / " + x.games + " 局（勝 " + x.w + "・和 " + x.d + "・負 " + x.l + "）";
   const rows = ev.results.map((r, i) => el("div", { class: "st-row", "data-round": i + 1 }, [
     el("span", { text: String(i + 1) }), el("span", { text: TS.nameOf(i) }), el("span", { text: "第 " + r.level + " 級" }), el("span", { text: "執" + colorText(r.color) }),
@@ -372,6 +389,7 @@ function simSummary() {
       el("p", { id: "sim-wdl", text: "勝 " + sm.w + "・和 " + sm.d + "・負 " + sm.l }),
       el("p", { id: "sim-white", text: sideLine("執白", sm.white) }), el("p", { id: "sim-black", text: sideLine("執黑", sm.black) }),
       el("p", { class: "muted", id: "sim-blunder-total", text: bt.unreviewed ? "大錯合共 " + bt.total + " 個（只計已檢討的 " + bt.reviewed + " 局；還有 " + bt.unreviewed + " 局未檢討）" : "大錯合共 " + bt.total + " 個" })]),
+    ...levelCards,
     el("h2", { class: "section-title", text: "每局成績（大錯數目）" }),
     el("div", { class: "st-table", id: "standings" }, [el("div", { class: "st-row st-head" }, ["輪", "對手", "級別", "顏色", "結果", "大錯"].map(t => el("span", { text: t }))), ...rows]),
     status,

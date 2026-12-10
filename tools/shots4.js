@@ -50,7 +50,7 @@ async function scenario(browser, name, init, fn) {
     await page.goto(BASE + "index.html"); await page.waitForTimeout(500);
     ok(await page.locator("a.mod").count() === 9, "首頁有 9 個可進入的模組");
     ok((await page.locator("a.mod[href='three.html']").textContent()).includes("已完成 2 輪・正確率 80%"), "走棋前三問顯示「已完成 2 輪・正確率 80%」");
-    ok((await page.locator("a.mod[href='openings.html']").textContent()).includes("已掌握 2 / 6 條路線"), "開局顯示「已掌握 2 / 6 條路線」");
+    ok((await page.locator("a.mod[href='openings.html']").textContent()).includes("已掌握 2 / 16 條路線"), "開局顯示「已掌握 2 / 16 條路線」");
     await shot(page, "01-home");
   });
 
@@ -96,7 +96,7 @@ async function scenario(browser, name, init, fn) {
 
   await scenario(browser, "開局訓練：路線選擇、走錯（箭頭＋解釋）、連續 3 次全對 = 已掌握", null, async page => {
     await page.goto(BASE + "openings.html"); await page.waitForTimeout(500);
-    ok(await page.locator("[data-route]").count() === 6, "選單有 6 條路線");
+    ok(await page.locator("[data-route]").count() === 16, "選單有 16 條路線");
     await shot(page, "04-openings-home");
     const route = OPEN.ROUTES.find(r => r.id === "w-italian"), ucis = routeUcis(route);
     const playRoute = async (mistakeAt) => {
@@ -132,7 +132,7 @@ async function scenario(browser, name, init, fn) {
     ok((await page.locator("#fb").textContent()).includes("已掌握"), "顯示「已掌握這條路線！」");
     await shot(page, "07-openings-mastered");
     await page.goto(BASE + "openings.html"); await page.waitForTimeout(400);
-    ok((await page.locator("#mastered").textContent()).trim() === "1 / 6", "選單顯示已掌握 1 / 6");
+    ok((await page.locator("#mastered").textContent()).trim() === "1 / 16", "選單顯示已掌握 1 / 16");
   });
 
   await scenario(browser, "開局訓練：執黑路線，對方（白方）先自動走", null, async page => {

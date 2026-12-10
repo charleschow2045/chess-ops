@@ -1273,7 +1273,7 @@ test("三問題庫：每一題 Q1／Q2／Q3 答案都用程式重新計算並核
 });
 
 /* ---------- 開局訓練 ---------- */
-test("開局路線：6 條路線，id 同儲存白名單一致；每步都用 chess.js 驗證合法；每步有一句解釋；路線同要求一致", () => {
+test("開局路線：16 條路線，id 同儲存白名單一致；每步都用 chess.js 驗證合法；每步有一句解釋；路線同要求一致", () => {
   eq(OPEN.ROUTES.map(r => r.id).sort(), State.OPENING_ROUTE_IDS.slice().sort());
   const spec = {
     "w-italian": "e4 e5 Nf3 Nc6 Bc4 Bc5 c3 Nf6 d3 d6 O-O O-O",
@@ -1283,6 +1283,8 @@ test("開局路線：6 條路線，id 同儲存白名單一致；每步都用 ch
     "b-scholar": "e4 e5 Qh5 Nc6 Bc4 g6 Qf3 Nf6",
     "b-bishop": "e4 e5 Bc4 Nf6"
   };
+  Object.assign(spec, { "w-alapin-main": "e4 c5 c3 d5", "w-alapin-nf6": "e4 c5 c3 Nf6", "w-french-exchange": "e4 e6 d4 d5", "w-caro-exchange": "e4 c6 d4 d5", "w-scandinavian": "e4 d5 exd5 Qxd5",
+    "b-qgd": "d4 d5 c4 e6", "b-london": "d4 d5 Bf4 Nf6", "b-d4-nf3": "d4 d5 Nf3 Nf6", "b-ruy-lopez": "e4 e5 Nf3 Nc6 Bb5", "b-scotch": "e4 e5 Nf3 Nc6 d4" });
   for (const r of OPEN.ROUTES) {
     ok(r.moves.join(" ").startsWith(spec[r.id]), r.id + " 要包含指定嘅走法：" + spec[r.id]);
     const g = new Chess();
@@ -1291,7 +1293,7 @@ test("開局路線：6 條路線，id 同儲存白名單一致；每步都用 ch
     r.notes.forEach(n => ok(typeof n === "string" && n.length > 8 && n.endsWith("。"), r.id + " 解釋要係一句完整嘅話：" + n));
     ok(r.side === "w" || r.side === "b"); ok(r.title && r.desc);
   }
-  eq(OPEN.ROUTES.filter(r => r.side === "w").length, 3); eq(OPEN.ROUTES.filter(r => r.side === "b").length, 3);
+  eq(OPEN.ROUTES.filter(r => r.side === "w").length, 8); eq(OPEN.ROUTES.filter(r => r.side === "b").length, 8);
 });
 test("開局路線：學習者一方每一步已用 Stockfish 驗證勝率跌幅 < 0.1（儲存嘅驗證結果）；deph 14", () => {
   for (const r of OPEN.ROUTES) {
@@ -1349,7 +1351,7 @@ test("儲存（three、openings 欄位）：白名單清洗、備份往返；首
   eq(State.defaultState().three, { plays: 0, asked: 0, correct: 0 });
   eq(State.normalizeState({ three: { plays: 2, asked: 30, correct: 99, x: 1 } }).three, { plays: 2, asked: 30, correct: 30 }, "答對不可以多過作答");
   const o = State.normalizeState({ openings: { routes: { "w-italian": { streak: 2, mastered: true, runs: 5, x: 1 }, nope: { streak: 1 } }, quiz: { plays: 3, best: 99, y: 1 } } }).openings;
-  eq(Object.keys(o).sort(), ["quiz", "routes"]); eq(Object.keys(o.routes).sort(), State.OPENING_ROUTE_IDS.slice().sort());
+  eq(Object.keys(o).sort(), ["mix", "quiz", "routes"]); eq(Object.keys(o.routes).sort(), State.OPENING_ROUTE_IDS.slice().sort());
   eq(o.routes["w-italian"], { streak: 2, mastered: true, runs: 5 }); eq(o.quiz, { plays: 3, best: 10 });
   const s = State.normalizeState({ three: { plays: 4, asked: 60, correct: 51 }, openings: { routes: { "b-scholar": { streak: 1, mastered: false, runs: 2 } }, quiz: { plays: 1, best: 8 } } });
   eq(State.parseBackup(State.exportBackup(s)), s, "備份往返");
@@ -1834,7 +1836,7 @@ test("家長週報：任務完成格仔、連續日數、練習分鐘、謎題�
   eq([r.puzzles.count, r.puzzles.ok, r.puzzles.accuracy, r.puzzles.change, r.puzzles.ratingNow, r.puzzles.ratingBefore], [18, 13, 72, 36, 746, 710], "11/22 唔計；pdelta 12 − 4 + 0 + 28 = 36");
   eq([r.play.w, r.play.d, r.play.l, r.play.level], [1, 1, 1, 4]);
   eq(r.play.avgBlunders, { avg: 2.5, games: 2 }, "本週只計已檢討（blunders 不是 null）嘅 11/23–11/29 對局"); eq(r.play.prevAvgBlunders, { avg: 6, games: 1 }, "上一個 7 日 11/16–11/22");
-  eq([r.endgames.gained, r.endgames.stars, r.endgames.starsAll], [5, 12, 84]); eq([r.openings.mastered, r.openings.total], [2, 6]); eq(r.wrongBook, 2);
+  eq([r.endgames.gained, r.endgames.stars, r.endgames.starsAll], [5, 12, 84]); eq([r.openings.mastered, r.openings.total], [2, 16]); eq(r.wrongBook, 2);
   eq(r.summary, "本週完成任務 3 天，練習 60 分鐘，做了 18 題謎題（正確率 72%），謎題分上升 36 分。");
   ok(!/很好|加油|不錯|可惜|希望|建議|應該|太少|太多/.test(r.summary), "總結只講數字事實，唔作評語");
   eq(RPT.build(State.defaultState(), today, {}).summary, "本週完成任務 0 天。", "冇資料：只講 0 天，唔作評語");
@@ -3244,6 +3246,160 @@ test("C 首頁：「比賽準備」卡顯示最近一次模擬比賽成績（真
   ok(!CANTO12.test(noComments12(home)) && !CANTO12.test(noComments12(fs.readFileSync(path.join(ROOT, "js/modules.js"), "utf8"))), "首頁文字書面語");
   const tn = fs.readFileSync(path.join(ROOT, "tournament.html"), "utf8");
   ok(["js/tournament-sim.js", "js/review-logic.js", "js/engine-manager.js", "js/dialog.js"].every(f => tn.includes(f)) && fs.readFileSync(path.join(ROOT, "play.html"), "utf8").includes("js/tournament-sim.js"), "頁面引用 tournament-sim.js 等檔案");
+});
+
+/* ================= 第 13 階段：擴充開局、綜合練習、模擬比賽唔彈級別對話框 ================= */
+const CANTO13 = CANTO12;
+const NEW13 = {
+  "w-alapin-main": ["w", "w-c5", "e4 c5 c3 d5 exd5 Qxd5 d4 Nf6 Nf3"],
+  "w-alapin-nf6": ["w", "w-c5", "e4 c5 c3 Nf6 e5 Nd5 d4 cxd4 Nf3"],
+  "w-french-exchange": ["w", "w-e6", "e4 e6 d4 d5 exd5 exd5 Nf3 Nf6 Bd3 Bd6 O-O O-O"],
+  "w-caro-exchange": ["w", "w-c6", "e4 c6 d4 d5 exd5 cxd5 Bd3 Nc6 c3 Nf6 Nf3"],
+  "w-scandinavian": ["w", "w-d5", "e4 d5 exd5 Qxd5 Nc3 Qa5 d4 Nf6 Nf3"],
+  "b-qgd": ["b", "b-d4", "d4 d5 c4 e6 Nc3 Nf6 Bg5 Be7 e3 O-O Nf3"],
+  "b-london": ["b", "b-d4", "d4 d5 Bf4 Nf6 e3 e6 Nf3 c5 c3 Nc6"],
+  "b-d4-nf3": ["b", "b-d4", "d4 d5 Nf3 Nf6 e3 e6 Bd3 c5 c3 Nc6"],
+  "b-ruy-lopez": ["b", "b-e4", "e4 e5 Nf3 Nc6 Bb5 a6 Ba4 Nf6 O-O Be7"],
+  "b-scotch": ["b", "b-e4", "e4 e5 Nf3 Nc6 d4 exd4 Nxd4 Nf6 Nxc6 bxc6"]
+};
+const withUcis13 = r => { const g = new Chess(); return Object.assign({}, r, { ucis: r.moves.map(s => uciOf(g.move(s))) }); };
+
+test("第 13 階段 10 條新路線：走法同指定完全一樣、全部合法、每步一句書面語解釋；舊 6 條仍然喺度", () => {
+  eq(OPEN.ROUTES.length, 16);
+  for (const id of Object.keys(NEW13)) {
+    const r = OPEN.ROUTES.find(x => x.id === id);
+    ok(r, "缺少路線 " + id);
+    const [side, group, moves] = NEW13[id];
+    eq([r.side, r.group, r.moves.join(" ")], [side, group, moves], id);
+    const g = new Chess(); r.moves.forEach(s => g.move(s));
+    eq(r.notes.length, r.moves.length);
+    r.notes.forEach(n => ok(n.endsWith("。") && (n.match(/。/g) || []).length <= 2, id + " 解釋：" + n));
+    ok(!CANTO13.test(r.title + r.desc + r.notes.join("")), id + " 書面語");
+  }
+});
+test("第 13 階段引擎驗證紀錄：docs/stage13-openings-verify.json 同資料一致；depth 14；學習者每步跌幅 < 0.1；冇步被刪走", () => {
+  const V = JSON.parse(fs.readFileSync(path.join(ROOT, "docs/stage13-openings-verify.json"), "utf8"));
+  eq([V.depth, V.maxDrop, V.altMaxDrop], [14, 0.1, 0.03]);
+  eq(V.routes.map(r => r.id).sort(), Object.keys(NEW13).sort());
+  for (const v of V.routes) {
+    const r = OPEN.ROUTES.find(x => x.id === v.id);
+    eq(v.kept, r.moves.join(" "), v.id + " 保留嘅步");
+    eq(v.failing, null, v.id + " 冇不合格步");
+    eq(v.drops.length, r.verify.moves.length);
+    v.drops.forEach((d, i) => { ok(d.drop < 0.1, v.id + " " + d.san + " " + d.drop); eq(r.verify.moves[i].drop, d.drop); ok(typeof r.verify.moves[i].cp === "number"); });
+    for (const k of Object.keys(r.alts)) r.alts[k].forEach(a => ok(v.alts.some(x => x.kept && x.ply === Number(k) && x.san === a.san && x.drop === a.drop), v.id + " 「也可以」" + a.san + " 有驗證紀錄"));
+    const nAlt = Object.values(r.alts).reduce((a, l) => a + l.length, 0);
+    ok(nAlt >= 1 && nAlt <= 2, v.id + " 每條路線最多 2 個「也可以」：" + nAlt);
+    ok(!("0" in r.alts) && !("1" in r.alts), v.id + " 第一步唔加「也可以」");
+    Object.values(r.alts).forEach(l => l.forEach(a => ok(!/^Q/.test(a.san), v.id + "：「也可以」唔應該係早出后 " + a.san)));
+  }
+});
+test("開局分組：7 組、次序同標題正確；每條路線屬於一組而且同學習者顏色、對方第一步一致；頁面顯示每組已掌握數目", () => {
+  eq(OPEN.GROUPS.map(g => g.title), ["白方：對 1…e5", "白方：對 1…c5", "白方：對 1…e6", "白方：對 1…c6", "白方：對 1…d5", "黑方：對 1.e4", "黑方：對 1.d4"]);
+  for (const r of OPEN.ROUTES) {
+    const g = OPEN.GROUPS.find(x => x.id === r.group);
+    ok(g && g.side === r.side, r.id + " 分組");
+    eq(r.group, r.side === "w" ? "w-" + r.moves[1] : "b-" + r.moves[0], r.id + " 分組同對方第一步一致");
+  }
+  eq(OPEN.GROUPS.map(g => OPEN.ROUTES.filter(r => r.group === g.id).length), [3, 2, 1, 1, 1, 5, 3]);
+  const src = fs.readFileSync(path.join(ROOT, "js/openings.js"), "utf8");
+  ok(src.includes("D.GROUPS.forEach") && src.includes('"已掌握 " + masteredIn(list) + " / " + list.length'), "每組顯示已掌握數目");
+});
+test("稱號同週報嘅「已掌握開局路線」自動包括新路線", () => {
+  const s = State.defaultState();
+  eq(Object.keys(s.openings.routes).length, 16);
+  ["b-qgd", "w-scandinavian", "b-london", "w-caro-exchange"].forEach(id => { s.openings.routes[id].mastered = true; });
+  eq(DAILY.titleInfo(s, { stars: 0 }).metrics.routes, 4, "4 條都係新路線");
+  const daily = fs.readFileSync(path.join(ROOT, "js/daily.js"), "utf8");
+  ok(daily.includes("state.openings.routes[k].mastered"), "由儲存嘅所有路線計");
+});
+test("綜合練習：只抽學過（最少完成一次）嘅路線；一輪 5 條；夠 5 條唔重複，唔夠唔連續重複", () => {
+  const s = State.defaultState();
+  eq(OL.learned(OPEN.ROUTES, s.openings.routes), []);
+  ["w-italian", "b-qgd", "b-london"].forEach(id => { s.openings.routes[id].runs = 1; });
+  const pool = OL.learned(OPEN.ROUTES, s.openings.routes);
+  eq(pool.map(r => r.id).sort(), ["b-london", "b-qgd", "w-italian"]);
+  eq(OL.MIX_SIZE, 5);
+  let seed = 7; const rng = () => { seed = (seed * 48271) % 2147483647; return seed / 2147483647; };
+  for (let k = 0; k < 200; k++) {
+    const three = OL.pickRound(pool, 5, rng);
+    eq(three.length, 5); three.forEach(r => ok(pool.includes(r)));
+    for (let i = 1; i < 5; i++) ok(three[i] !== three[i - 1], "唔連續重複");
+    eq(new Set(three).size, 3, "三條都會出現");
+    const big = OL.pickRound(OPEN.ROUTES, 5, rng);
+    eq(new Set(big).size, 5, "夠 5 條就唔重複");
+  }
+  const one = OL.pickRound([pool[0]], 5, rng); eq(one.length, 5); eq(new Set(one).size, 1);
+  eq(OL.pickRound([], 5, rng), []);
+});
+test("綜合練習判斷：另一條學過路線嘅下一步（之前步一樣、同一方）算啱並轉路線；其他唔算", () => {
+  const get = id => withUcis13(OPEN.ROUTES.find(r => r.id === id));
+  const it = get("w-italian"), tk = get("w-two-knights"), fr = get("w-french-exchange"), qgd = get("b-qgd"), lon = get("b-london");
+  const pool = [it, tk, fr, qgd, lon];
+  // 意大利同雙馬：頭 5 個半步一樣，第 6 步係對方；法蘭西喺第 2 步已經唔同
+  eq(OL.switchRoute(pool, it, 0, "d2d4"), null, "冇學過嘅走法唔轉");
+  eq(OL.switchRoute(pool, it, 2, fr.ucis[2]), null, "之前嘅步唔一樣（法蘭西）唔轉");
+  eq(OL.switchRoute(pool, qgd, 1, qgd.ucis[1]), lon, "同一個下一步：回傳另一條（呼叫方只喺唔係目前路線嘅步先用）");
+  eq(OL.switchRoute(pool, it, 0, qgd.ucis[0]), null, "唔會跳去另一方嘅路線");
+  const a = { side: "w", ucis: ["e2e4", "e7e5", "g1f3"] }, b = { side: "w", ucis: ["e2e4", "e7e5", "f1c4"] };
+  eq(OL.switchRoute([a, b], a, 2, "f1c4"), b);
+  eq(OL.switchRoute([a], a, 2, "f1c4"), null);
+});
+test("綜合練習正確率同紀錄；儲存白名單清洗、備份往返", () => {
+  eq([OL.percent(0, 0), OL.percent(19, 20), OL.percent(2, 3)], [0, 95, 67]);
+  const r0 = State.defaultState().openings.mix;
+  eq(r0, { rounds: 0, moves: 0, correct: 0, best: 0, last: 0 });
+  const r1 = OL.applyMix(r0, 20, 18), r2 = OL.applyMix(r1, 25, 15);
+  eq(r1, { rounds: 1, moves: 20, correct: 18, best: 90, last: 90 });
+  eq(r2, { rounds: 2, moves: 45, correct: 33, best: 90, last: 60 });
+  eq(r0.rounds, 0, "唔改動傳入物件");
+  eq(State.normalizeState({ openings: { mix: { rounds: -1, moves: 10, correct: 99, best: 500, last: "x", evil: 1 } } }).openings.mix, { rounds: 0, moves: 10, correct: 10, best: 100, last: 0 });
+  const s = State.defaultState(); s.openings.mix = r2; s.openings.routes["b-scotch"] = { streak: 3, mastered: true, runs: 4 };
+  const back = State.normalizeState(JSON.parse(JSON.stringify(s)));
+  eq(back.openings.mix, r2); eq(back.openings.routes["b-scotch"], { streak: 3, mastered: true, runs: 4 });
+  const file = State.parseBackup(State.exportBackup(s));
+  eq(file.openings.mix, r2, "匯出再匯入"); eq(file.openings.routes["b-scotch"].mastered, true);
+});
+test("綜合練習頁面：未學過路線時停用；完成一輪先記錄同計入每日任務「小練習」；唔改路線自己嘅紀錄；書面語", () => {
+  const src = fs.readFileSync(path.join(ROOT, "js/openings.js"), "utf8");
+  ok(src.includes("先完成最少一條路線，才可以開始綜合練習。") && src.includes('disabled: "disabled"'));
+  const a = src.indexOf("function mixResult"), b = src.indexOf("function practice(route, run)");
+  ok(a > 0 && b > a && src.slice(a, b).includes("OL.applyMix(") && src.slice(a, b).includes('CO.Activity.log("mini")'), "完成一輪先記錄");
+  ok(src.indexOf("if (run) return finishMix(clean);") < src.indexOf("OL.applyRun("), "綜合練習唔改路線紀錄");
+  ok(!CANTO13.test(noComments12(src)), "書面語");
+});
+test("模擬比賽級別：比賽中唔彈對話框；升級只升唔降；降級建議記低；總結畫面先顯示", () => {
+  const ev = TSM.newEvent({ startLevel: 4, rng: () => 0 });
+  eq([ev.levelUpTo, ev.dropFrom], [0, 0]);
+  const up = TSM.applyLevel(ev, 4, 4, { levelUp: true, newLevel: 5, offerDrop: false });
+  eq([up.playLevel, up.ev.levelUpTo], [5, 5]); eq(ev.levelUpTo, 0, "唔改動傳入物件");
+  const low = TSM.applyLevel(ev, 6, 2, { levelUp: true, newLevel: 3, offerDrop: false });
+  eq([low.playLevel, low.ev.levelUpTo], [6, 0], "喺較低級別連贏唔會令級別倒退");
+  const drop = TSM.applyLevel(ev, 4, 4, { levelUp: false, newLevel: 4, offerDrop: true });
+  eq([drop.playLevel, drop.ev.dropFrom], [4, 4], "降級唔會自動做");
+  eq(TSM.applyLevel(ev, 4, 6, { levelUp: false, newLevel: 6, offerDrop: true }).ev.dropFrom, 0, "高過自己級別嘅連輸唔建議降級");
+  const levels = State.defaultState().play.levels; levels[4].lstreak = 3;
+  eq(TSM.levelNotice(drop.ev, levels, 4, 3), { up: 0, dropFrom: 4 });
+  levels[4].lstreak = 0;
+  eq(TSM.levelNotice(drop.ev, levels, 4, 3), { up: 0, dropFrom: 0 }, "之後連輸中斷就唔再問");
+  eq(TSM.levelNotice(up.ev, levels, 5, 3), { up: 5, dropFrom: 0 });
+  const play = fs.readFileSync(path.join(ROOT, "js/play.js"), "utf8");
+  const gate = play.indexOf("if (G.tn) return;                                                            // 模擬比賽進行中唔彈");
+  ok(gate > 0 && gate < play.indexOf('title: "恭喜升級！"') && gate < play.indexOf('title: "要不要降一級？"'), "對話框之前已經 return");
+  ok(play.includes("PLG.applyResult(s.play.levels, G.level, outcome, clean)") && play.includes("s.play.levels = prog.levels"), "勝負同連贏照常計");
+  const tn = fs.readFileSync(path.join(ROOT, "js/tournament.js"), "utf8");
+  ok(tn.includes('"你在比賽中升到第 " + ln.up + " 級！"') && tn.includes('id: "sim-drop-yes"') && tn.includes('id: "sim-drop-no"'), "總結畫面顯示");
+  ok(fs.readFileSync(path.join(ROOT, "tournament.html"), "utf8").includes("js/play-logic.js"));
+});
+test("模擬比賽級別欄位：白名單清洗同備份往返", () => {
+  const ev = TSM.newEvent({ startLevel: 4, rng: () => 0, date: "2026-12-10" }); ev.levelUpTo = 5; ev.dropFrom = 3;
+  const s = State.defaultState(); s.tournament.current = ev;
+  const back = State.normalizeState(JSON.parse(JSON.stringify(s))).tournament.current;
+  eq([back.levelUpTo, back.dropFrom], [5, 3]);
+  eq((c => [c.levelUpTo, c.dropFrom])(State.parseBackup(State.exportBackup(s)).tournament.current), [5, 3], "匯出再匯入");
+  const old = JSON.parse(JSON.stringify(ev)); delete old.levelUpTo; delete old.dropFrom;
+  eq((c => [c.levelUpTo, c.dropFrom])(State.normalizeState({ tournament: { current: old } }).tournament.current), [0, 0], "舊備份冇呢兩個欄位");
+  eq((c => [c.levelUpTo, c.dropFrom])(State.normalizeState({ tournament: { current: Object.assign({}, ev, { levelUpTo: 99, dropFrom: "x" }) } }).tournament.current), [8, 0]);
 });
 
 /* ---------- 執行 ---------- */

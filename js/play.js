@@ -415,8 +415,11 @@ function startGame(init) {
       s.play.levels = prog.levels; s.play.current = null;
       s.play.recent.unshift({ date: todayStr(), level: G.level, color: G.color, result: outcome, reason: end.reason, pgn, blunders: null, plies: ucis.length, coach: G.coach, clock: G.timed ? G.ck.id : "none" });
       s.play.recent = s.play.recent.slice(0, CFG.PLAY.recentGames);
-      if (prog.levelUp) s.playLevel = prog.newLevel;
-      if (G.tn && s.tournament.current && !TS.isFinished(s.tournament.current)) s.tournament.current = TS.addResult(s.tournament.current, { result: outcome, reason: end.reason, pgn, plies: ucis.length });     // 記入模擬比賽（唔影響其他紀錄）
+      if (!G.tn) { if (prog.levelUp) s.playLevel = prog.newLevel; }
+      else if (s.tournament.current && !TS.isFinished(s.tournament.current)) {     // 記入模擬比賽；升級／降級建議留到總結畫面
+        const lv = TS.applyLevel(TS.addResult(s.tournament.current, { result: outcome, reason: end.reason, pgn, plies: ucis.length }), s.playLevel, G.level, prog);
+        s.tournament.current = lv.ev; s.playLevel = lv.playLevel;
+      }
     });
     CO.Activity.log("play", { result: outcome });
     refresh(); board.feedback(outcome === "win");
@@ -435,6 +438,7 @@ function startGame(init) {
       el("button", { class: "btn", type: "button", text: "複製 PGN", onclick: () => copyPgn(pgn) }),
       el("a", { class: "btn", href: "./", text: "返回首頁" })]));
     window.__chessopsPlay.lastEnd = { outcome, prog };
+    if (G.tn) return;                                                            // 模擬比賽進行中唔彈「恭喜升級」／「要不要降一級」
     if (prog.levelUp) {
       await Dialog.show({ big: "↑ " + prog.newLevel, title: "恭喜升級！", text: "你在第 " + G.level + " 級連贏了 " + CFG.PLAY.winsToLevelUp + " 局，升到第 " + prog.newLevel + " 級。", buttons: [{ key: "ok", label: "繼續", primary: true }] });
     } else if (prog.offerDrop) {
