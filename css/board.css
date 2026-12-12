@@ -160,3 +160,23 @@ cg-board square.last-move { background-color: rgba(250, 196, 20, .72); box-shado
 #engine-box:empty { margin-top: 0; }
 #engine-box .card { margin-bottom: 0 !important; }
 .reminder .rbtn { min-height: 44px; min-width: 64px; padding: 0 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--surface2); color: var(--text); font-size: 14px; font-weight: 700; cursor: pointer; }
+
+/* 實體比賽棋局輸入（第 14 階段） */
+.otb-field { display: block; margin: 0 0 12px; }
+.otb-field > span { display: block; font-size: 15px; font-weight: 700; color: var(--muted); margin-bottom: 4px; }
+.otb-field .seg-row { margin: 4px 0 0; }
+.otb-input { width: 100%; box-sizing: border-box; min-height: 48px; font-size: 18px; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--line); background: var(--surface2); color: var(--text); }
+.otb-reason { margin: 0 0 8px; padding: 8px 12px; border-radius: var(--radius-sm); border: 2px solid var(--bad); font-weight: 700; }
+.otb-msg { font-size: 16px; line-height: 1.5; }
+#otb-keys-panel .kbd { gap: 6px; }
+#otb-keys-panel .kbd-row { gap: 6px; }
+#otb-keys-panel .kbd-row .kbd-key { flex: 1 1 44px; min-width: 44px; min-height: 48px; font-size: 20px; padding: 4px 2px; white-space: nowrap; }
+/* 直向用記譜鍵盤時縮細棋盤，令棋盤同鍵盤盡量在同一屏 */
+@media (orientation: portrait) {
+  .otb-grid.keys .board-wrap { max-width: max(320px, min(100%, calc(100vh - 690px))); }
+}
+@media (orientation: landscape) and (min-width: 900px) {
+  .page.otb-wide { max-width: 1180px; }
+  .otb-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; align-items: start; }
+  .otb-grid .board-wrap { max-width: min(100%, calc(100vh - 230px)); }
+}

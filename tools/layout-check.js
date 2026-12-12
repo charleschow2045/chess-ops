@@ -590,6 +590,30 @@ const waitPlayerTurn = page => page.waitForFunction(() => document.querySelector
       await mvUci(page, "e7e5"); await run.mark("走棋後", 60); await waitPlayerTurn(page); await run.mark("電腦走完");
       await page.locator("#resign").click(); await page.waitForSelector(".dlg-box"); await page.locator(".dlg-box button[data-key='yes']").click(); await page.waitForSelector("#to-standings", { timeout: 15000 }); await run.mark("結束");
     });
+
+    /* 第 14 階段：實體棋局輸入（棋盤輸入、記譜鍵盤、揀棋子提示）。棋盤輸入同記譜輸入分開量（切換方法係玩家主動改版面）。 */
+    const otbDraft = moves => stateWith(s => { s.otb.draft = { date: "2026-12-01", event: "測試賽", color: "w", opp: "", result: "1-0", clock: "15+5", moves }; });
+    const openOtb = async page => { await page.goto(BASE + "mygames.html"); await page.locator("#otb-resume").click(); await page.waitForSelector("cg-board"); await page.waitForTimeout(400); };
+    await scenario(browser, vp, "實體棋局：棋盤輸入（走棋、退回）", otbDraft(""), async (page, run) => {
+      await openOtb(page); await run.mark("開始輸入");
+      for (const u of ["e2e4", "e7e5", "g1f3", "b8c6", "f1b5", "a7a6"]) await mvUci(page, u);
+      await run.mark("走了 6 步");
+      await page.locator("#otb-undo").click(); await run.mark("退回上一步");
+    });
+    await scenario(browser, vp, "實體棋局：記譜鍵盤（打字、不合法、接受、提示）", otbDraft("e4 e5"), async (page, run) => {
+      await openOtb(page); await page.locator('#otb-mode [data-v="keys"]').click(); await page.waitForTimeout(400); await run.mark("記譜輸入");
+      const type = async keys => { for (const k of keys) await page.locator('#kbd [data-key="' + k + '"]').click(); };
+      await type(["K", "e", "4"]); await run.mark("打字中");
+      await page.locator("#kbd-ok").click(); await page.waitForSelector("#otb-reason"); await run.mark("不合法提示");
+      for (let i = 0; i < 3; i++) await page.locator('#kbd [data-key="⌫"]').click();
+      await type(["N", "g", "f", "3"]); await page.locator("#kbd-ok").click(); await page.waitForTimeout(400); await run.mark("接受（多餘消除歧義提示）");
+    });
+    await scenario(browser, vp, "實體棋局：揀棋子提示（兩枚馬）", otbDraft("d4 d5 Nf3 Nf6"), async (page, run) => {
+      await openOtb(page); await page.locator('#otb-mode [data-v="keys"]').click(); await page.waitForTimeout(400); await run.mark("記譜輸入");
+      for (const k of ["N", "d", "2"]) await page.locator('#kbd [data-key="' + k + '"]').click();
+      await page.locator("#kbd-ok").click(); await page.waitForSelector("#otb-cands"); await run.mark("揀棋子提示（圈出兩枚）");
+      await page.locator('#otb-cands [data-from="b1"]').click(); await page.waitForTimeout(400); await run.mark("揀完之後");
+    });
   }
   await browser.close();
   fs.writeFileSync(process.env.OUTJSON || path.resolve(ROOT, "docs/layout-check.json"), JSON.stringify({ tolerancePx: TOL, results }, null, 1) + "\n");

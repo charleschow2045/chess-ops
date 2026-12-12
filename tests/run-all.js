@@ -684,7 +684,7 @@ test("謎題儲存：done 最多 2,000（保留最近）、history 最多 50、�
   const s = State.normalizeState({ puzzles: { rating: 815, rated: 12, done: ["aaaaa", "bbbbb"], wrong: [{ id: "ccccc", r: 1000, streak: 1 }], history: [{ id: "aaaaa", ok: true, hint: true, rated: false, theme: "pin", delta: 0 }] } });
   eq(State.parseBackup(State.exportBackup(s)), s, "備份往返");
   eq(State.defaultState().puzzles, { rating: 700, rated: 0, done: [], wrong: [], history: [], bestStreak: 0 });
-  eq(Object.keys(State.STATE_FIELDS).sort(), ["backup", "daily", "endgames", "lessons", "mygames", "onboarding", "openings", "play", "playLevel", "playSetup", "puzzles", "rank", "records", "settings", "streak", "three", "tournament", "version"]);
+  eq(Object.keys(State.STATE_FIELDS).sort(), ["backup", "daily", "endgames", "lessons", "mygames", "onboarding", "openings", "otb", "play", "playLevel", "playSetup", "puzzles", "rank", "records", "settings", "streak", "three", "tournament", "version"]);
 });
 test("首頁：「戰術謎題」入口已開放並顯示真實謎題分；puzzles.html 引用嘅檔案齊全", () => {
   const mods = require(path.join(ROOT, "js/modules.js"));
@@ -1074,7 +1074,7 @@ test("儲存（play 欄位）：白名單清洗、最近 20 局、不存分析�
   eq(n.recent[0].blunders, null); eq(n.recent[1].blunders, 2); eq(n.recent[1].reason, "draw", "不明原因會被清洗");
   const s = State.normalizeState({ playLevel: 5, play: { levels: { 5: { w: 3, d: 0, l: 1, streak: 2, lstreak: 0 } }, current: { level: 5, color: "b", moves: ["e2e4"], undos: 1, hints: 2, usedUndo: true, usedHint: true }, recent: [{ date: "2026-11-14", level: 5, color: "b", result: "loss", reason: "resign", pgn: "1. e4 *", blunders: 3, plies: 1 }] } });
   eq(State.parseBackup(State.exportBackup(s)), s, "備份往返");
-  eq(Object.keys(State.STATE_FIELDS).sort(), ["backup", "daily", "endgames", "lessons", "mygames", "onboarding", "openings", "play", "playLevel", "playSetup", "puzzles", "rank", "records", "settings", "streak", "three", "tournament", "version"]);
+  eq(Object.keys(State.STATE_FIELDS).sort(), ["backup", "daily", "endgames", "lessons", "mygames", "onboarding", "openings", "otb", "play", "playLevel", "playSetup", "puzzles", "rank", "records", "settings", "streak", "three", "tournament", "version"]);
 });
 test("進行中對局：保存（localStorage）→ 恢復 → 重播出同一個局面；中途離開後可以繼續", () => {
   const store = {};
@@ -1355,7 +1355,7 @@ test("儲存（three、openings 欄位）：白名單清洗、備份往返；首
   eq(o.routes["w-italian"], { streak: 2, mastered: true, runs: 5 }); eq(o.quiz, { plays: 3, best: 10 });
   const s = State.normalizeState({ three: { plays: 4, asked: 60, correct: 51 }, openings: { routes: { "b-scholar": { streak: 1, mastered: false, runs: 2 } }, quiz: { plays: 1, best: 8 } } });
   eq(State.parseBackup(State.exportBackup(s)), s, "備份往返");
-  eq(Object.keys(State.STATE_FIELDS).sort(), ["backup", "daily", "endgames", "lessons", "mygames", "onboarding", "openings", "play", "playLevel", "playSetup", "puzzles", "rank", "records", "settings", "streak", "three", "tournament", "version"]);
+  eq(Object.keys(State.STATE_FIELDS).sort(), ["backup", "daily", "endgames", "lessons", "mygames", "onboarding", "openings", "otb", "play", "playLevel", "playSetup", "puzzles", "rank", "records", "settings", "streak", "three", "tournament", "version"]);
   const home = fs.readFileSync(path.join(ROOT, "js/home.js"), "utf8");
   ok(home.includes("homeState.three.plays") && home.includes("homeState.openings.routes"), "首頁用儲存嘅真數字");
   const mods = require(path.join(ROOT, "js/modules.js"));
@@ -1619,7 +1619,7 @@ test("儲存（endgames 欄位）：預設、白名單清洗（未知 id、多�
   const s = State.normalizeState({ endgames: { pos: { "k2rk-3": { stars: 2, wins: 4, runs: 6, best: 5 }, "kpk-1": { stars: 3, wins: 1, runs: 1, best: 0 } } } });
   eq(State.parseBackup(State.exportBackup(s)), s, "備份往返");
   eq(State.normalizeState(s), s, "冪等");
-  eq(Object.keys(State.STATE_FIELDS).sort(), ["backup", "daily", "endgames", "lessons", "mygames", "onboarding", "openings", "play", "playLevel", "playSetup", "puzzles", "rank", "records", "settings", "streak", "three", "tournament", "version"]);
+  eq(Object.keys(State.STATE_FIELDS).sort(), ["backup", "daily", "endgames", "lessons", "mygames", "onboarding", "openings", "otb", "play", "playLevel", "playSetup", "puzzles", "rank", "records", "settings", "streak", "three", "tournament", "version"]);
 });
 test("殘局頁面：endgames.html 引用檔案齊全（config、logic、data 次序正確）；首頁「殘局」入口顯示真實星數；殘局資料 id 全部可儲存", () => {
   const h = fs.readFileSync(path.join(ROOT, "endgames.html"), "utf8");
@@ -1666,7 +1666,7 @@ test("稱號條件（config.TITLES）同指令完全一致：6 個稱號、各�
   eq(CFG.TITLES.REQ[1], { mode: "any", conds: { puzzle: 800, play: 4 } });
   eq(CFG.TITLES.REQ[2], { mode: "all", conds: { puzzle: 950, play: 5 } });
   eq(CFG.TITLES.REQ[3], { mode: "all", conds: { puzzle: 1100, play: 6, stars: 40 } });
-  eq(CFG.TITLES.REQ[4], { mode: "all", conds: { puzzle: 1250, play: 7, routes: 4 } });
+  eq(CFG.TITLES.REQ[4], { mode: "all", conds: { puzzle: 1250, play: 7, routes: 8 } });
   eq(CFG.TITLES.REQ[5], { mode: "all", conds: { puzzle: 1400, play: 8, stars: 70 } });
 });
 test("稱號計算：每個門檻上下（俱樂部：謎題分 800 或電腦第 4 級；其餘要全部達成；逐級取得）", () => {
@@ -1675,12 +1675,12 @@ test("稱號計算：每個門檻上下（俱樂部：謎題分 800 或電腦第
   eq(titleOf({ puzzle: 949, play: 5 }), 1); eq(titleOf({ puzzle: 950, play: 4 }), 1); eq(titleOf({ puzzle: 950, play: 5 }), 2);
   eq(titleOf({ puzzle: 1100, play: 6, stars: 39 }), 2); eq(titleOf({ puzzle: 1099, play: 6, stars: 40 }), 2); eq(titleOf({ puzzle: 1100, play: 5, stars: 40 }), 2);
   eq(titleOf({ puzzle: 1100, play: 6, stars: 40 }), 3);
-  eq(titleOf({ puzzle: 1250, play: 7, routes: 3, stars: 40 }), 3); eq(titleOf({ puzzle: 1249, play: 7, routes: 4, stars: 40 }), 3); eq(titleOf({ puzzle: 1250, play: 6, routes: 4, stars: 40 }), 3);
-  eq(titleOf({ puzzle: 1250, play: 7, routes: 4, stars: 40 }), 4);
-  eq(titleOf({ puzzle: 1400, play: 8, routes: 4, stars: 69 }), 4); eq(titleOf({ puzzle: 1399, play: 8, routes: 4, stars: 70 }), 4); eq(titleOf({ puzzle: 1400, play: 7, routes: 4, stars: 70 }), 4);
-  eq(titleOf({ puzzle: 1400, play: 8, routes: 4, stars: 70 }), 5);
-  eq(titleOf({ puzzle: 1400, play: 8, routes: 3, stars: 70 }), 3, "要逐級取得：未達國際大師（路線不足），特級大師唔會跳級");
-  eq(DAILY.titleInfo(mkState({ puzzle: 1400, play: 8, routes: 6, stars: 84 }), { stars: 84 }).next, null, "最高級冇下一級");
+  eq(titleOf({ puzzle: 1250, play: 7, routes: 7, stars: 40 }), 3); eq(titleOf({ puzzle: 1249, play: 7, routes: 8, stars: 40 }), 3); eq(titleOf({ puzzle: 1250, play: 6, routes: 8, stars: 40 }), 3);
+  eq(titleOf({ puzzle: 1250, play: 7, routes: 8, stars: 40 }), 4);
+  eq(titleOf({ puzzle: 1400, play: 8, routes: 8, stars: 69 }), 4); eq(titleOf({ puzzle: 1399, play: 8, routes: 8, stars: 70 }), 4); eq(titleOf({ puzzle: 1400, play: 7, routes: 8, stars: 70 }), 4);
+  eq(titleOf({ puzzle: 1400, play: 8, routes: 8, stars: 70 }), 5);
+  eq(titleOf({ puzzle: 1400, play: 8, routes: 7, stars: 70 }), 3, "要逐級取得：未達國際大師（路線不足），特級大師唔會跳級");
+  eq(DAILY.titleInfo(mkState({ puzzle: 1400, play: 8, routes: 9, stars: 84 }), { stars: 84 }).next, null, "最高級冇下一級");
 });
 test("稱號卡進度：每個條件有「現值 / 目標」（例如謎題分 812 / 950）；俱樂部條件係任一項", () => {
   const s = mkState({ puzzle: 812, play: 5, rank: 1 });
@@ -1691,7 +1691,7 @@ test("稱號卡進度：每個條件有「現值 / 目標」（例如謎題分 8
   const i0 = DAILY.titleInfo(mkState({}), { stars: 0 });
   eq(i0.next.mode, "any"); eq(i0.next.conds.map(c => c.label + " " + c.have + " / " + c.need), ["謎題分 700 / 800", "電腦級別 3 / 4"]);
   const i3 = DAILY.titleInfo(mkState({ puzzle: 1100, play: 6, stars: 40 }), { stars: 40 });
-  eq(i3.next.conds.map(c => c.label + " " + c.have + " / " + c.need), ["謎題分 1100 / 1250", "電腦級別 6 / 7", "已掌握開局路線 0 / 4"]);
+  eq(i3.next.conds.map(c => c.label + " " + c.have + " / " + c.need), ["謎題分 1100 / 1250", "電腦級別 6 / 7", "已掌握開局路線 0 / 8"]);
   const home = fs.readFileSync(path.join(ROOT, "js/home.js"), "utf8"), idx = fs.readFileSync(path.join(ROOT, "index.html"), "utf8");
   ok(home.includes("App 內稱號，與國際棋聯正式稱號無關") && home.includes('class: "muted fine"'), "稱號卡有註明");
   ok(/\.fine \{[^}]*font-size:\s*13px/.test(fs.readFileSync(path.join(ROOT, "css/theme.css"), "utf8")), "註明字體 13px（不細過 13px）");
@@ -1953,7 +1953,7 @@ test("儲存（mygames 欄位）：用戶名、我的謎題（最多 50、id／F
   eq(new Set(n.puzzles.map(p => p.id)).size, 50); ok(!n.puzzles.some(p => p.id === "bad"));
   eq(State.normalizeState({ mygames: { user: "a b" } }).mygames.user, "", "無效用戶名清走"); eq(State.normalizeState({ mygames: "x" }).mygames, { user: "", puzzles: [], recent: [] });
   eq(State.normalizeState(State.normalizeState(raw)), State.normalizeState(raw), "冪等"); eq(State.parseBackup(State.exportBackup(State.normalizeState(raw))), State.normalizeState(raw), "備份往返");
-  eq(Object.keys(State.STATE_FIELDS).sort(), ["backup", "daily", "endgames", "lessons", "mygames", "onboarding", "openings", "play", "playLevel", "playSetup", "puzzles", "rank", "records", "settings", "streak", "three", "tournament", "version"]);
+  eq(Object.keys(State.STATE_FIELDS).sort(), ["backup", "daily", "endgames", "lessons", "mygames", "onboarding", "openings", "otb", "play", "playLevel", "playSetup", "puzzles", "rank", "records", "settings", "streak", "three", "tournament", "version"]);
 });
 test("我的對局頁面：引用檔案齊全；用同一套檢討（RV.reviewGame）；只分析自己嘅步；大錯先可加入我的謎題；謎題頁有「我的謎題」；首頁入口開放", () => {
   const h = fs.readFileSync(path.join(ROOT, "mygames.html"), "utf8");
@@ -3400,6 +3400,169 @@ test("模擬比賽級別欄位：白名單清洗同備份往返", () => {
   const old = JSON.parse(JSON.stringify(ev)); delete old.levelUpTo; delete old.dropFrom;
   eq((c => [c.levelUpTo, c.dropFrom])(State.normalizeState({ tournament: { current: old } }).tournament.current), [0, 0], "舊備份冇呢兩個欄位");
   eq((c => [c.levelUpTo, c.dropFrom])(State.normalizeState({ tournament: { current: Object.assign({}, ev, { levelUpTo: 99, dropFrom: "x" }) } }).tournament.current), [8, 0]);
+});
+
+/* ---------- 第 14 階段：實體棋局輸入＋小修正 ---------- */
+const OT = require("../js/otb-logic.js");
+const OPEN14 = require("../data/openings.js");
+const fenAfter = sans => OT.replay(Chess, sans.split(" ").filter(Boolean)).fen();
+const parse14 = (sans, input) => OT.parseNotation(Chess, fenAfter(sans), input);
+const sanOf = (sans, input) => { const r = parse14(sans, input); return r.type === "ok" ? r.move.san : r.type; };
+const cmp14 = (sans, color) => OT.compareOpening(sans.split(" "), color, OPEN14.ROUTES);
+const text14 = (sans, color) => OT.openingText(cmp14(sans, color), OPEN14.ROUTES);
+
+test("第 14 階段修正：兩條阿拉平路線 c3 解釋改為「為日後推進 d4 做準備」", () => {
+  const want = "白方走 c3（阿拉平變例）：為日後推進 d4 做準備，建立雙兵中心。";
+  for (const id of ["w-alapin-main", "w-alapin-nf6"]) {
+    const r = OPEN14.ROUTES.find(x => x.id === id);
+    ok(r.notes.includes(want), id);
+    ok(!r.notes.join("").includes("為下一步 d4"), id + " 冇舊句");
+  }
+});
+test("第 14 階段修正：國際大師要 8 條路線（7 條不夠）", () => {
+  eq(CFG.TITLES.REQ[4].conds.routes, 8);
+  eq(titleOf({ puzzle: 1250, play: 7, routes: 7, stars: 40 }), 3);
+  eq(titleOf({ puzzle: 1250, play: 7, routes: 8, stars: 40 }), 4);
+});
+
+test("記譜輸入：合法寫法、省略 x／+／#、易位、多餘消除歧義", () => {
+  eq(sanOf("", "e4"), "e4"); eq(sanOf("", "Nf3"), "Nf3"); eq(sanOf("e4 d5", "exd5"), "exd5"); eq(sanOf("e4 d5", "ed5"), "exd5", "省略 x");
+  eq(sanOf("e4 e5 Bc4 Nc6 Qh5 Nf6", "Qf7"), "Qxf7#"); eq(sanOf("e4 f5", "Qh5"), "Qh5+", "省略 +");
+  eq(sanOf("e4 e5 Nf3 Nc6 Bc4 Bc5", "O-O"), "O-O"); eq(sanOf("e4 e5 Nf3 Nc6 Bc4 Bc5", "0-0"), "O-O");
+  const extra = parse14("e4 e5", "Ngf3");
+  eq([extra.type, extra.move.san], ["ok", "Nf3"]); ok(/不需要寫 g/.test(extra.hint), extra.hint);
+});
+test("記譜輸入：違例同寫錯都講清楚原因", () => {
+  const why = (sans, input) => { const r = parse14(sans, input); eq(r.type, "error", input); return r.reason; };
+  eq(why("", ""), "沒有輸入。");
+  ok(why("", "Ke2").startsWith("這步不合法"), why("", "Ke2"));
+  ok(why("", "e5").startsWith("這步不合法"));
+  ok(why("e4 e5", "O-O").includes("這步不合法"));
+  ok(why("", "Pe4").includes("兵不用寫字母 P"));
+  ok(why("", "hello").includes("寫法不符合"));
+  ok(why("", "Nxf3").includes("沒有吃子"));
+  ok(why("", "Nf3+").includes("不是將軍"));
+  ok(why("e4 f5 Qh5", "a6").includes("被將軍"), why("e4 f5 Qh5", "a6"));
+  ok(why("e4 d5", "d5").includes("兵吃子要寫出發的直行"), why("e4 d5", "d5"));
+});
+test("記譜輸入：缺消除歧義要揀棋子（列出兩枚）", () => {
+  const r = parse14("d4 d5 Nf3 Nf6", "Nd2");
+  eq(r.type, "ambiguous"); eq(r.reason, "有兩枚馬可以走到 d2，請寫清楚是哪一枚。");
+  eq(r.candidates.map(m => m.from).sort(), ["b1", "f3"]);
+  eq(sanOf("d4 d5 Nf3 Nf6", "Nbd2"), "Nbd2"); eq(sanOf("d4 d5 Nf3 Nf6", "Nfd2"), "Nfd2");
+  const bad = parse14("d4 d5 Nf3 Nf6", "Ncd2");
+  eq(bad.type, "ambiguous"); ok(bad.reason.includes("寫上的 c 對不上"), bad.reason);
+});
+test("記譜輸入：升變 e8Q／=Q 都接受；漏寫新棋子講原因", () => {
+  const before = "h4 g5 hxg5 Nf6 g6 e6 gxh7 Ng8";
+  eq(sanOf(before, "hxg8Q"), "hxg8=Q"); eq(sanOf(before, "hxg8=Q"), "hxg8=Q"); eq(sanOf(before, "hg8N"), "hxg8=N");
+  const r = parse14(before, "hxg8");
+  eq(r.type, "error"); ok(r.reason.includes("升變，請寫出新棋子"), r.reason);
+});
+
+test("開局對照：跟足路線、自己離開、「也可以」、對方離開、記錄太短、冇對應路線", () => {
+  const route = OPEN14.ROUTES.find(r => r.side === "w" && r.id === "w-alapin-main");
+  const full = cmp14(route.moves.join(" ") + " a3", "w");
+  eq(full.type, "complete"); eq(full.routes, ["w-alapin-main"]);
+  ok(text14(route.moves.join(" "), "w").includes("雙方走完了整條路線"));
+  // 第 4 步（index 6）自己離開：用第一條路線推算，唔寫死棋步
+  const g = OT.replay(Chess, route.moves.slice(0, 4));
+  const other = g.moves().find(m => m !== route.moves[4].replace(/[+#]/g, "") && !((route.alts[4] || []).some(a => a.san === m)) && !OPEN14.ROUTES.some(r => r.side === "w" && r.moves.slice(0, 4).join() === route.moves.slice(0, 4).join() && r.moves[4] === m));
+  const left = cmp14(route.moves.slice(0, 4).concat(other).join(" "), "w");
+  eq([left.type, left.ply, left.played], ["left", 4, other]);
+  ok(OT.openingText(left, OPEN14.ROUTES).includes("你在第 3 步離開了路線（你走了 " + other + "，路線是 " + route.moves[4]), OT.openingText(left, OPEN14.ROUTES));
+  // 黑方：2.Bc4 呢條路線，自己第 2 步離開
+  eq(text14("e4 e5 Bc4 Nc6 Qh5 Nf6 Qxf7#", "b"), "這局的開局是：對 2.Bc4。你在第 2 步離開了路線（你走了 Nc6，路線是 Nf6）。");
+  const opp = cmp14("e4 e5 Nf3 a6 h3", "w");
+  eq(opp.type, "opp"); ok(OT.openingText(opp, OPEN14.ROUTES).includes("對方在第"), OT.openingText(opp, OPEN14.ROUTES));
+  eq(cmp14("a3 a6", "w").type, "none"); eq(text14("a3 a6", "w"), "這局的開局不在你學過的路線之中。");
+  eq(cmp14("h4 e5", "b").type, "none");
+  eq(cmp14("e4", "w").type, "short");
+  const on = cmp14("e4 c5", "w"); eq(on.type, "onroute");
+  const altR = OPEN14.ROUTES.find(r => Object.keys(r.alts || {}).some(k => Number(k) >= 2));      // 第一步就走另一個走法無法分辨開局，所以揀第 2 步之後嘅例子
+  const ply = Number(Object.keys(altR.alts).find(k => Number(k) >= 2)), alt = altR.alts[ply][0].san;
+  const a = OT.compareOpening(altR.moves.slice(0, ply).concat(alt), altR.side, OPEN14.ROUTES);
+  eq([a.type, a.ply], ["alt", ply]);
+});
+
+test("PGN 標頭：日期、比賽、黑白、結果、時限；記錄到此為止有註明；雙引號換成單引號", () => {
+  const g = { date: "2026-12-05", event: '校際 "A" 組', color: "b", opp: "小明", result: "0-1", clock: "15+5", partial: true, moves: "e4 e5 Nf3" };
+  const pgn = OT.buildPgn(g);
+  for (const line of ["[Event \"校際 'A' 組\"]",'[Date "2026.12.05"]', '[White "小明"]', '[Black "我"]', '[Result "0-1"]', '[TimeControl "900+5"]']) ok(pgn.includes(line), line + "\n" + pgn);
+  ok(pgn.trim().endsWith("1. e4 e5 2. Nf3 {記錄到此為止} 0-1"), pgn);
+  const back = new Chess(); back.loadPgn(pgn); eq(back.history(), ["e4", "e5", "Nf3"]);
+  ok(OT.buildPgn({ ...g, color: "w", opp: "", partial: false, clock: "other" }).includes('[Black "對手"]'));
+});
+
+const game14 = (i, over) => Object.assign({ id: "otest" + String(i).padStart(3, "0"), added: "2026-12-10", date: "2026-12-10", event: "賽 " + i, color: "w", opp: "對手名", result: "1-0", clock: "15+5", partial: false, moves: "e4 e5 Nf3",
+  opening: { type: "none", routes: [], ply: -1, played: "", expected: [] }, review: null }, over);
+
+test("實體比賽紀錄：最多 30 局（移除最舊）、刪除、可否完成輸入", () => {
+  let list = [];
+  for (let i = 0; i < 30; i++) list = OT.addGame(list, game14(i)).list;
+  const r = OT.addGame(list, game14(30));
+  eq([r.list.length, r.list[0].id, r.dropped.map(g => g.id)], [30, "otest030", ["otest000"]]);
+  eq(OT.removeGame(r.list, "otest030").length, 29); eq(r.list.length, 30, "唔改動傳入陣列");
+  eq([OT.canFinish([], "w"), OT.canFinish(["e4"], "w"), OT.canFinish(["e4", "e5"], "w"), OT.canFinish(["e4"], "b"), OT.canFinish(["e4", "e5"], "b")], [false, false, true, false, true]);
+});
+test("實體比賽統計：勝和負、執白執黑、平均大錯、四種原因、最常離開路線", () => {
+  const rv = (b, o) => ({ blunders: b, mistakes: 0, inaccuracies: 0, reasons: Object.assign({ mated: 0, missedMate: 0, hang: 0, missedCapture: 0 }, o) });
+  const leftOpen = { type: "left", routes: ["w-alapin-main"], ply: 4, played: "a3", expected: ["Nf3"] };
+  const games = [game14(1, { result: "1-0", review: rv(2, { hang: 2 }), opening: leftOpen }), game14(2, { result: "0-1", color: "b", review: rv(1, { mated: 1 }) }),
+    game14(3, { result: "1/2-1/2", color: "b", opening: leftOpen }), game14(4, { result: "0-1", review: rv(0, { hang: 1 }) })];
+  const s = OT.stats(games, OPEN14.ROUTES);
+  eq(s.all, { games: 4, w: 2, d: 1, l: 1 }); eq(s.white, { games: 2, w: 1, d: 0, l: 1 }); eq(s.black, { games: 2, w: 1, d: 1, l: 0 });
+  eq([s.analyzed, s.avgBlunders], [3, 1]);
+  eq(s.reasons, { mated: 1, missedMate: 0, hang: 3, missedCapture: 0 });
+  eq(s.left, [{ name: OPEN14.ROUTES.find(r => r.id === "w-alapin-main").title, count: 2 }]);
+  eq(OT.topReason(s.reasons), "hang"); eq(OT.topReason(rv(0, {}).reasons), "");
+  eq(OT.stats([], OPEN14.ROUTES).avgBlunders, null);
+  const sum = OT.reviewSummary({ summary: { counts: { blunder: 1, mistake: 2, inaccuracy: 3 } }, moves: [{ reason: "hang" }, { reason: null }, { reason: "mated" }, { reason: "hang" }] });
+  eq(sum, rv(1, { hang: 2, mated: 1 }) && { blunders: 1, mistakes: 2, inaccuracies: 3, reasons: { mated: 1, missedMate: 0, hang: 2, missedCapture: 0 } });
+});
+
+test("儲存（otb 欄位）：草稿保存恢復、白名單清洗、30 局上限、備份往返；30 局大小", () => {
+  eq(State.defaultState().otb, { games: [], draft: null });
+  const s = State.defaultState();
+  s.otb.draft = { date: "2026-12-10", event: "未完一局", color: "b", opp: "甲", result: "0-1", clock: "50+10", moves: "e4 c5 Nf3" };
+  s.otb.games = [game14(1, { review: { blunders: 1, mistakes: 2, inaccuracies: 0, reasons: { mated: 0, missedMate: 1, hang: 0, missedCapture: 0 } } })];
+  const n = State.normalizeState(JSON.parse(JSON.stringify(s)));
+  eq(n.otb, s.otb);
+  eq(State.parseBackup(State.exportBackup(s)).otb, s.otb, "匯出再匯入");
+  eq(State.normalizeState(n).otb, n.otb, "冪等");
+  const dirty = State.normalizeState({ otb: { games: [game14(1, { extra: 1, result: "9-9", color: "x", moves: "e4 <script> e5", event: "甲".repeat(60) }), game14(1), { id: "bad" }, null], draft: { moves: 5 } } }).otb;
+  eq(dirty.games.length, 1); eq([dirty.games[0].result, dirty.games[0].color, dirty.games[0].moves, dirty.games[0].event.length, "extra" in dirty.games[0]], ["1/2-1/2", "w", "e4", 40, false]);
+  eq(dirty.draft.moves, "");
+  eq(State.normalizeState({ otb: { games: Array.from({ length: 35 }, (_, i) => game14(i)) } }).otb.games.length, 30);
+  // 大小：30 局、每局 40 回合（80 半步）
+  const long = new Chess(), rng = mulberry32(14);
+  while (long.history().length < 80 && !long.isGameOver()) { const m = long.moves(); long.move(m[Math.floor(rng() * m.length)]); }
+  const big = State.defaultState();
+  big.otb.games = Array.from({ length: 30 }, (_, i) => game14(i, { event: "全港學界國際象棋比賽 第 3 輪", opp: "對手的名字", moves: long.history().join(" "), opening: { type: "left", routes: ["w-alapin-main", "w-alapin-nf6"], ply: 6, played: "Nf3", expected: ["d4"] }, review: { blunders: 2, mistakes: 3, inaccuracies: 4, reasons: { mated: 1, missedMate: 0, hang: 3, missedCapture: 1 } } }));
+  const bytes = Buffer.byteLength(JSON.stringify(State.normalizeState(big).otb), "utf8");
+  ok(State.normalizeState(big).otb.games[0].moves.split(" ").length === long.history().length, "步冇俾清洗甩走");
+  console.log("    （30 局、每局 " + long.history().length + " 步約 " + (bytes / 1024).toFixed(1) + " KB）");
+  ok(bytes < 40 * 1024, bytes);
+});
+
+test("家長週報：本週輸入的實體棋局數目（7 日內先計；冇就唔顯示）", () => {
+  const RL = require("../js/report-logic.js"), today = new Date(2026, 11, 12);
+  const s = State.defaultState();
+  eq(RL.build(s, today, {}).otbEntered, 0);
+  s.otb.games = [game14(1, { added: "2026-12-12" }), game14(2, { added: "2026-12-06" }), game14(3, { added: "2026-12-05" })];
+  eq(RL.build(s, today, {}).otbEntered, 2);
+  const src = fs.readFileSync(path.join(ROOT, "js/report.js"), "utf8");
+  ok(src.includes("r.otbEntered > 0 ?") && src.includes('"本週輸入了 " + r.otbEntered + " 局實體棋局。"'));
+});
+
+test("第 14 階段頁面：引用齊全、刪除用 App 內對話框、書面語、sw 有新檔案", () => {
+  const html = fs.readFileSync(path.join(ROOT, "mygames.html"), "utf8");
+  for (const f of ["data/openings.js", "js/notation-logic.js", "js/otb-logic.js"]) ok(html.includes('src="' + f + '"'), f);
+  const src = fs.readFileSync(path.join(ROOT, "js/otb.js"), "utf8");
+  ok(src.includes('title: "刪除這局紀錄？"') && !/\bconfirm\(|\balert\(/.test(src), "App 內對話框");
+  for (const f of ["js/otb.js", "js/otb-logic.js"]) ok(!CANTO13.test(noComments12(fs.readFileSync(path.join(ROOT, f), "utf8"))), f + " 書面語");
+  const sw = fs.readFileSync(path.join(ROOT, "sw.js"), "utf8");
+  ok(sw.includes("js/otb.js") && sw.includes("js/otb-logic.js"));
 });
 
 /* ---------- 執行 ---------- */
