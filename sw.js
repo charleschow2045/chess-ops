@@ -6,7 +6,7 @@
  */
 importScripts("js/version.js");
 var VERSION = self.CHESSOPS_VERSION;
-var HASH = "286ba0f9";
+var HASH = "3c47dd6b";
 var CACHE = "chessops-v" + VERSION + "-" + HASH;
 var PRECACHE = [
   "./",
@@ -88,6 +88,8 @@ var PRECACHE = [
   "js/notation-logic.js",
   "js/openings-logic.js",
   "js/openings.js",
+  "js/otb-logic.js",
+  "js/otb.js",
   "js/pawnwar.js",
   "js/pickmove.js",
   "js/play-logic.js",

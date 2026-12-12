@@ -5,11 +5,13 @@
  *  2. 揀一局 → 用第 3、4 階段嘅賽後檢討（Lichess 勝率分類 ＋ 四種原因），只分析用戶自己嘅步。
  *  3. 每個大錯可以「加入我的謎題」（局面＝走錯之前；答案＝引擎最佳步；勝率跌幅 < 0.05 嘅其他走法都當啱；最多 50 題），
  *     喺「戰術謎題」入面揀「我的謎題」練習（唔計謎題分）。
- *  對局本身唔長期儲存，只存最近分析過 5 局嘅摘要。
+ *  chess.com／PGN 對局本身唔長期儲存，只存最近分析過 5 局嘅摘要。
+ *  4. 實體比賽棋局（第 14 階段，js/otb.js）：照記錄紙輸入、儲存（最多 30 局）、用同一套檢討分析。
  */
 import { createBoard } from "./board.js";
 import { Chess } from "../vendor/chess.js/chess.esm.js";
 import { runRetry } from "./review-retry.js";
+import { createOtb } from "./otb.js";
 
 const CO = window.ChessOps;
 const { el } = CO.Util;
@@ -31,6 +33,8 @@ function onEngineStatus(state, detail) {
   else if (state === "recovering") engineBox.append(el("div", { class: "card", style: "margin-bottom:12px" }, [el("div", { text: "引擎沒有回應，正在重新載入…（第 " + detail + " 次）" }), el("div", { class: "prog indet" }, [el("i")])]));
   else if (state === "failed") engineBox.append(el("div", { class: "card", style: "margin-bottom:12px" }, [el("p", { text: "引擎暫時無法使用，無法分析對局。" }), el("button", { class: "btn", type: "button", text: "重新載入引擎", onclick() { mgr.reset(); engineBox.textContent = ""; mgr.ensure().catch(() => {}); } })]));
 }
+
+const OTB = createOtb({ stage, backLink, home, analyze });
 
 /* ======================= 讀取 chess.com ======================= */
 async function getJson(url) {
@@ -60,7 +64,7 @@ async function fetchGames(user) {
 /* ======================= 首頁 ======================= */
 function home(note) {
   backLink.href = "./"; backLink.textContent = "‹ 返回";
-  stage.textContent = "";
+  OTB.clear();
   const s = getS().mygames;
   const input = el("input", { id: "user", type: "text", value: s.user, placeholder: "chess.com 用戶名", autocapitalize: "off", autocomplete: "off", autocorrect: "off", spellcheck: "false",
     style: "width:100%;box-sizing:border-box;font-size:18px;padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--surface2);color:var(--text)" });
@@ -100,6 +104,7 @@ function home(note) {
   } });
 
   stage.append(
+    OTB.homeCard(),
     el("div", { class: "card" }, [
       el("b", { style: "font-size:18px", text: "chess.com 用戶名" }),
       el("p", { class: "muted", text: "用戶名只儲存在這部裝置，只會用來向 chess.com 讀取你的公開對局。" }),
@@ -135,8 +140,9 @@ async function analyze(g) {
   let cancelled = false;
   let ucis = g.ucis;
   if (!ucis) { try { ucis = MG.parsePgn(Chess, g.pgn, getS().mygames.user).ucis; } catch (e) { home(e.message); return; } }
-  const info = { ucis, color: g.color, meta: Object.assign({}, g.meta, { color: g.color, plies: ucis.length }) };
-  stage.textContent = "";
+  const info = { ucis, color: g.color, otbId: g.otbId || null, back: g.back || null, meta: Object.assign({}, g.meta, { color: g.color, plies: ucis.length }) };
+  const leave = () => (info.back ? info.back() : home());
+  OTB.clear();
   backLink.href = "mygames.html"; backLink.textContent = "‹ 離開";
   mgr.ensure().catch(() => {});
   const bar = el("i"), label = el("p", { id: "rv-label", text: "準備分析…" });
@@ -144,7 +150,7 @@ async function analyze(g) {
     el("h2", { style: "margin:0 0 8px;font-size:20px", text: "對局分析" }),
     el("p", { class: "muted", text: "逐步分析你自己的每一步（不分析對手的步），需要一點時間，可以隨時取消。" }),
     label, el("div", { class: "prog" }, [bar]),
-    el("button", { class: "btn", id: "rv-cancel", type: "button", text: "取消", onclick() { cancelled = true; mgr.stop(); home(); } })]));
+    el("button", { class: "btn", id: "rv-cancel", type: "button", text: "取消", onclick() { cancelled = true; mgr.stop(); leave(); } })]));
   const analyzeFen = async fen => {
     if (cancelled) throw new Error("cancel");
     const r = await mgr.run(fen, { movetime: CFG.REVIEW.maxMsPerMove, depth: CFG.REVIEW.maxDepth });
@@ -159,11 +165,12 @@ async function analyze(g) {
   } catch (e) {
     if (cancelled) return;
     stage.textContent = "";
-    stage.append(el("div", { class: "card" }, [el("p", { text: "引擎暫時無法使用，無法分析這局。請稍後再試。" }), el("button", { class: "btn", type: "button", text: "返回", onclick: () => home() })]));
+    stage.append(el("div", { class: "card" }, [el("p", { text: "引擎暫時無法使用，無法分析這局。請稍後再試。" }), el("button", { class: "btn", type: "button", text: "返回", onclick: () => leave() })]));
     return;
   }
   if (cancelled || res.cancelled) return;
-  update(s => { s.mygames.recent.unshift(MG.summaryEntry(info.meta, res.summary.counts)); s.mygames.recent = s.mygames.recent.slice(0, CFG.MYGAMES.RECENT); });
+  if (info.otbId) OTB.saveReview(info.otbId, res);     // 實體棋局有自己嘅紀錄，唔放入「最近分析過的對局」
+  else update(s => { s.mygames.recent.unshift(MG.summaryEntry(info.meta, res.summary.counts)); s.mygames.recent = s.mygames.recent.slice(0, CFG.MYGAMES.RECENT); });
   const items = CO.RetryLogic.pickItems(res.moves);
   if (items.length) runRetry({ stage, mgr, items, color: info.color, date: info.meta.date, onDone: () => result(info, res) });      // 先自己再想一次，再去完整分析結果
   else result(info, res);
@@ -184,7 +191,8 @@ function result(info, res) {
   items.forEach((m, i) => stage.append(el("button", { class: "rev-item " + m.cls, type: "button", "data-i": i, onclick: () => position(info, res, items, i) }, [
     el("b", { text: "第 " + m.moveNo + " 步・" + RV.CLASS_NAME[m.cls] }),
     el("span", { text: "你走了 " + m.san + (m.bestSan ? "，較好的走法是 " + m.bestSan : "") + "。" + lossText(m.lossCp) + "。" })])));
-  stage.append(el("div", { class: "btn-row" }, [el("button", { class: "btn primary", id: "rv-back", type: "button", text: "返回", onclick: () => home() })]));
+  if (info.otbId) stage.append(...OTB.resultExtras(info.otbId));
+  stage.append(el("div", { class: "btn-row" }, [el("button", { class: "btn" + (info.otbId ? "" : " primary"), id: "rv-back", type: "button", text: "返回", onclick: () => home() })]));
 }
 
 function position(info, res, items, i) {

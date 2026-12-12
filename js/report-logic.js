@@ -49,7 +49,9 @@
       play: { w: sum(function (r) { return r.w; }), d: sum(function (r) { return r.d; }), l: sum(function (r) { return r.l; }), level: state.playLevel, avgBlunders: thisBl, prevAvgBlunders: prevBl },
       endgames: { gained: sum(function (r) { return r.eg; }), stars: extra.stars || 0, starsAll: extra.starsAll || 0 },
       openings: { mastered: mastered, total: Object.keys(state.openings.routes).length },
-      wrongBook: state.puzzles.wrong.length
+      wrongBook: state.puzzles.wrong.length,
+      // 本週（最近 7 日）輸入、而且仍然保存緊嘅實體比賽棋局
+      otbEntered: ((state.otb && state.otb.games) || []).filter(function (g) { return g.added >= keys[0] && g.added <= todayKey; }).length
     };
     out.summary = summaryText(out);
     return out;

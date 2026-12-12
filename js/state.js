@@ -65,6 +65,16 @@
   var PUZZLE_THEMES = ["hangingPiece", "mateIn1", "fork", "pin", "mateIn2", "skewer", "discoveredAttack"];
 
   /* 白名單：欄位名 → { def: 預設值（函數，每次新建）, clean: 檢查／清洗函數 } */
+  /* 實體棋局嘅資料欄位（紀錄同草稿共用）；步只做格式檢查，合唔合法由使用時用 chess.js 驗證 */
+  var OTB_GAMES_MAX = 30, OTB_SAN = /^(O-O(-O)?|[KQRBN]?[a-h]?[1-8]?x?[a-h][1-8](=[QRBN])?)[+#]?$/;
+  function otbText(v, n) { return typeof v === "string" ? v.replace(/[\u0000-\u001f\u007f]/g, " ").trim().slice(0, n) : ""; }
+  function otbMeta(g) {
+    var list = typeof g.moves === "string" ? g.moves.split(" ").filter(Boolean).slice(0, 600) : [], ok = [];
+    for (var i = 0; i < list.length && OTB_SAN.test(list[i]); i++) ok.push(list[i]);
+    return { date: dateStr(g.date), event: otbText(g.event, 40), color: g.color === "b" ? "b" : "w", opp: otbText(g.opp, 20),
+      result: oneOf(["1-0", "0-1", "1/2-1/2", ""], "")(g.result), clock: oneOf(["15+5", "50+10", "10+5", "15+10", "30m", "other"], "other")(g.clock), moves: ok.join(" ") };
+  }
+
   var STATE_FIELDS = {
     version: {
       def: function () { return SCHEMA_VERSION; },
@@ -275,6 +285,36 @@
             blunders: int(g.blunders, 0, 500, 0), mistakes: int(g.mistakes, 0, 500, 0), inaccuracies: int(g.inaccuracies, 0, 500, 0) };
         });
         return { user: user, puzzles: puzzles, recent: recent };
+      }
+    },
+    /*
+     * 實體比賽棋局（第 14 階段，我的對局 → 輸入實體棋局）。對手名稱只存喺本機（同備份檔）。
+     *   games 最多 30 局（新→舊）：{ id, added（輸入日期）, date（比賽日期）, event, color（玩家執色）, opp, result, clock, partial（記錄到此為止）,
+     *         moves（SAN，用空格分隔）, opening（開局對照結果）, review（null 即未分析；{ blunders, mistakes, inaccuracies, reasons }） }
+     *   draft 輸入緊嘅一局（未完成）：同上面嘅資料欄位＋ moves；冇就係 null
+     */
+    otb: {
+      def: function () { return { games: [], draft: null }; },
+      clean: function (v) {
+        v = isObj(v) ? v : {};
+        var seen = {};
+        var games = (Array.isArray(v.games) ? v.games : []).filter(function (g) {
+          return isObj(g) && typeof g.id === "string" && /^o[0-9a-z]{4,16}$/.test(g.id) && !seen[g.id] && (seen[g.id] = 1);
+        }).slice(0, OTB_GAMES_MAX).map(function (g) {
+          var o = otbMeta(g);
+          var p = isObj(g.opening) ? g.opening : {};
+          var strs = function (a, n) { return (Array.isArray(a) ? a : []).filter(function (s) { return typeof s === "string" && s.length <= 40; }).slice(0, n); };
+          var rv = null;
+          if (isObj(g.review)) {
+            var rs = isObj(g.review.reasons) ? g.review.reasons : {};
+            rv = { blunders: int(g.review.blunders, 0, 500, 0), mistakes: int(g.review.mistakes, 0, 500, 0), inaccuracies: int(g.review.inaccuracies, 0, 500, 0),
+              reasons: { mated: int(rs.mated, 0, 500, 0), missedMate: int(rs.missedMate, 0, 500, 0), hang: int(rs.hang, 0, 500, 0), missedCapture: int(rs.missedCapture, 0, 500, 0) } };
+          }
+          return { id: g.id, added: dateStr(g.added), date: o.date, event: o.event, color: o.color, opp: o.opp, result: o.result || "1/2-1/2", clock: o.clock, partial: g.partial === true, moves: o.moves,
+            opening: { type: oneOf(["none", "short", "complete", "onroute", "left", "alt", "opp"], "none")(p.type), routes: strs(p.routes, 16), ply: int(p.ply, -1, 600, -1), played: typeof p.played === "string" ? p.played.slice(0, 12) : "", expected: strs(p.expected, 8) },
+            review: rv };
+        });
+        return { games: games, draft: isObj(v.draft) ? otbMeta(v.draft) : null };
       }
     },
     /*
