@@ -17,6 +17,7 @@ const State = require(path.join(ROOT, "js/state.js"));
 const PLG = require(path.join(ROOT, "js/play-logic.js"));
 const OPEN = require(path.join(ROOT, "data/openings.js"));
 const EGD = require(path.join(ROOT, "data/endgames.js"));
+const CL = require(path.join(ROOT, "js/calc-logic.js"));
 
 const BASE = process.env.BASE || "http://localhost:8123/";
 const FILTER = process.argv[2] || "";
@@ -251,6 +252,48 @@ const waitPlayerTurn = page => page.waitForFunction(() => document.querySelector
       await page.locator("[data-topic='kpk']").click(); await page.locator("[data-pos='" + p.id + "']").click(); await page.waitForSelector("cg-board");
       await run.mark("題目"); await page.locator("[data-ans='win']").click(); await page.waitForSelector("#fb .feedback"); await run.mark("答錯回饋");
     });
+
+    /* ---------- 第 15 階段：車殘局、計算訓練 ---------- */
+    for (const [tid, pid, label] of [["rluc", "rluc-1", "贏：提示、走兩步、重新開始"], ["rphi", "rphi-1", "守和：走兩步"]]) {
+      await scenario(browser, vp, "車殘局練習（" + label + "）", null, async (page, run) => {
+        await page.goto(BASE + "endgames.html?g=rook"); await page.waitForSelector("[data-topic]");
+        await page.locator("[data-topic='" + tid + "']").click(); await page.locator("[data-pos='" + pid + "']").click(); await page.waitForSelector("cg-board");
+        await run.mark("開局（引擎載入中）", 100); await run.mark("輪到玩家");
+        if (tid === "rluc") { await page.locator("#hint").click(); await page.waitForSelector("#fb .feedback", { timeout: 60000 }); await run.mark("提示：箭頭"); }
+        for (let i = 0; i < 2; i++) {
+          await page.waitForFunction(() => document.querySelector("#status").dataset.turn === "me", null, { timeout: 60000 });
+          const fen = await page.evaluate(() => window.__chessopsEg.board().game.fen());
+          const u = await page.evaluate(f => window.__chessopsMgr.run(f, { depth: 12 }).then(r => r.uci), fen);
+          await mvUci(page, u); await run.mark("走一步：黑方思考中", 60);
+          await run.mark("黑方走完", 1500);
+        }
+        await page.locator("#restart").click(); await page.waitForSelector("cg-board"); await run.mark("重新開始");
+      });
+    }
+    for (const lv of [1, 3]) {
+      await scenario(browser, vp, "計算訓練（" + lv + " 回合：5 題，兩種題型、答錯重播、答對）", null, async (page, run) => {
+        await page.goto(BASE + "calc.html"); await page.locator('[data-level="' + lv + '"]').click(); await page.waitForSelector("cg-board");
+        const tap = async sq => {
+          const r = await page.evaluate(() => { const b = document.querySelector("cg-board").getBoundingClientRect(); return { x: b.left, y: b.top, w: b.width, flipped: document.querySelector(".cg-wrap").classList.contains("orientation-black") }; });
+          const f = "abcdefgh".indexOf(sq[0]), rk = Number(sq[1]) - 1, s = r.w / 8;
+          await page.mouse.click(r.x + ((r.flipped ? 7 - f : f) + 0.5) * s, r.y + ((r.flipped ? rk : 7 - rk) + 0.5) * s);
+        };
+        for (let i = 0; i < 5; i++) {
+          await run.mark("第 " + (i + 1) + " 題");
+          const { q, where } = await page.evaluate(() => ({ q: window.__chessopsCalc.q, where: window.__chessopsCalc.where }));
+          const right = i > 1;
+          if (where) await tap(right ? where.square : where.square === "a1" ? "a2" : "a1");
+          else {
+            const wrong = CL.play(Chess, q).game.moves({ verbose: true }).find(m => !CL.judgeLast(Chess, q, m.from, m.to).correct);
+            const uci = right ? q.answer : wrong.from + wrong.to;
+            await tap(uci.slice(0, 2)); await run.mark("揀咗起點", 150); await tap(uci.slice(2, 4));
+          }
+          if (!right) await run.mark("答錯：逐步走一次緊", 1200);
+          await page.waitForSelector("#calc-next:not([disabled])", { timeout: 30000 }); await run.mark("公佈答案");
+          await page.locator("#calc-next").click(); if (i < 4) await page.waitForSelector("cg-board");
+        }
+      });
+    }
 
     /* ---------- 小遊戲 ---------- */
     await scenario(browser, vp, "一步將死（對手先走、答錯、答對）", null, async (page, run) => {

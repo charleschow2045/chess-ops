@@ -60,7 +60,7 @@ async function playWithEngine(page, maxMoves) {
 
   await scenario(browser, "首頁＋殘局課題清單（真實星數）", stateWith(s => { s.endgames.pos["kqk-1"] = { stars: 3, wins: 2, runs: 2, best: 1 }; s.endgames.pos["kqk-2"] = { stars: 2, wins: 1, runs: 3, best: 6 }; s.endgames.pos["kpk-1"] = { stars: 3, wins: 1, runs: 1, best: 0 }; }), async page => {
     await page.goto(BASE + "index.html"); await page.waitForTimeout(500);
-    const total = EGD.TOPICS.reduce((a, t) => a + t.positions.length * 3, 0);
+    const total = EGD.TOPICS.concat(require(path.join(ROOT, "data/endgames-rook.js")).TOPICS).reduce((a, t) => a + t.positions.length * 3, 0);
     ok((await page.locator("a.mod[href='endgames.html']").textContent()).includes("已取得 8 / " + total + " 星"), "首頁「殘局」顯示「已取得 8 / " + total + " 星」");
     await page.locator("a.mod[href='endgames.html']").click(); await page.waitForSelector("#star-total");
     ok((await page.locator("#star-total").textContent()).trim() === "8 / " + total + " ★", "課題清單頂部星數 8 / " + total);

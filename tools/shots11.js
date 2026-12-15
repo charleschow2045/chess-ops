@@ -71,7 +71,7 @@ async function playRead(page, wrongAt) {
     await page.goto(BASE); await page.waitForSelector("#modules .mod");
     const t = (await page.locator("#modules a[href='tournament.html']").textContent()).replace(/\s+/g, " ");
     ok(t.includes("比賽準備") && t.includes("比賽規則、讀譜、記譜"), "首頁有「比賽準備」入口：" + t);
-    ok(await page.locator("#modules a.mod").count() === 9, "首頁 9 個模組");
+    ok(await page.locator("#modules a.mod").count() === 10, "首頁 10 個模組");
     await shot(page, "01-home");
     await page.locator("#modules a[href='tournament.html']").click(); await page.waitForSelector("#go-rules");
     ok(await page.locator("#go-rules").count() + await page.locator("#go-read").count() + await page.locator("#go-write").count() === 3, "三部分：比賽規則、讀譜、記譜");

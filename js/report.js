@@ -3,7 +3,7 @@
   "use strict";
   var CO = window.ChessOps, el = CO.Util.el;
   var state = CO.State.loadState();
-  var eg = CO.EndgamesLogic.totals(CO.Endgames.TOPICS, state.endgames);
+  var eg = CO.EndgamesLogic.totals(CO.Endgames.TOPICS.concat(CO.RookEndgames.TOPICS), state.endgames);
   var r = CO.ReportLogic.build(state, new Date(), { stars: eg.got, starsAll: eg.all });
   var box = document.getElementById("report");
 
