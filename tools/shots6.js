@@ -47,7 +47,7 @@ async function scenario(browser, name, init, fn, opts) {
 (async () => {
   const browser = await chromium.launch({ channel: process.env.BROWSER === "chrome" ? "chrome" : "msedge" });
 
-  await scenario(browser, "首頁：稱號卡（進度條）＋每日任務＋9 個模組全部開放", stateWith(s => {
+  await scenario(browser, "首頁：稱號卡（進度條）＋每日任務＋10 個模組全部開放", stateWith(s => {
     s.puzzles.rating = 812; s.playLevel = 5; s.rank.index = 1;
     s.daily.days[todayKey] = Object.assign(Daily.emptyDay(), { puz: 2, mini: 1 });
     s.streak = { count: 4, lastDay: keyAgo(1) };
@@ -62,7 +62,7 @@ async function scenario(browser, name, init, fn, opts) {
     ok((await page.locator("#streak").textContent()).includes("連續 4 日"), "連續日數 4（昨日完成）");
     ok(await page.locator("[data-task='puzzles'] .tick").textContent() === "○" && (await page.locator("[data-task='puzzles']").textContent()).includes("2 / 5") && await page.locator("[data-task='mini'].ok").count() === 1, "謎題 2 / 5 未完成；小練習已打勾");
     ok(await page.locator("[data-task='play']").count() === (needPlay ? 1 : 0), "今日" + (needPlay ? "要求" : "不要求") + "對電腦下棋");
-    ok(await page.locator("a.mod").count() === 9 && await page.locator(".mod.soon").count() === 0, "9 個模組全部可以進入");
+    ok(await page.locator("a.mod").count() === 10 && await page.locator(".mod.soon").count() === 0, "10 個模組全部可以進入");
     ok(await page.locator("a[href='report.html']").count() === 1, "頁底有「家長週報」");
     await shot(page, "01-home-title-daily");
   });
@@ -115,7 +115,7 @@ async function scenario(browser, name, init, fn, opts) {
     ok((await page.locator("#puz-count").textContent()).trim() === "23 題" && (await page.locator("#puz-acc").textContent()).trim() === "74%", "謎題 23 題、正確率 74%");
     ok((await page.locator("#puz-rating").textContent()).includes("708 → 752（+44）"), "謎題分 708 → 752（+44）");
     ok((await page.locator("#play-wdl").textContent()).includes("2 勝・1 和・1 負") && (await page.locator("#bl-now").textContent()).includes("2（1 局）") && (await page.locator("#bl-prev").textContent()).includes("5（1 局）"), "對電腦：戰績同每局平均大錯數（本週／上一個 7 日）");
-    ok((await page.locator("#eg-gained").textContent()).includes("+7 星") && (await page.locator("#eg-total").textContent()).includes("5 / 84"), "殘局：新增 7 星、累計 5 / 84");
+    ok((await page.locator("#eg-gained").textContent()).includes("+7 星") && (await page.locator("#eg-total").textContent()).includes("5 / 153"), "殘局：新增 7 星、累計 5 / 153（包括車殘局）");
     ok((await page.locator("#summary").textContent()).includes("本週完成任務 4 天，練習 94 分鐘，做了 23 題謎題（正確率 74%），謎題分上升 44 分。"), "總結句：" + (await page.locator("#summary").textContent()));
     await shot(page, "05-parent-report");
   });

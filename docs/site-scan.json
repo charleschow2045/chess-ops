@@ -485,6 +485,86 @@
    "errors": []
   },
   {
+   "name": "車殘局（四個課題）",
+   "url": "endgames.html?g=rook",
+   "viewport": "820x1180",
+   "small": [],
+   "targets": [],
+   "contrast": [],
+   "canto": [],
+   "hscroll": false,
+   "topbar": true,
+   "hscrollDetail": [
+    820,
+    820
+   ],
+   "errors": []
+  },
+  {
+   "name": "車殘局（盧塞納說明卡）",
+   "url": "endgames.html?g=rook",
+   "viewport": "820x1180",
+   "small": [],
+   "targets": [],
+   "contrast": [],
+   "canto": [],
+   "hscroll": false,
+   "topbar": true,
+   "hscrollDetail": [
+    820,
+    820
+   ],
+   "errors": []
+  },
+  {
+   "name": "車殘局（菲利道爾練習）",
+   "url": "endgames.html?g=rook",
+   "viewport": "820x1180",
+   "small": [],
+   "targets": [],
+   "contrast": [],
+   "canto": [],
+   "hscroll": false,
+   "topbar": true,
+   "hscrollDetail": [
+    820,
+    820
+   ],
+   "errors": []
+  },
+  {
+   "name": "計算訓練（揀難度）",
+   "url": "calc.html",
+   "viewport": "820x1180",
+   "small": [],
+   "targets": [],
+   "contrast": [],
+   "canto": [],
+   "hscroll": false,
+   "topbar": true,
+   "hscrollDetail": [
+    820,
+    820
+   ],
+   "errors": []
+  },
+  {
+   "name": "計算訓練（題目）",
+   "url": "calc.html",
+   "viewport": "820x1180",
+   "small": [],
+   "targets": [],
+   "contrast": [],
+   "canto": [],
+   "hscroll": false,
+   "topbar": true,
+   "hscrollDetail": [
+    820,
+    820
+   ],
+   "errors": []
+  },
+  {
    "name": "比賽準備（比賽規則說明卡）",
    "url": "tournament.html",
    "viewport": "820x1180",
@@ -1335,6 +1415,86 @@
   {
    "name": "模擬比賽（對局中、申請和棋）",
    "url": "play.html?tn=1",
+   "viewport": "1180x820",
+   "small": [],
+   "targets": [],
+   "contrast": [],
+   "canto": [],
+   "hscroll": false,
+   "topbar": true,
+   "hscrollDetail": [
+    1180,
+    1180
+   ],
+   "errors": []
+  },
+  {
+   "name": "車殘局（四個課題）",
+   "url": "endgames.html?g=rook",
+   "viewport": "1180x820",
+   "small": [],
+   "targets": [],
+   "contrast": [],
+   "canto": [],
+   "hscroll": false,
+   "topbar": true,
+   "hscrollDetail": [
+    1180,
+    1180
+   ],
+   "errors": []
+  },
+  {
+   "name": "車殘局（盧塞納說明卡）",
+   "url": "endgames.html?g=rook",
+   "viewport": "1180x820",
+   "small": [],
+   "targets": [],
+   "contrast": [],
+   "canto": [],
+   "hscroll": false,
+   "topbar": true,
+   "hscrollDetail": [
+    1180,
+    1180
+   ],
+   "errors": []
+  },
+  {
+   "name": "車殘局（菲利道爾練習）",
+   "url": "endgames.html?g=rook",
+   "viewport": "1180x820",
+   "small": [],
+   "targets": [],
+   "contrast": [],
+   "canto": [],
+   "hscroll": false,
+   "topbar": true,
+   "hscrollDetail": [
+    1180,
+    1180
+   ],
+   "errors": []
+  },
+  {
+   "name": "計算訓練（揀難度）",
+   "url": "calc.html",
+   "viewport": "1180x820",
+   "small": [],
+   "targets": [],
+   "contrast": [],
+   "canto": [],
+   "hscroll": false,
+   "topbar": true,
+   "hscrollDetail": [
+    1180,
+    1180
+   ],
+   "errors": []
+  },
+  {
+   "name": "計算訓練（題目）",
+   "url": "calc.html",
    "viewport": "1180x820",
    "small": [],
    "targets": [],

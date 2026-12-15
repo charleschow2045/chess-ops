@@ -180,3 +180,15 @@ cg-board square.last-move { background-color: rgba(250, 196, 20, .72); box-shado
   .otb-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; align-items: start; }
   .otb-grid .board-wrap { max-width: min(100%, calc(100vh - 230px)); }
 }
+
+/* 計算訓練（第 15 階段）：題目高度固定，棋盤唔會因為字數而移位；棋盤限高，等列出嘅步同成個棋盤喺同一屏 */
+#calc-moves { font-size: 22px; font-weight: 800; line-height: 30px; height: 60px; overflow: hidden; margin-top: 4px; }
+.calc-ask { min-height: 30px; }
+/* 直度：棋盤下面要留位放答案同按鈕；橫向：文字放左邊、棋盤放右邊 */
+.calc-grid > .board-wrap { max-width: max(360px, min(100%, calc(100vh - 530px))); }
+@media (orientation: landscape) and (min-width: 900px) {
+  .page.calc-wide { max-width: 1180px; }
+  .calc-grid { display: grid; grid-template-columns: minmax(0, 340px) minmax(0, 1fr); grid-template-rows: auto auto auto auto 1fr; column-gap: 16px; align-items: start; }
+  .calc-grid > * { grid-column: 1; }
+  .calc-grid > .board-wrap { grid-column: 2; grid-row: 1 / span 5; max-width: min(100%, calc(100vh - 140px)); width: 100%; justify-self: center; }
+}

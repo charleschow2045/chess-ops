@@ -488,11 +488,11 @@ test("已刪除「自己寫」棋盤；Stockfish 已升級到 19（18 檔案不�
     ok(!/board-custom|CustomBoard|stockfish-18/.test(src), path.relative(ROOT, f) + " 仍有舊引用");
   }
 });
-test("首頁：9 個模組，全部有連結（規則快測、走棋前三問、技巧課、戰術謎題、對電腦下棋、開局、殘局、比賽準備、我的對局）；首頁沒有假數字（稱號／任務／連續日數）", () => {
+test("首頁：10 個模組，全部有連結（規則快測、走棋前三問、技巧課、戰術謎題、對電腦下棋、開局、殘局、計算訓練、比賽準備、我的對局）；首頁沒有假數字（稱號／任務／連續日數）", () => {
   const mods = require(path.join(ROOT, "js/modules.js"));
-  eq(mods.length, 9);
-  eq(mods.filter(m => m.href).map(m => m.name), ["規則快測與小遊戲", "走棋前三問", "技巧課 Lessons", "戰術謎題 Tactics", "對電腦下棋", "開局 Openings", "殘局 Endgames", "比賽準備 Tournament", "我的對局 My Games"]);
-  eq(new Set(mods.map(m => m.icon)).size, 9, "9 個模組要用 9 個不同圖示");
+  eq(mods.length, 10);
+  eq(mods.filter(m => m.href).map(m => m.name), ["規則快測與小遊戲", "走棋前三問", "技巧課 Lessons", "戰術謎題 Tactics", "對電腦下棋", "開局 Openings", "殘局 Endgames", "計算訓練 Calculation", "比賽準備 Tournament", "我的對局 My Games"]);
+  eq(new Set(mods.map(m => m.icon)).size, 10, "10 個模組要用 10 個不同圖示");
   const html = fs.readFileSync(path.join(ROOT, "index.html"), "utf8") + fs.readFileSync(path.join(ROOT, "js/home.js"), "utf8");
   ok(!/經驗/.test(html) && html.includes("Daily.titleInfo") && html.includes("Daily.status"), "首頁嘅稱號、任務、連續日數全部由 js/daily.js 用真實數據計出（第 6 階段起）；冇「經驗值」");
 });
@@ -688,7 +688,7 @@ test("謎題儲存：done 最多 2,000（保留最近）、history 最多 50、�
 });
 test("首頁：「戰術謎題」入口已開放並顯示真實謎題分；puzzles.html 引用嘅檔案齊全", () => {
   const mods = require(path.join(ROOT, "js/modules.js"));
-  eq(mods.filter(m => m.href).map(m => m.href), ["rules.html", "three.html", "lessons.html", "puzzles.html", "play.html", "openings.html", "endgames.html", "tournament.html", "mygames.html"]);
+  eq(mods.filter(m => m.href).map(m => m.href), ["rules.html", "three.html", "lessons.html", "puzzles.html", "play.html", "openings.html", "endgames.html", "calc.html", "tournament.html", "mygames.html"]);
   const home = fs.readFileSync(path.join(ROOT, "js/home.js"), "utf8");
   ok(home.includes("homeState.puzzles.rating"), "首頁要用儲存嘅謎題分");
   ok(!/經驗/.test(home) && home.includes("Daily.titleInfo"));
@@ -1170,7 +1170,7 @@ test("對電腦下棋：用 App 內對話框（唔用 alert／confirm／prompt�
 });
 test("首頁：「對電腦下棋」已開放，顯示目前級別（真實數字）；play.html 引用檔案齊全", () => {
   const mods = require(path.join(ROOT, "js/modules.js"));
-  eq(mods.filter(m => m.href).map(m => m.href), ["rules.html", "three.html", "lessons.html", "puzzles.html", "play.html", "openings.html", "endgames.html", "tournament.html", "mygames.html"]);
+  eq(mods.filter(m => m.href).map(m => m.href), ["rules.html", "three.html", "lessons.html", "puzzles.html", "play.html", "openings.html", "endgames.html", "calc.html", "tournament.html", "mygames.html"]);
   const home = fs.readFileSync(path.join(ROOT, "js/home.js"), "utf8");
   ok(home.includes("homeState.playLevel") && home.includes("目前第 "));
   const html = fs.readFileSync(path.join(ROOT, "play.html"), "utf8");
@@ -1359,7 +1359,7 @@ test("儲存（three、openings 欄位）：白名單清洗、備份往返；首
   const home = fs.readFileSync(path.join(ROOT, "js/home.js"), "utf8");
   ok(home.includes("homeState.three.plays") && home.includes("homeState.openings.routes"), "首頁用儲存嘅真數字");
   const mods = require(path.join(ROOT, "js/modules.js"));
-  eq(mods.filter(m => m.href).map(m => m.href), ["rules.html", "three.html", "lessons.html", "puzzles.html", "play.html", "openings.html", "endgames.html", "tournament.html", "mygames.html"]);
+  eq(mods.filter(m => m.href).map(m => m.href), ["rules.html", "three.html", "lessons.html", "puzzles.html", "play.html", "openings.html", "endgames.html", "calc.html", "tournament.html", "mygames.html"]);
 });
 test("頁面：three.html／openings.html 引用嘅檔案齊全；play.html 有載入 tactics.js", () => {
   const th = fs.readFileSync(path.join(ROOT, "three.html"), "utf8"), oh = fs.readFileSync(path.join(ROOT, "openings.html"), "utf8");
@@ -1502,7 +1502,7 @@ test("殘局資料：4 個課題（后殺王、車殺王、雙車梯形殺、王
     t.steps.forEach(s => ok(s.length > 10 && /[。？]$/.test(s), t.id + " 說明要係完整句子：" + s));
     t.positions.forEach((p, i) => { eq(p.id, t.id + "-" + (i + 1)); ok(State.ENDGAME_IDS.includes(p.id), p.id + " 要喺白名單"); });
   }
-  eq(State.ENDGAME_IDS.length, 32);
+  eq(State.ENDGAME_IDS.length, 64);
 });
 test("殘局資料：每個局面合法、白先走、黑王冇被將軍、黑方有棋走（唔係一開始就逼和）、冇白子一開始就俾黑王白吃", () => {
   for (const t of EG_TOPICS) for (const p of t.positions) {
@@ -1592,7 +1592,7 @@ test("殘局星星：3 星＝冇用提示而且步數 <= 最短 + 3；2 星＝�
   eq(s(0, 2, 2), 3); eq(s(0, 5, 2), 3, "最短 + 3 仍然 3 星"); eq(s(0, 6, 2), 2); eq(s(1, 2, 2), 1); eq(s(3, 20, 2), 1);
   eq(EG.stars({ success: false, hints: 0, moves: 3, shortest: 3 }), 0);
   eq(EG.moveCap(1), 7); eq(EG.moveCap(10), 25); eq(EG.moveCap(15), 35); eq(EG.moveCap(24), 50); eq(EG.moveCap(40), 50, "上限最多 50");
-  eq(CFG.ENDGAME, { CAP_MULT: 2, CAP_ADD: 5, CAP_MAX: 50, STAR3_EXTRA: 3, HINT_LIMIT: 3, DEFENDER: { depth: 14 }, HINT: { depth: 14 }, WIN_CP: 300 });
+  eq(CFG.ENDGAME, { CAP_MULT: 2, CAP_ADD: 5, CAP_MAX: 50, STAR3_EXTRA: 3, HINT_LIMIT: 3, DEFENDER: { depth: 14 }, HINT: { depth: 14 }, HOLD_LOSS_CP: 400, ROOK_DRAW_CP: 50, WIN_CP: 300 });
   ok(!("skill" in CFG.ENDGAME.DEFENDER) && !("elo" in CFG.ENDGAME.DEFENDER), "黑方用 Stockfish 全力（唔降低強度）");
 });
 test("殘局紀錄：applyRun 記錄嘗試／成功次數、最佳星數、最少步數；失敗唔會洗走最佳；totals 計星數", () => {
@@ -3563,6 +3563,192 @@ test("第 14 階段頁面：引用齊全、刪除用 App 內對話框、書面�
   for (const f of ["js/otb.js", "js/otb-logic.js"]) ok(!CANTO13.test(noComments12(fs.readFileSync(path.join(ROOT, f), "utf8"))), f + " 書面語");
   const sw = fs.readFileSync(path.join(ROOT, "sw.js"), "utf8");
   ok(sw.includes("js/otb.js") && sw.includes("js/otb-logic.js"));
+});
+
+/* ---------- 第 15 階段：車殘局＋計算訓練 ---------- */
+const ROOK15 = require("../data/endgames-rook.js").TOPICS;
+const EGL15 = require("../js/endgames-logic.js");
+const CALC = require("../js/calc-logic.js");
+const CALC_DATA = require("../data/calc.js");
+const T15 = require("../js/tactics.js");
+
+test("車殘局資料：4 個課題、各有 3–5 點書面語說明、4 題或以上、id 在白名單內", () => {
+  eq(ROOK15.map(t => t.id), ["rcut", "rluc", "rphi", "rbeh"]);
+  eq(ROOK15.map(t => t.title), ["切斷王", "盧塞納局面（搭橋）", "菲利道爾防守", "車在通路兵後面"]);
+  for (const t of ROOK15) {
+    eq(t.group, "rook");
+    ok(t.steps.length >= 3 && t.steps.length <= 5, t.id + " 說明點數");
+    ok(!CANTO13.test(t.title + t.sub + t.steps.join("")), t.id + " 書面語");
+    ok(t.positions.length >= 5 && t.positions.length <= 6, t.id + " 題數 " + t.positions.length);
+    t.positions.forEach((p, i) => { eq(p.id, t.id + "-" + (i + 1)); ok(State.ENDGAME_IDS.includes(p.id), p.id); });
+  }
+  ok(ROOK15[3].positions.some(p => p.task === "convert") && ROOK15[3].positions.some(p => p.task === "hold"), "車在兵後面要有贏同守和");
+});
+test("車殘局局面：合法、白先走、王車兵對王車；殘局庫紀錄存在而且同課題一致；試走驗證通過", () => {
+  const tb = JSON.parse(fs.readFileSync(path.join(ROOT, "docs/stage15-rook-tb.json"), "utf8"));
+  const verify = JSON.parse(fs.readFileSync(path.join(ROOT, "docs/stage15-rook-verify.json"), "utf8")).positions;
+  for (const t of ROOK15) for (const p of t.positions) {
+    const g = new Chess(p.fen);
+    eq(g.turn(), "w", p.id);
+    const bk = [].concat(...g.board()).find(x => x && x.type === "k" && x.color === "b").square;
+    ok(!g.isAttacked(bk, "w") && !g.isGameOver(), p.id + " 局面合法");
+    const m = EGL15.material(g);
+    eq([m.w.r, m.b.r, m.w.p + m.b.p, m.w.q + m.b.q], [1, 1, 1, 0], p.id);
+    ok(p.tb && p.tb.category === p.expect && tb[p.fen].category === p.expect, p.id + " 殘局庫結果");
+    eq(p.expect, p.task === "convert" ? "win" : "draw", p.id);
+    eq([p.task === "convert", m.w.p === 1], [m.w.p === 1, p.task === "convert"], p.id + " 贏題係白兵、守和題係黑兵");
+    const v = verify.find(x => x.fen === p.fen && x.topic === t.id);
+    ok(v && v.selfPlay && v.selfPlay.ok, p.id + " 試走紀錄");
+    if (t.id === "rluc") ok(/P/.test(p.fen.split("/")[1]), p.id + " 兵在第七橫行");
+    if (p.task === "convert") {
+      eq(p.shortest, Math.ceil(Math.abs(p.tb.dtm) / 2), p.id + " 距離＝殘局庫將死步數");
+      eq(p.cap, Math.min(50, p.shortest * 2 + 5), p.id);
+      ok(v.selfPlay.moves <= p.cap, p.id);
+    } else eq(p.cap, 15, p.id);
+    if (v.selfPlay.why !== "mate") eq(v.selfPlay.endTb, p.task === "hold" ? "draw" : v.selfPlay.end.split(" ")[1] === "w" ? "win" : "loss", p.id + " 完成時殘局庫結果");
+  }
+});
+
+test("車殘局：由淺入深（贏題按殘局庫距離、守和題按黑兵推進），第四課題車喺通路兵後面或者一步到得", () => {
+  const rank = p => +[].concat(...new Chess(p.fen).board()).find(x => x && x.type === "p").square[1];
+  for (const t of ROOK15) {
+    const win = t.positions.filter(p => p.task === "convert"), hold = t.positions.filter(p => p.task === "hold");
+    eq(t.positions, win.concat(hold), t.id + " 贏題排先");
+    win.forEach((p, i) => ok(!i || p.shortest >= win[i - 1].shortest, p.id));
+    hold.forEach((p, i) => ok(!i || rank(p) <= rank(hold[i - 1]), p.id));
+  }
+  for (const p of ROOK15[3].positions) {
+    const g = new Chess(p.fen), all = [].concat(...g.board()).filter(Boolean);
+    const pawn = all.find(x => x.type === "p"), rook = all.find(x => x.type === "r" && x.color === "w");
+    const behind = sq => sq[0] === pawn.square[0] && (pawn.color === "w" ? +sq[1] < +pawn.square[1] : +sq[1] > +pawn.square[1]);
+    ok(!g.inCheck(), p.id + " 一開始冇被將軍");
+    ok(behind(rook.square) || g.moves({ verbose: true }).some(m => m.piece === "r" && behind(m.to)), p.id + " 車可以到兵後面");
+  }
+});
+
+const rookGame = (fen, moves) => { const g = new Chess(fen); for (const mv of moves || []) g.move(mv); return g; };
+const jr = (g, ctx) => EGL15.judgeRook(g, Object.assign({ task: "convert", moves: 1, cap: 50, sideJustMoved: "w", promoted: false }, ctx));
+test("車殘局「贏」嘅完成判斷：升變交引擎、將死成功、兵或車被吃失敗、兌子中途不算、步數上限", () => {
+  eq(jr(rookGame("1K6/1P1k4/8/8/8/8/r7/2R5 w - - 0 1", ["Rd1+"])).status, "continue");
+  eq(jr(rookGame("2K5/2P1k3/8/8/8/8/6R1/1r6 w - - 0 1", []), { sideJustMoved: "b" }).status, "continue");
+  eq(jr(rookGame("1K6/1P6/3k4/8/8/8/r7/2R5 w - - 0 1"), { promoted: false }).status, "continue");
+  const promo = rookGame("1K6/1P1k4/8/8/8/8/r7/2R5 w - - 0 1"); promo.load("1Q6/3k4/1K6/8/8/8/r7/2R5 b - - 0 1");
+  eq(jr(promo, { promoted: true }).status, "promoted");
+  eq(jr(rookGame("7k/8/6K1/8/8/8/8/R7 w - - 0 1", ["Ra8#"])).status, "success");
+  // 黑車吃兵，白王吃得返 → 繼續；吃唔返 → 失敗
+  const trade = rookGame("5K2/5P2/2k5/8/8/8/5r2/4R3 b - - 0 1", ["Rxf7+"]);
+  eq(jr(trade, { sideJustMoved: "b" }).status, "continue", "王可以吃返，之後仲係王車對王");
+  const gone = rookGame("3K4/8/2k5/8/8/8/1P3r2/R7 b - - 0 1", ["Rxb2"]);
+  const j = jr(gone, { sideJustMoved: "b" });
+  eq([j.status, j.reason], ["fail", "lostPawn"]);
+  const rookLost = rookGame("7K/1P6/2k5/8/8/8/r7/R7 b - - 0 1", ["Rxa1"]);
+  eq(jr(rookLost, { sideJustMoved: "b" }).reason, "lostRook");
+  eq(jr(rookGame("1K6/1P1k4/8/8/8/8/r7/2R5 b - - 0 1"), { sideJustMoved: "b", moves: 50, cap: 50 }).reason, "cap");
+});
+test("車殘局「守和」嘅完成判斷：守住步數、吃掉黑兵、和棋成功；車被吃、被將死失敗；黑方必勝判定", () => {
+  const hold = { task: "hold", cap: 15, sideJustMoved: "b" };
+  const start = "7r/8/8/8/3kp3/R7/8/4K3 w - - 0 1";
+  eq(jr(rookGame(start), Object.assign({}, hold, { moves: 3 })).status, "continue");
+  eq((x => [x.status, x.reason])(jr(rookGame(start), Object.assign({}, hold, { moves: 15 }))), ["success", "held"]);
+  eq(jr(rookGame(start), Object.assign({}, hold, { moves: 15, lost: true })).reason, "holdLost", "守夠步數但已經守不住，唔算成功");
+  eq(jr(rookGame("8/8/8/8/3k4/8/8/4K3 w - - 0 1"), Object.assign({}, hold, { lost: true })).reason, "draw", "到達和棋照樣算成功");
+  eq(jr(rookGame("7r/8/8/8/3k4/8/R7/4K3 w - - 0 1"), hold).reason, "pawnGone");
+  eq(jr(rookGame("7r/8/8/8/3k4/8/R7/4K3 w - - 0 1"), Object.assign({}, hold, { sideJustMoved: "w" })).status, "continue", "要等黑方走完");
+  eq(jr(rookGame("8/8/8/8/3k4/8/8/4K3 w - - 0 1"), hold).reason, "draw");
+  eq(jr(rookGame("7r/8/8/8/3kp3/8/8/4K3 w - - 0 1"), hold).reason, "lostRook");
+  eq(jr(rookGame("8/8/8/8/8/6k1/8/r5K1 w - - 0 1"), hold).reason, "mated");
+  eq(EGL15.holdLost({ cp: 399, mate: null }), false); eq(EGL15.holdLost({ cp: 400, mate: null }), true);
+  eq(EGL15.holdLost({ cp: null, mate: 5 }), true); eq(EGL15.holdLost({ cp: null, mate: -5 }), false);
+  eq(EGL15.maybeDrawn({ cp: -20, mate: null }), true); eq(EGL15.maybeDrawn({ cp: -300, mate: null }), false); eq(EGL15.maybeDrawn({ cp: null, mate: -9 }), false);
+  eq(EGL15.stars({ success: true, hints: 0, moves: 15, task: "hold" }), 3); eq(EGL15.stars({ success: true, hints: 1, moves: 15, task: "hold" }), 1);
+  eq(EGL15.stars({ success: true, hints: 0, moves: 18, shortest: 15, task: "convert" }), 3); eq(EGL15.stars({ success: true, hints: 0, moves: 19, shortest: 15, task: "convert" }), 2);
+});
+test("車殘局：頁面引用齊全、首頁同週報星數包括車殘局、紀錄可儲存", () => {
+  for (const page of ["endgames.html", "index.html", "report.html"]) {
+    const h = fs.readFileSync(path.join(ROOT, page), "utf8");
+    ok(h.indexOf('src="data/endgames.js"') > 0 && h.indexOf('src="data/endgames-rook.js"') > h.indexOf('src="data/endgames.js"'), page);
+  }
+  for (const f of ["js/home.js", "js/report.js"]) ok(fs.readFileSync(path.join(ROOT, f), "utf8").includes("CO.Endgames.TOPICS.concat(CO.RookEndgames.TOPICS)"), f);
+  const s = State.defaultState(); s.endgames.pos["rluc-1"] = { stars: 3, wins: 1, runs: 1, best: 7 };
+  const back = State.parseBackup(State.exportBackup(s));
+  eq(back.endgames.pos["rluc-1"], { stars: 3, wins: 1, runs: 1, best: 7 });
+  eq(EGL15.totals(require("../data/endgames.js").TOPICS.concat(ROOK15), back.endgames).got, 3);
+});
+
+const calcRows = type => CALC.LEVELS.reduce((a, n) => a.concat(CALC_DATA[type][n].map(r => ({ n, q: CALC.parse(type, r) }))), []);
+test("計算訓練資料：分數 400–1200、三級分別列 2／4／6 步、每步合法、各級兩種題型都有", () => {
+  for (const type of ["where", "last"]) for (const n of CALC.LEVELS) ok(CALC_DATA[type][n].length >= 10, type + n + " 題數 " + CALC_DATA[type][n].length);
+  for (const type of ["where", "last"]) for (const { n, q } of calcRows(type)) {
+    ok(q.rating >= 400 && q.rating <= 1200, q.id);
+    eq(q.listed.length, n * 2, q.id);
+    CALC.play(Chess, q);
+  }
+});
+test("計算訓練「棋子在哪裡」：答案同 chess.js 走出嚟一致", () => {
+  for (const { q } of calcRows("where")) {
+    const w = CALC.whereQuestion(Chess, q);
+    ok(w, q.id);
+    const end = CALC.play(Chess, q).game, piece = end.get(w.square), start = new Chess(q.fen).get(q.from);
+    eq([piece.type, piece.color], [start.type, start.color], q.id);
+    ok(w.square !== q.from, q.id + " 有移動");
+    const same = [].concat(...end.board()).filter(x => x && x.type === start.type && x.color === start.color).length;
+    eq(w.text.startsWith("原本在"), same > 1, q.id + " " + w.text);
+    ok(!CANTO13.test(w.text), w.text);
+  }
+});
+test("計算訓練「最後一擊」：答案合法，係將死或者贏子；答啱答錯判斷", () => {
+  for (const { q } of calcRows("last")) {
+    const g = CALC.play(Chess, q).game, solver = g.turn();
+    eq(solver, q.fen.split(" ")[1], q.id + " 列出雙數步之後輪到解題方");
+    const before = new Chess(g.fen());
+    const m = g.move(CALC.toMove(q.answer));
+    if (!g.isCheckmate()) ok(m.captured && T15.VALUE[m.captured] >= 3, q.id + " 贏子");
+    ok(CALC.judgeLast(Chess, q, q.answer.slice(0, 2), q.answer.slice(2, 4)).correct, q.id);
+    if (!g.isCheckmate()) {
+      const other = before.moves({ verbose: true }).find(x => x.from + x.to !== q.answer.slice(0, 4));
+      eq(CALC.judgeLast(Chess, q, other.from, other.to).correct, false, q.id);
+    }
+  }
+});
+test("計算訓練：將死題任何將死步都當啱；非將死步唔接受", () => {
+  const q = { fen: "6k1/8/6K1/8/8/8/8/RQ6 w - - 0 1", listed: [], answer: "a1a8" };
+  ok(CALC.answerIsMate(Chess, q));
+  for (const [from, to] of [["a1", "a8"], ["b1", "b8"]]) { const r = CALC.judgeLast(Chess, q, from, to); eq([r.correct, r.mate], [true, true], from + to); }
+  eq(CALC.judgeLast(Chess, q, "a1", "a2").correct, false);
+  eq(CALC.judgeLast(Chess, q, "a1", "h8"), { correct: false, legal: false });
+});
+test("計算訓練：記譜寫法、一輪 5 題兩種題型交替、盡量唔重覆", () => {
+  const q = { fen: "rnbqkbnr/pppp1ppp/8/4p3/4P3/8/PPPP1PPP/RNBQKBNR b KQkq - 0 7", listed: ["b8c6", "g1f3", "g8f6"], answer: "" };
+  eq(CALC.moveText(Chess, q), "1…Nc6 2.Nf3 Nf6");
+  eq(CALC.moveText(Chess, { fen: new Chess().fen(), listed: ["e2e4", "e7e5", "g1f3"] }), "1.e4 e5 2.Nf3");
+  for (const n of CALC.LEVELS) {
+    const round = CALC.buildRound(CALC_DATA, n, mulberry32(n));
+    eq(round.map(x => x.type), ["where", "last", "where", "last", "where"]);
+    eq(new Set(round.map(x => x.id)).size, 5);
+    ok(round.every(x => x.listed.length === n * 2));
+    const next = CALC.buildRound(CALC_DATA, n, mulberry32(n), round.map(x => x.id));
+    ok(next.every(x => !round.some(y => y.id === x.id)), "避開做過嘅題目");
+  }
+});
+test("計算訓練：最佳成績、備份往返、完成一輪計小練習、答錯先逐步走一次、首頁入口", () => {
+  let s = State.defaultState();
+  for (const id of ["calc-1", "calc-2", "calc-3"]) eq(s.records[id], { best: 0, plays: 0 });
+  s = State.recordResult(s, "calc-2", 4); s = State.recordResult(s, "calc-2", 2);
+  eq(s.records["calc-2"], { best: 4, plays: 2 });
+  eq(State.parseBackup(State.exportBackup(s)).records["calc-2"], { best: 4, plays: 2 });
+  const src = fs.readFileSync(path.join(ROOT, "js/calc.js"), "utf8");
+  ok(src.includes('CO.Activity.log("mini")') && src.includes("ST.recordResult(ST.loadState(), id, score)"));
+  ok(/else \{\s+board\.setShapes\([^\n]+brush: "red"[^\n]+\);\s+showAnswer\(\);/.test(src) && /async function showAnswer\(\) \{\s+await replay\(\);/.test(src), "答錯先重播");
+  const html = fs.readFileSync(path.join(ROOT, "calc.html"), "utf8");
+  for (const f of ["js/tactics.js", "js/calc-logic.js", "data/calc.js", "js/calc.js"]) ok(html.includes('src="' + f + '"'), f);
+  const mods = require(path.join(ROOT, "js/modules.js"));
+  eq(mods.find(m => m.name.startsWith("計算訓練")).href, "calc.html");
+  ok(fs.readFileSync(path.join(ROOT, "js/home.js"), "utf8").includes('m.dynamicSub === "calc" ? calcSub()'), "首頁顯示最佳成績");
+  for (const f of ["js/calc.js", "js/calc-logic.js", "js/endgames.js", "js/endgames-logic.js"].slice(0, 2)) ok(!CANTO13.test(noComments12(fs.readFileSync(path.join(ROOT, f), "utf8"))), f + " 書面語");
+  ok(!CANTO13.test(noComments12(fs.readFileSync(path.join(ROOT, "js/endgames.js"), "utf8"))), "endgames.js 書面語");
+  ok(!CANTO13.test(noComments12(fs.readFileSync(path.join(ROOT, "calc.html"), "utf8").replace(/<!--[\s\S]*?-->/g, ""))), "calc.html 書面語");
+  const sw = fs.readFileSync(path.join(ROOT, "sw.js"), "utf8");
+  for (const f of ["calc.html", "js/calc.js", "js/calc-logic.js", "data/calc.js", "data/endgames-rook.js"]) ok(sw.includes(f), f);
 });
 
 /* ---------- 執行 ---------- */

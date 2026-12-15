@@ -50,13 +50,15 @@
    * write-<choice 選擇｜keys 鍵盤>-<級>＝記譜每輪答啱題數（0–10）。同 data/tournament-rules.js、js/notation-logic.js 一致（tests 會核對）。 */
   ["touch", "clock", "illegal", "score", "draw"].forEach(function (g) { RECORD_IDS.push("rules-" + g); });
   ["read-1", "read-2", "read-3", "write-choice-1", "write-choice-2", "write-choice-3", "write-keys-1", "write-keys-2", "write-keys-3"].forEach(function (id) { RECORD_IDS.push(id); });
+  /* 計算訓練（第 15 階段）：calc-<回合數>＝一輪 5 題答對題數（同 js/calc-logic.js 一致） */
+  ["calc-1", "calc-2", "calc-3"].forEach(function (id) { RECORD_IDS.push(id); });
   ["find", "name"].forEach(function (m) { ["w", "b"].forEach(function (c) { ["timed", "free"].forEach(function (t) { RECORD_IDS.push("coords-" + m + "-" + c + "-" + t); }); }); });
 
   var OPENING_ROUTE_IDS = ["w-italian", "w-two-knights", "w-philidor", "b-italian", "b-scholar", "b-bishop",
     "w-alapin-main", "w-alapin-nf6", "w-french-exchange", "w-caro-exchange", "w-scandinavian", "b-qgd", "b-london", "b-d4-nf3", "b-ruy-lopez", "b-scotch"];
   /* 殘局局面 id：課題 id + "-" + 序號（1–8）。課題：后殺王 kqk、車殺王 krk、雙車 k2rk、王兵對王 kpk */
   var ENDGAME_IDS = [];
-  ["kqk", "krk", "k2rk", "kpk"].forEach(function (t) { for (var i = 1; i <= 8; i++) ENDGAME_IDS.push(t + "-" + i); });
+  ["kqk", "krk", "k2rk", "kpk", "rcut", "rluc", "rphi", "rbeh"].forEach(function (t) { for (var i = 1; i <= 8; i++) ENDGAME_IDS.push(t + "-" + i); });
 
   /* 技巧課 14 課 id（同 js/lessons-logic.js、config.LESSONS.PASS 一致，tests 會核對） */
   var LESSON_IDS = ["value", "kingsafety", "develop", "nohang", "backrank", "smothered", "arabian", "hook", "fork", "pin", "skewer", "discovered", "capdefender", "deflection"];
