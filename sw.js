@@ -6,7 +6,7 @@
  */
 importScripts("js/version.js");
 var VERSION = self.CHESSOPS_VERSION;
-var HASH = "b2f39d57";
+var HASH = "f0635658";
 var CACHE = "chessops-v" + VERSION + "-" + HASH;
 var PRECACHE = [
   "./",

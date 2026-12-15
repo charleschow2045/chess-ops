@@ -16,7 +16,9 @@ const path = require("path");
 const ROOT = path.resolve(__dirname, "..");
 const { Chess } = require(path.join(ROOT, "vendor/chess.js/chess.cjs"));
 const CL = require(path.join(ROOT, "js/calc-logic.js"));
-const T = require(path.join(ROOT, "js/tactics.js"));
+const { lastRow, after } = require("./calc-lib.js");
+/* 第 16 階段：3 回合「最後一擊」嘅補充題（由 tools/build-calc-l3.js 直接喺原始謎題檔抽出） */
+const EXTRA = { 3: JSON.parse(fs.readFileSync(path.join(ROOT, "tools/calc-l3-extra.json"), "utf8")).rows };
 
 const MIN = 400, MAX = 1200, KEEP = 60;
 function mulberry32(a) { return function () { a |= 0; a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
@@ -27,25 +29,6 @@ const puzzles = [];
 for (const f of fs.readdirSync(path.join(ROOT, "data/puzzles")).filter(f => /^r\d{4}\.json$/.test(f)).sort())
   for (const [id, fen, moves, rating] of JSON.parse(fs.readFileSync(path.join(ROOT, "data/puzzles", f), "utf8")))
     if (rating >= MIN && rating <= MAX) puzzles.push({ id, fen, moves: moves.split(" "), rating });
-
-const after = (fen, ucis) => { const g = new Chess(fen); ucis.forEach(u => g.move(CL.toMove(u))); return g; };
-const balance = (g, color) => { let s = 0; g.board().forEach(r => r.forEach(p => { if (p) s += (p.color === color ? 1 : -1) * T.VALUE[p.type]; })); return s; };
-
-function lastRow(p, n) {
-  if (p.moves.length !== 2 * n + 2) return null;
-  const start = after(p.fen, p.moves.slice(0, 1)), solver = start.turn();
-  const listed = p.moves.slice(1, 2 * n + 1), answer = p.moves[2 * n + 1];
-  const g = after(start.fen(), listed);
-  const m = g.moves({ verbose: true }).find(x => x.from === answer.slice(0, 2) && x.to === answer.slice(2, 4) && (x.promotion || "") === (answer[4] || ""));
-  if (!m) throw new Error(p.id + " 解法不合法");
-  const done = new Chess(g.fen()); done.move(CL.toMove(answer));
-  if (!done.isCheckmate()) {
-    if (!m.captured || T.VALUE[m.captured] < 3) return null;
-    const risk = done.moves({ verbose: true }).some(x => x.to === m.to && x.captured) ? T.VALUE[m.piece] : 0;
-    if (T.VALUE[m.captured] - risk < 2 || balance(done, solver) - risk - balance(start, solver) < 2) return null;
-  }
-  return [p.id, p.rating, start.fen(), listed.join(" "), answer];
-}
 
 function whereRow(p, n) {
   const skip = p.moves.length >= 2 * n + 1 ? 1 : 0;
@@ -72,7 +55,7 @@ function whereRow(p, n) {
 const out = { where: {}, last: {} }, stats = [];
 for (const n of CL.LEVELS) {
   const lasts = shuffle(puzzles.map(p => lastRow(p, n)).filter(Boolean));
-  const lastKeep = lasts.slice(0, KEEP);
+  const lastKeep = lasts.slice(0, KEEP - (EXTRA[n] || []).length).concat(EXTRA[n] || []);
   const taken = new Set(lastKeep.map(r => r[0]));
   const wheres = shuffle(puzzles.filter(p => !taken.has(p.id))).map(p => whereRow(p, n)).filter(Boolean);
   out.last[n] = lastKeep.sort((a, b) => a[1] - b[1] || a[0].localeCompare(b[0]));
