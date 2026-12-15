@@ -3,8 +3,8 @@
 俾小五學生用 iPad 直向練習嘅國際象棋學習 App（chess.com 約 470 分，主要問題：送子、睇漏戰術）。純 HTML／CSS／JavaScript，冇 build step，冇 CDN，所有紀錄喺本機（localStorage），可以加到主畫面、離線使用。
 
 - 網址：https://charleschow2045.github.io/chess-ops/
-- 版本：1.8.0（第 15 階段：車殘局＋計算訓練）
-- 各階段報告：[0](docs/stage0-report.md)、[1](docs/stage1-report.md)、[2](docs/stage2-report.md)、[3](docs/stage3-report.md)、[4](docs/stage4-report.md)、[5](docs/stage5-report.md)、[6](docs/stage6-report.md)、[棋盤唔移位修正](docs/layout-fix-report.md)、[7](docs/stage7-report.md)、[8](docs/stage8-report.md)、[9](docs/stage9-report.md)、[10](docs/stage10-report.md)、[11](docs/stage11-report.md)、[12](docs/stage12-report.md)、[13](docs/stage13-report.md)、[14](docs/stage14-report.md)、[15](docs/stage15-report.md)；題目清單：[第 1 階段](docs/stage1-content.md)、[第 2 階段](docs/stage2-content.md)、[第 4 階段](docs/stage4-content.md)、[第 5 階段](docs/stage5-content.md)、[第 9 階段（技巧課）](docs/stage9-content.md)、[第 10 階段（技巧課微調）](docs/stage10-content.md)、[第 11 階段（比賽準備）](docs/stage11-content.md)、[第 12 階段（快棋違例、記譜修正）](docs/stage12-content.md)
+- 版本：1.9.0（第 16 階段：3 回合「最後一擊」補題、稱號星數門檻調高）
+- 各階段報告：[0](docs/stage0-report.md)、[1](docs/stage1-report.md)、[2](docs/stage2-report.md)、[3](docs/stage3-report.md)、[4](docs/stage4-report.md)、[5](docs/stage5-report.md)、[6](docs/stage6-report.md)、[棋盤唔移位修正](docs/layout-fix-report.md)、[7](docs/stage7-report.md)、[8](docs/stage8-report.md)、[9](docs/stage9-report.md)、[10](docs/stage10-report.md)、[11](docs/stage11-report.md)、[12](docs/stage12-report.md)、[13](docs/stage13-report.md)、[14](docs/stage14-report.md)、[15](docs/stage15-report.md)、[16](docs/stage16-report.md)；題目清單：[第 1 階段](docs/stage1-content.md)、[第 2 階段](docs/stage2-content.md)、[第 4 階段](docs/stage4-content.md)、[第 5 階段](docs/stage5-content.md)、[第 9 階段（技巧課）](docs/stage9-content.md)、[第 10 階段（技巧課微調）](docs/stage10-content.md)、[第 11 階段（比賽準備）](docs/stage11-content.md)、[第 12 階段（快棋違例、記譜修正）](docs/stage12-content.md)
 
 ## 模組（首頁）
 

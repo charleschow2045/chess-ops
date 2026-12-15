@@ -1665,22 +1665,22 @@ test("稱號條件（config.TITLES）同指令完全一致：6 個稱號、各�
   eq(CFG.TITLES.NAMES, ["入門棋手", "俱樂部棋手", "候選大師", "國際棋聯大師", "國際大師", "特級大師"]);
   eq(CFG.TITLES.REQ[1], { mode: "any", conds: { puzzle: 800, play: 4 } });
   eq(CFG.TITLES.REQ[2], { mode: "all", conds: { puzzle: 950, play: 5 } });
-  eq(CFG.TITLES.REQ[3], { mode: "all", conds: { puzzle: 1100, play: 6, stars: 40 } });
+  eq(CFG.TITLES.REQ[3], { mode: "all", conds: { puzzle: 1100, play: 6, stars: 75 } });
   eq(CFG.TITLES.REQ[4], { mode: "all", conds: { puzzle: 1250, play: 7, routes: 8 } });
-  eq(CFG.TITLES.REQ[5], { mode: "all", conds: { puzzle: 1400, play: 8, stars: 70 } });
+  eq(CFG.TITLES.REQ[5], { mode: "all", conds: { puzzle: 1400, play: 8, stars: 125 } });
 });
 test("稱號計算：每個門檻上下（俱樂部：謎題分 800 或電腦第 4 級；其餘要全部達成；逐級取得）", () => {
   eq(titleOf({}), 0);
   eq(titleOf({ puzzle: 799, play: 3 }), 0); eq(titleOf({ puzzle: 800 }), 1); eq(titleOf({ puzzle: 700, play: 4 }), 1, "電腦第 4 級也可以");
   eq(titleOf({ puzzle: 949, play: 5 }), 1); eq(titleOf({ puzzle: 950, play: 4 }), 1); eq(titleOf({ puzzle: 950, play: 5 }), 2);
-  eq(titleOf({ puzzle: 1100, play: 6, stars: 39 }), 2); eq(titleOf({ puzzle: 1099, play: 6, stars: 40 }), 2); eq(titleOf({ puzzle: 1100, play: 5, stars: 40 }), 2);
-  eq(titleOf({ puzzle: 1100, play: 6, stars: 40 }), 3);
-  eq(titleOf({ puzzle: 1250, play: 7, routes: 7, stars: 40 }), 3); eq(titleOf({ puzzle: 1249, play: 7, routes: 8, stars: 40 }), 3); eq(titleOf({ puzzle: 1250, play: 6, routes: 8, stars: 40 }), 3);
-  eq(titleOf({ puzzle: 1250, play: 7, routes: 8, stars: 40 }), 4);
-  eq(titleOf({ puzzle: 1400, play: 8, routes: 8, stars: 69 }), 4); eq(titleOf({ puzzle: 1399, play: 8, routes: 8, stars: 70 }), 4); eq(titleOf({ puzzle: 1400, play: 7, routes: 8, stars: 70 }), 4);
-  eq(titleOf({ puzzle: 1400, play: 8, routes: 8, stars: 70 }), 5);
-  eq(titleOf({ puzzle: 1400, play: 8, routes: 7, stars: 70 }), 3, "要逐級取得：未達國際大師（路線不足），特級大師唔會跳級");
-  eq(DAILY.titleInfo(mkState({ puzzle: 1400, play: 8, routes: 9, stars: 84 }), { stars: 84 }).next, null, "最高級冇下一級");
+  eq(titleOf({ puzzle: 1100, play: 6, stars: 74 }), 2); eq(titleOf({ puzzle: 1099, play: 6, stars: 75 }), 2); eq(titleOf({ puzzle: 1100, play: 5, stars: 75 }), 2);
+  eq(titleOf({ puzzle: 1100, play: 6, stars: 75 }), 3);
+  eq(titleOf({ puzzle: 1250, play: 7, routes: 7, stars: 75 }), 3); eq(titleOf({ puzzle: 1249, play: 7, routes: 8, stars: 75 }), 3); eq(titleOf({ puzzle: 1250, play: 6, routes: 8, stars: 75 }), 3);
+  eq(titleOf({ puzzle: 1250, play: 7, routes: 8, stars: 75 }), 4);
+  eq(titleOf({ puzzle: 1400, play: 8, routes: 8, stars: 124 }), 4); eq(titleOf({ puzzle: 1399, play: 8, routes: 8, stars: 125 }), 4); eq(titleOf({ puzzle: 1400, play: 7, routes: 8, stars: 125 }), 4);
+  eq(titleOf({ puzzle: 1400, play: 8, routes: 8, stars: 125 }), 5);
+  eq(titleOf({ puzzle: 1400, play: 8, routes: 7, stars: 125 }), 3, "要逐級取得：未達國際大師（路線不足），特級大師唔會跳級");
+  eq(DAILY.titleInfo(mkState({ puzzle: 1400, play: 8, routes: 9, stars: 153 }), { stars: 153 }).next, null, "最高級冇下一級");
 });
 test("稱號卡進度：每個條件有「現值 / 目標」（例如謎題分 812 / 950）；俱樂部條件係任一項", () => {
   const s = mkState({ puzzle: 812, play: 5, rank: 1 });
@@ -1690,7 +1690,7 @@ test("稱號卡進度：每個條件有「現值 / 目標」（例如謎題分 8
   eq(i.next.conds.map(c => c.ok), [false, true]);
   const i0 = DAILY.titleInfo(mkState({}), { stars: 0 });
   eq(i0.next.mode, "any"); eq(i0.next.conds.map(c => c.label + " " + c.have + " / " + c.need), ["謎題分 700 / 800", "電腦級別 3 / 4"]);
-  const i3 = DAILY.titleInfo(mkState({ puzzle: 1100, play: 6, stars: 40 }), { stars: 40 });
+  const i3 = DAILY.titleInfo(mkState({ puzzle: 1100, play: 6, stars: 75 }), { stars: 75 });
   eq(i3.next.conds.map(c => c.label + " " + c.have + " / " + c.need), ["謎題分 1100 / 1250", "電腦級別 6 / 7", "已掌握開局路線 0 / 8"]);
   const home = fs.readFileSync(path.join(ROOT, "js/home.js"), "utf8"), idx = fs.readFileSync(path.join(ROOT, "index.html"), "utf8");
   ok(home.includes("App 內稱號，與國際棋聯正式稱號無關") && home.includes('class: "muted fine"'), "稱號卡有註明");
@@ -1706,7 +1706,7 @@ test("升稱號恭喜只出一次：高過「最高已恭喜稱號」先恭喜�
   const s2 = State.normalizeState(JSON.parse(JSON.stringify(s)));
   eq(DAILY.titleCongrats(s2, { stars: 0 }), null, "儲存再載入之後都唔會再恭喜");
   s2.puzzles.rating = 1100; s2.playLevel = 6;
-  eq(DAILY.titleCongrats(s2, { stars: 40 }), 3, "再升級先再恭喜");
+  eq(DAILY.titleCongrats(s2, { stars: 75 }), 3, "再升級先再恭喜");
   eq(DAILY.titleCongrats(mkState({}), { stars: 0 }), null, "入門棋手冇恭喜");
   eq(State.defaultState().rank, { index: 0, xp: 0 });
 });
@@ -3421,8 +3421,8 @@ test("第 14 階段修正：兩條阿拉平路線 c3 解釋改為「為日後推
 });
 test("第 14 階段修正：國際大師要 8 條路線（7 條不夠）", () => {
   eq(CFG.TITLES.REQ[4].conds.routes, 8);
-  eq(titleOf({ puzzle: 1250, play: 7, routes: 7, stars: 40 }), 3);
-  eq(titleOf({ puzzle: 1250, play: 7, routes: 8, stars: 40 }), 4);
+  eq(titleOf({ puzzle: 1250, play: 7, routes: 7, stars: 75 }), 3);
+  eq(titleOf({ puzzle: 1250, play: 7, routes: 8, stars: 75 }), 4);
 });
 
 test("記譜輸入：合法寫法、省略 x／+／#、易位、多餘消除歧義", () => {
@@ -3749,6 +3749,39 @@ test("計算訓練：最佳成績、備份往返、完成一輪計小練習、�
   ok(!CANTO13.test(noComments12(fs.readFileSync(path.join(ROOT, "calc.html"), "utf8").replace(/<!--[\s\S]*?-->/g, ""))), "calc.html 書面語");
   const sw = fs.readFileSync(path.join(ROOT, "sw.js"), "utf8");
   for (const f of ["calc.html", "js/calc.js", "js/calc-logic.js", "data/calc.js", "data/endgames-rook.js"]) ok(sw.includes(f), f);
+});
+
+/* ---------- 第 16 階段：3 回合最後一擊補題、稱號星數門檻 ---------- */
+test("第 16 階段：國際棋聯大師要殘局 75 星、特級大師要 125 星，而且唔超過殘局總星數", () => {
+  eq([CFG.TITLES.REQ[3].conds.stars, CFG.TITLES.REQ[5].conds.stars], [75, 125]);
+  const all = require("../data/endgames.js").TOPICS.concat(ROOK15).reduce((n, t) => n + t.positions.length * 3, 0);
+  eq(all, 153);
+  const s = mkState({ puzzle: 1400, play: 8, routes: 8 });
+  eq(DAILY.titleInfo(s, { stars: 124 }).index, 4); eq(DAILY.titleInfo(s, { stars: 125 }).index, 5);
+});
+test("第 16 階段：3 回合「最後一擊」有 60 題（將死題 30 題）、分數 400–1200、列 6 步、唔重覆", () => {
+  const rows = CALC_DATA.last[3].map(r => CALC.parse("last", r));
+  eq(rows.length, 60);
+  eq(new Set(rows.map(q => q.id)).size, 60);
+  eq(rows.filter(q => CALC.answerIsMate(Chess, q)).length, 30);
+  for (const q of rows) { eq(q.listed.length, 6, q.id); ok(q.rating >= 400 && q.rating <= 1200, q.id); }
+  const extra = JSON.parse(fs.readFileSync(path.join(ROOT, "tools/calc-l3-extra.json"), "utf8"));
+  eq(extra.filter, { minRating: 400, maxRating: 1200, maxDeviation: 90, minPopularity: 85, minPlays: 300 });
+  ok(/^\d{4}-\d{2}-\d{2}$/.test(extra.downloaded));
+  for (const r of extra.rows) ok(CALC_DATA.last[3].some(x => JSON.stringify(x) === JSON.stringify(r)), r[0] + " 要喺 data/calc.js");
+});
+test("第 16 階段：3 回合將死題——每一個將死步都當啱，非將死步唔當啱", () => {
+  for (const q of CALC_DATA.last[3].map(r => CALC.parse("last", r)).filter(q => CALC.answerIsMate(Chess, q))) {
+    const g = CALC.play(Chess, q).game;
+    for (const m of g.moves({ verbose: true })) {
+      const mates = g.moves({ verbose: true }).filter(x => x.from === m.from && x.to === m.to).some(x => x.san.endsWith("#"));
+      eq(CALC.judgeLast(Chess, q, m.from, m.to).correct, mates, q.id + " " + m.san);
+    }
+  }
+});
+test("第 16 階段：Lichess 原始謎題檔冇入 repo（.gitignore 排除）", () => {
+  ok(/^\*\.zst$/m.test(fs.readFileSync(path.join(ROOT, ".gitignore"), "utf8").replace(/\r/g, "")));
+  ok(!fs.readdirSync(ROOT).some(f => /\.(zst|csv)$/.test(f)));
 });
 
 /* ---------- 執行 ---------- */

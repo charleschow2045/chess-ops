@@ -106,9 +106,9 @@
         null,
         { mode: "any", conds: { puzzle: 800, play: 4 } },
         { mode: "all", conds: { puzzle: 950, play: 5 } },
-        { mode: "all", conds: { puzzle: 1100, play: 6, stars: 40 } },
+        { mode: "all", conds: { puzzle: 1100, play: 6, stars: 75 } },
         { mode: "all", conds: { puzzle: 1250, play: 7, routes: 8 } },
-        { mode: "all", conds: { puzzle: 1400, play: 8, stars: 70 } }
+        { mode: "all", conds: { puzzle: 1400, play: 8, stars: 125 } }
       ]
     },
 
